@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Application/Application.csproj" />
+  <Project Path="ImportCost Pro/ImportCost Pro.csproj" />
+  <Project Path="Persistence/Persistence.csproj" />
+</Solution>

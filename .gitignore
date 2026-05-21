@@ -1,0 +1,43 @@
+## Visual Studio / .NET
+.vs/
+bin/
+obj/
+[Bb]uild/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+
+## User-specific files
+*.user
+*.rsuser
+*.suo
+*.userosscache
+*.sln.docstates
+
+## ASP.NET / local config
+appsettings.*.local.json
+secrets.json
+
+## Logs and runtime artifacts
+*.log
+logs/
+TestResults/
+coverage/
+*.trx
+
+## NuGet
+*.nupkg
+packages/
+.nuget/
+
+## Rider / VS Code
+.idea/
+.vscode/
+
+## OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
