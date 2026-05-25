@@ -1,0 +1,67 @@
+@{
+    ViewData["Title"] = "Gastos de Importación";
+    var expenses = new[]
+    {
+        new { Type = "Flete Internacional", Original = "US$ 2,500.00", Dop = "RD$ 146,250.00" },
+        new { Type = "Seguro de Carga", Original = "US$ 450.00", Dop = "RD$ 26,325.00" },
+        new { Type = "Manejo Portuario", Original = "RD$ 15,000.00", Dop = "RD$ 15,000.00" }
+    };
+}
+
+<section class="icp-shell">
+    <div class="icp-page-header">
+        <div>
+            <h1 class="icp-page-title">Registro de Gastos de Importación</h1>
+            <p class="icp-page-subtitle">Registra gastos por orden y calcula su equivalencia en moneda local.</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12 col-xl-5">
+            <div class="icp-card">
+                <div class="icp-gradient-header"><strong>Nuevo gasto</strong></div>
+                <div class="p-3">
+                    <div class="mb-3">
+                        <label class="form-label">Orden abierta</label>
+                        <select class="form-select"><option>ORD-2026-001 - Shanghai Electronics Co.</option><option>ORD-2026-002 - Tokyo Industrial Ltd.</option></select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Tipo de gasto</label>
+                        <select class="form-select"><option>Flete Internacional</option><option>Seguro de Carga</option><option>Transporte Local</option><option>Manejo Portuario</option></select>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Monto</label>
+                            <input class="form-control" type="number" placeholder="0.00" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Moneda</label>
+                            <select class="form-select"><option>USD</option><option>DOP</option><option>EUR</option></select>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary w-100 mt-3" type="button">Registrar gasto</button>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-xl-7">
+            <div class="icp-card">
+                <div class="icp-card-header d-flex justify-content-between"><strong>Gastos registrados</strong><span class="icp-money">Total RD$ 187,575.00</span></div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>Tipo de gasto</th><th class="text-end">Monto original</th><th class="text-end">Equivalente DOP</th></tr></thead>
+                        <tbody>
+                            @foreach (var expense in expenses)
+                            {
+                                <tr>
+                                    <td>@expense.Type</td>
+                                    <td class="text-end icp-money">@expense.Original</td>
+                                    <td class="text-end icp-money fw-semibold">@expense.Dop</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

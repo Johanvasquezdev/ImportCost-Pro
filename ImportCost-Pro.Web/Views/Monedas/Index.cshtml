@@ -1,0 +1,48 @@
+@{
+    ViewData["Title"] = "Mantenimiento de Monedas";
+    var currencies = new[]
+    {
+        new { Code = "DOP", Name = "Peso Dominicano", Symbol = "RD$", Local = true, Active = true },
+        new { Code = "USD", Name = "Dólar Estadounidense", Symbol = "US$", Local = false, Active = true },
+        new { Code = "EUR", Name = "Euro", Symbol = "€", Local = false, Active = true },
+        new { Code = "CNY", Name = "Yuan Chino", Symbol = "¥", Local = false, Active = true },
+        new { Code = "GBP", Name = "Libra Esterlina", Symbol = "£", Local = false, Active = false }
+    };
+}
+
+<section class="icp-shell">
+    <div class="icp-page-header">
+        <div>
+            <h1 class="icp-page-title">Mantenimiento de Monedas</h1>
+            <p class="icp-page-subtitle">Gestiona monedas y la moneda local para cálculos de importación.</p>
+        </div>
+        <button class="btn btn-primary" type="button">Nueva moneda</button>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4"><div class="icp-card icp-kpi"><div class="icp-kpi-label">Activas</div><div class="icp-kpi-value">4</div></div></div>
+        <div class="col-md-4"><div class="icp-card icp-kpi"><div class="icp-kpi-label">Inactivas</div><div class="icp-kpi-value">1</div></div></div>
+        <div class="col-md-4"><div class="icp-card icp-kpi"><div class="icp-kpi-label">Moneda local</div><div class="icp-kpi-value">DOP</div></div></div>
+    </div>
+
+    <div class="icp-card">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Código</th><th>Nombre</th><th>Símbolo</th><th>Moneda local</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead>
+                <tbody>
+                    @foreach (var currency in currencies)
+                    {
+                        <tr>
+                            <td><span class="icp-code">@currency.Code</span></td>
+                            <td class="fw-semibold">@currency.Name</td>
+                            <td>@currency.Symbol</td>
+                            <td>@(currency.Local ? "Sí" : "-")</td>
+                            <td><span class="icp-status @(currency.Active ? "icp-status-active" : "icp-status-inactive")">@(currency.Active ? "Activa" : "Inactiva")</span></td>
+                            <td class="icp-actions"><button class="btn btn-sm btn-outline-primary">Editar</button><button class="btn btn-sm btn-outline-secondary">Estado</button></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,54 @@
+@{
+    ViewData["Title"] = "Tasas de Cambio";
+    var rates = new[]
+    {
+        new { Date = "24/05/2026", From = "USD", To = "DOP", Rate = "58.5000", Active = true },
+        new { Date = "24/05/2026", From = "EUR", To = "DOP", Rate = "63.7500", Active = true },
+        new { Date = "24/05/2026", From = "CNY", To = "DOP", Rate = "8.1200", Active = true },
+        new { Date = "23/05/2026", From = "USD", To = "DOP", Rate = "58.4500", Active = true },
+        new { Date = "22/05/2026", From = "USD", To = "DOP", Rate = "58.4000", Active = true }
+    };
+}
+
+<section class="icp-shell">
+    <div class="icp-page-header">
+        <div>
+            <h1 class="icp-page-title">Mantenimiento de Tasas de Cambio</h1>
+            <p class="icp-page-subtitle">Consulta y registra tasas vigentes para convertir costos a moneda local.</p>
+        </div>
+        <button class="btn btn-primary" type="button">Nueva tasa</button>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4"><div class="icp-card icp-kpi"><div class="icp-kpi-label">USD hoy</div><div class="icp-kpi-value">58.50</div><div class="small text-muted">DOP por USD</div></div></div>
+        <div class="col-md-4"><div class="icp-card icp-kpi"><div class="icp-kpi-label">EUR hoy</div><div class="icp-kpi-value">63.75</div><div class="small text-muted">DOP por EUR</div></div></div>
+        <div class="col-md-4"><div class="icp-card icp-kpi"><div class="icp-kpi-label">CNY hoy</div><div class="icp-kpi-value">8.12</div><div class="small text-muted">DOP por CNY</div></div></div>
+    </div>
+
+    <div class="icp-toolbar">
+        <input class="form-control" placeholder="Buscar moneda origen" />
+        <select class="form-select"><option>Todas las monedas</option><option>USD</option><option>EUR</option><option>CNY</option></select>
+        <input class="form-control" type="date" />
+    </div>
+
+    <div class="icp-card">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Fecha</th><th>Moneda origen</th><th>Moneda destino</th><th class="text-end">Tasa</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead>
+                <tbody>
+                    @foreach (var rate in rates)
+                    {
+                        <tr>
+                            <td>@rate.Date</td>
+                            <td><span class="icp-code">@rate.From</span></td>
+                            <td><span class="icp-code">@rate.To</span></td>
+                            <td class="text-end icp-money">@rate.Rate</td>
+                            <td><span class="icp-status icp-status-active">Activa</span></td>
+                            <td class="icp-actions"><button class="btn btn-sm btn-outline-primary">Editar</button><button class="btn btn-sm btn-outline-danger">Eliminar</button></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

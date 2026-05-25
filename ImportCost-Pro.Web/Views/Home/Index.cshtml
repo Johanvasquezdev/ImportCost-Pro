@@ -1,8 +1,96 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Inicio";
+
+    var kpis = new[]
+    {
+        new { Label = "Órdenes abiertas", Value = "12", Detail = "4 pendientes de gastos" },
+        new { Label = "FOB del mes", Value = "US$ 672,500", Detail = "+18% vs. mes anterior" },
+        new { Label = "Landed cost promedio", Value = "31.8%", Detail = "sobre valor FOB" },
+        new { Label = "Tasa USD vigente", Value = "RD$ 58.50", Detail = "actualizada hoy" }
+    };
+
+    var orders = new[]
+    {
+        new { Number = "ORD-2026-001", Supplier = "Shanghai Electronics Co.", Date = "20/05/2026", Status = "Abierta", Amount = "US$ 125,000.00" },
+        new { Number = "ORD-2026-002", Supplier = "Tokyo Industrial Ltd.", Date = "18/05/2026", Status = "Calculada", Amount = "US$ 89,500.00" },
+        new { Number = "ORD-2026-003", Supplier = "Miami Imports Inc.", Date = "15/05/2026", Status = "Cerrada", Amount = "US$ 234,000.00" },
+        new { Number = "ORD-2026-004", Supplier = "Barcelona Trading S.L.", Date = "12/05/2026", Status = "Abierta", Amount = "US$ 67,800.00" }
+    };
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="icp-shell">
+    <div class="icp-page-header">
+        <div>
+            <h1 class="icp-page-title">Resumen operativo</h1>
+            <p class="icp-page-subtitle">Panel principal para seguimiento de importaciones, gastos y costos finales.</p>
+        </div>
+        <a class="btn btn-primary" asp-controller="Ordenes" asp-action="Create">Nueva orden</a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        @foreach (var item in kpis)
+        {
+            <div class="col-12 col-md-6 col-xl-3">
+                <div class="icp-card icp-kpi">
+                    <div class="icp-kpi-label">@item.Label</div>
+                    <div class="icp-kpi-value">@item.Value</div>
+                    <div class="text-muted small">@item.Detail</div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12 col-xl-8">
+            <div class="icp-card">
+                <div class="icp-card-header d-flex justify-content-between align-items-center">
+                    <strong>Órdenes recientes</strong>
+                    <a asp-controller="Ordenes" asp-action="Index" class="small text-decoration-none">Ver todas</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Orden</th>
+                                <th>Proveedor</th>
+                                <th>Fecha</th>
+                                <th>Estado</th>
+                                <th class="text-end">Monto FOB</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in orders)
+                            {
+                                var statusClass = order.Status == "Abierta" ? "icp-status-open" : order.Status == "Calculada" ? "icp-status-calculated" : "icp-status-closed";
+                                <tr>
+                                    <td><span class="icp-code">@order.Number</span></td>
+                                    <td>@order.Supplier</td>
+                                    <td>@order.Date</td>
+                                    <td><span class="icp-status @statusClass">@order.Status</span></td>
+                                    <td class="text-end icp-money">@order.Amount</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-xl-4">
+            <div class="icp-card">
+                <div class="icp-card-header"><strong>Distribución de gastos</strong></div>
+                <div class="p-3">
+                    @foreach (var expense in new[] { ("Flete", 75), ("Seguro", 25), ("Manejo portuario", 42), ("Arancel", 68), ("ITBIS", 54) })
+                    {
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span>@expense.Item1</span>
+                                <span>@expense.Item2%</span>
+                            </div>
+                            <div class="icp-bar"><span style="width:@expense.Item2%"></span></div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
