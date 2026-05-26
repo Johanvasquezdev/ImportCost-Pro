@@ -1,0 +1,15 @@
+namespace Persistence.Entities;
+
+public class DetalleProducto
+{
+    public int Id { get; set; }
+    public int OrdenImportacionId { get; set; }
+    public int ProductoId { get; set; }
+    public decimal Cantidad { get; set; }
+    public decimal PrecioUnitarioFOB { get; set; }
+    public decimal MargenDeseado { get; set; }
+    public decimal FOBSubtotal { get; set; }
+
+    public OrdenImportacion? OrdenImportacion { get; set; }
+    public Producto? Producto { get; set; }
+}
