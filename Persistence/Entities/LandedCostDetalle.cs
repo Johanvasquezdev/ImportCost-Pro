@@ -22,6 +22,10 @@ public class LandedCostDetalle : BaseEntity
     public decimal CostoUnitario { get; set; }
     public decimal PrecioSugerido { get; set; }
     public decimal MargenDeseado { get; set; }
+    public decimal PorcentajeArancelAplicado { get; set; }
+    public decimal PorcentajeITBISAplicado { get; set; }
+    public decimal PorcentajeImpuestoSelectivoAplicado { get; set; }
+    public decimal PorcentajeTasaServicioAduanalAplicado { get; set; }
 
     public LandedCostResultado? LandedCostResultado { get; set; }
     public Producto? Producto { get; set; }

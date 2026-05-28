@@ -23,7 +23,7 @@ public class DetalleProductoSelectDto
     [Range(0.01, double.MaxValue, ErrorMessage = "El precio unitario FOB debe ser mayor que 0.")]
     public decimal PrecioUnitarioFOB { get; set; }
 
-    [Range(0, 100, ErrorMessage = "El margen debe estar entre 0 y 100.")]
+    [Range(0, 99.99, ErrorMessage = "El margen debe ser mayor o igual que 0 y menor que 100.")]
     public decimal MargenDeseado { get; set; }
 
     [Range(0, double.MaxValue, ErrorMessage = "El subtotal FOB debe ser mayor o igual que 0.")]
@@ -47,7 +47,7 @@ public class DetalleProductoCreateDto
     [Display(Name = "Precio unitario FOB")]
     public decimal PrecioUnitarioFOB { get; set; }
 
-    [Range(0, 100, ErrorMessage = "El margen debe estar entre 0 y 100.")]
+    [Range(0, 99.99, ErrorMessage = "El margen debe ser mayor o igual que 0 y menor que 100.")]
     [Display(Name = "Margen deseado (%)")]
     public decimal MargenDeseado { get; set; } = 0;
 }
@@ -67,7 +67,7 @@ public class DetalleProductoEditDto
     [Display(Name = "Precio unitario FOB")]
     public decimal PrecioUnitarioFOB { get; set; }
 
-    [Range(0, 100, ErrorMessage = "El margen debe estar entre 0 y 100.")]
+    [Range(0, 99.99, ErrorMessage = "El margen debe ser mayor o igual que 0 y menor que 100.")]
     [Display(Name = "Margen deseado (%)")]
     public decimal MargenDeseado { get; set; }
 }

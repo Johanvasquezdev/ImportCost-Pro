@@ -63,7 +63,7 @@ public class LandedCostService : ILandedCostService
             return ServiceResult<LandedCostResumenDto>.Fail("No se puede calcular la orden porque no tiene registrado el gasto de seguro internacional.");
         }
 
-        var config = await _context.ConfiguracionesImpuestos.FirstOrDefaultAsync();
+        var config = await _context.ConfiguracionesImpuestos.FirstOrDefaultAsync(c => c.Activo);
         if (config is null)
         {
             return ServiceResult<LandedCostResumenDto>.Fail("No se puede calcular la orden porque no existe una configuracion de impuestos activa.");
@@ -93,6 +93,21 @@ public class LandedCostService : ILandedCostService
 
         foreach (var detalle in orden.DetallesProducto)
         {
+            if (detalle.Cantidad <= 0)
+            {
+                return ServiceResult<LandedCostResumenDto>.Fail("No se puede calcular la orden porque todos los productos deben tener cantidad mayor que 0.");
+            }
+
+            if (detalle.PrecioUnitarioFOB <= 0)
+            {
+                return ServiceResult<LandedCostResumenDto>.Fail("No se puede calcular la orden porque todos los productos deben tener precio FOB unitario mayor que 0.");
+            }
+
+            if (detalle.MargenDeseado < 0 || detalle.MargenDeseado >= 100)
+            {
+                return ServiceResult<LandedCostResumenDto>.Fail("No se puede calcular la orden porque el margen deseado debe ser mayor o igual que 0 y menor que 100.");
+            }
+
             if (detalle.Producto?.CategoriaArancelaria is null)
             {
                 var nombre = detalle.Producto?.Nombre ?? "(sin nombre)";
@@ -154,6 +169,27 @@ public class LandedCostService : ILandedCostService
         var pesoTotalOrden = orden.DetallesProducto.Sum(d => d.Cantidad * (d.Producto?.Peso ?? 0m));
         var volumenTotalOrden = orden.DetallesProducto.Sum(d => d.Cantidad * (d.Producto?.Largo ?? 0m) * (d.Producto?.Ancho ?? 0m) * (d.Producto?.Alto ?? 0m));
         var cantidadTotalOrden = orden.DetallesProducto.Sum(d => d.Cantidad);
+        var hayDistribucionPorCantidad = orden.GastosImportacion.Any(g => g.MetodoDistribucion == MetodoDistribucion.PorCantidad);
+
+        if (fobTotalLocal <= 0)
+        {
+            return ServiceResult<LandedCostResumenDto>.Fail("No se puede calcular la orden porque el FOB total de la orden es 0.");
+        }
+
+        if (hayDistribucionPorPeso && pesoTotalOrden <= 0)
+        {
+            return ServiceResult<LandedCostResumenDto>.Fail("No se puede dividir gastos por peso porque el peso total de la orden es 0.");
+        }
+
+        if (hayDistribucionPorVolumen && volumenTotalOrden <= 0)
+        {
+            return ServiceResult<LandedCostResumenDto>.Fail("No se puede dividir gastos por volumen porque el volumen total de la orden es 0.");
+        }
+
+        if (hayDistribucionPorCantidad && cantidadTotalOrden <= 0)
+        {
+            return ServiceResult<LandedCostResumenDto>.Fail("No se puede dividir gastos por cantidad porque la cantidad total de la orden es 0.");
+        }
 
         var fleteLocal = gastoLocalDict.TryGetValue(flete.Id, out var fleteMonto) ? fleteMonto : 0m;
         var seguroLocal = gastoLocalDict.TryGetValue(seguro.Id, out var seguroMonto) ? seguroMonto : 0m;
@@ -168,7 +204,7 @@ public class LandedCostService : ILandedCostService
         foreach (var detalle in orden.DetallesProducto)
         {
             var fobProductoLocal = fobLocalDict[detalle.Id];
-            var factorFOB = fobTotalLocal > 0 ? fobProductoLocal / fobTotalLocal : 0m;
+            var factorFOB = fobProductoLocal / fobTotalLocal;
 
             var fleteAsignado = fleteLocal * factorFOB;
             var seguroAsignado = seguroLocal * factorFOB;
@@ -191,12 +227,10 @@ public class LandedCostService : ILandedCostService
             {
                 decimal factor = gasto.MetodoDistribucion switch
                 {
-                    MetodoDistribucion.PorValorFOB => fobTotalLocal > 0 ? fobProductoLocal / fobTotalLocal : 0m,
-                    MetodoDistribucion.PorPeso => pesoTotalOrden > 0 ? (detalle.Cantidad * (detalle.Producto?.Peso ?? 0m)) / pesoTotalOrden : 0m,
-                    MetodoDistribucion.PorVolumen => volumenTotalOrden > 0
-                        ? (detalle.Cantidad * (detalle.Producto?.Largo ?? 0m) * (detalle.Producto?.Ancho ?? 0m) * (detalle.Producto?.Alto ?? 0m)) / volumenTotalOrden
-                        : 0m,
-                    MetodoDistribucion.PorCantidad => cantidadTotalOrden > 0 ? detalle.Cantidad / cantidadTotalOrden : 0m,
+                    MetodoDistribucion.PorValorFOB => fobProductoLocal / fobTotalLocal,
+                    MetodoDistribucion.PorPeso => (detalle.Cantidad * detalle.Producto!.Peso) / pesoTotalOrden,
+                    MetodoDistribucion.PorVolumen => (detalle.Cantidad * detalle.Producto!.Largo!.Value * detalle.Producto.Ancho!.Value * detalle.Producto.Alto!.Value) / volumenTotalOrden,
+                    MetodoDistribucion.PorCantidad => detalle.Cantidad / cantidadTotalOrden,
                     _ => 0m
                 };
 
@@ -204,13 +238,13 @@ public class LandedCostService : ILandedCostService
             }
 
             var costoTotal = fobProductoLocal + fleteAsignado + seguroAsignado + arancel + impuestoSelectivo + tasaServicioAduanal + itbis + gastosLocalesProducto;
-            var costoUnitario = detalle.Cantidad > 0 ? costoTotal / detalle.Cantidad : 0m;
+            var costoUnitario = costoTotal / detalle.Cantidad;
 
             decimal precioSugerido;
             if (detalle.MargenDeseado > 0)
             {
                 var divisor = 1m - (detalle.MargenDeseado / 100m);
-                precioSugerido = divisor > 0 ? costoUnitario / divisor : costoUnitario;
+                precioSugerido = costoUnitario / divisor;
             }
             else
             {
@@ -235,7 +269,11 @@ public class LandedCostService : ILandedCostService
                 CostoTotal = costoTotal,
                 CostoUnitario = costoUnitario,
                 PrecioSugerido = precioSugerido,
-                MargenDeseado = detalle.MargenDeseado
+                MargenDeseado = detalle.MargenDeseado,
+                PorcentajeArancelAplicado = categoria.PorcentajeArancel,
+                PorcentajeITBISAplicado = categoria.AplicaITBIS ? config.PorcentajeITBISDefecto : 0m,
+                PorcentajeImpuestoSelectivoAplicado = categoria.AplicaImpuestoSelectivo ? categoria.PorcentajeImpuestoSelectivo : 0m,
+                PorcentajeTasaServicioAduanalAplicado = config.PorcentajeTasaServicioAduanal
             });
         }
 
@@ -254,6 +292,10 @@ public class LandedCostService : ILandedCostService
             ITBISTotal = productos.Sum(p => p.ITBIS),
             GastosLocalesTotal = productos.Sum(p => p.GastosLocalesAsignados),
             CostoTotalImportacion = productos.Sum(p => p.CostoTotal),
+            TasaCambioOrdenUsada = tasaOrden,
+            PorcentajeTasaServicioAduanalAplicado = config.PorcentajeTasaServicioAduanal,
+            PorcentajeITBISAplicado = config.PorcentajeITBISDefecto,
+            PorcentajeArancelDefectoAplicado = config.PorcentajeArancelDefecto,
             Productos = productos
         };
 
@@ -294,6 +336,10 @@ public class LandedCostService : ILandedCostService
             ITBISTotal = calculo.Data.ITBISTotal,
             GastosLocalesTotal = calculo.Data.GastosLocalesTotal,
             CostoTotalImportacion = calculo.Data.CostoTotalImportacion,
+            TasaCambioOrdenUsada = calculo.Data.TasaCambioOrdenUsada,
+            PorcentajeTasaServicioAduanalAplicado = calculo.Data.PorcentajeTasaServicioAduanalAplicado,
+            PorcentajeITBISAplicado = calculo.Data.PorcentajeITBISAplicado,
+            PorcentajeArancelDefectoAplicado = calculo.Data.PorcentajeArancelDefectoAplicado,
             FechaCalculo = DateTime.Now
         };
 
@@ -318,7 +364,11 @@ public class LandedCostService : ILandedCostService
             CostoTotal = p.CostoTotal,
             CostoUnitario = p.CostoUnitario,
             PrecioSugerido = p.PrecioSugerido,
-            MargenDeseado = p.MargenDeseado
+            MargenDeseado = p.MargenDeseado,
+            PorcentajeArancelAplicado = p.PorcentajeArancelAplicado,
+            PorcentajeITBISAplicado = p.PorcentajeITBISAplicado,
+            PorcentajeImpuestoSelectivoAplicado = p.PorcentajeImpuestoSelectivoAplicado,
+            PorcentajeTasaServicioAduanalAplicado = p.PorcentajeTasaServicioAduanalAplicado
         });
 
         _context.LandedCostDetalles.AddRange(detalles);
@@ -366,6 +416,10 @@ public class LandedCostService : ILandedCostService
             ITBISTotal = resultado.ITBISTotal,
             GastosLocalesTotal = resultado.GastosLocalesTotal,
             CostoTotalImportacion = resultado.CostoTotalImportacion,
+            TasaCambioOrdenUsada = resultado.TasaCambioOrdenUsada,
+            PorcentajeTasaServicioAduanalAplicado = resultado.PorcentajeTasaServicioAduanalAplicado,
+            PorcentajeITBISAplicado = resultado.PorcentajeITBISAplicado,
+            PorcentajeArancelDefectoAplicado = resultado.PorcentajeArancelDefectoAplicado,
             Productos = resultado.Detalles.Select(d => new LandedCostDetalleProductoDto
             {
                 ProductoId = d.ProductoId,
@@ -384,7 +438,11 @@ public class LandedCostService : ILandedCostService
                 CostoTotal = d.CostoTotal,
                 CostoUnitario = d.CostoUnitario,
                 PrecioSugerido = d.PrecioSugerido,
-                MargenDeseado = d.MargenDeseado
+                MargenDeseado = d.MargenDeseado,
+                PorcentajeArancelAplicado = d.PorcentajeArancelAplicado,
+                PorcentajeITBISAplicado = d.PorcentajeITBISAplicado,
+                PorcentajeImpuestoSelectivoAplicado = d.PorcentajeImpuestoSelectivoAplicado,
+                PorcentajeTasaServicioAduanalAplicado = d.PorcentajeTasaServicioAduanalAplicado
             }).ToList()
         };
 

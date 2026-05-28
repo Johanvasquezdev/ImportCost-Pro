@@ -27,6 +27,10 @@ public class LandedCostDetalleConfiguration : IEntityTypeConfiguration<LandedCos
         builder.Property(entity => entity.CostoUnitario).HasColumnType("decimal(18,2)").IsRequired();
         builder.Property(entity => entity.PrecioSugerido).HasColumnType("decimal(18,2)").IsRequired();
         builder.Property(entity => entity.MargenDeseado).HasColumnType("decimal(18,2)").IsRequired();
+        builder.Property(entity => entity.PorcentajeArancelAplicado).HasColumnType("decimal(18,4)").IsRequired();
+        builder.Property(entity => entity.PorcentajeITBISAplicado).HasColumnType("decimal(18,4)").IsRequired();
+        builder.Property(entity => entity.PorcentajeImpuestoSelectivoAplicado).HasColumnType("decimal(18,4)").IsRequired();
+        builder.Property(entity => entity.PorcentajeTasaServicioAduanalAplicado).HasColumnType("decimal(18,4)").IsRequired();
         builder.Property(entity => entity.Activo).IsRequired();
 
         builder.HasOne(entity => entity.LandedCostResultado)

@@ -39,6 +39,10 @@ public class LandedCostResumenDto
     public decimal GastosLocalesTotal { get; set; }
     [Range(0, double.MaxValue, ErrorMessage = "El monto debe ser mayor o igual que 0.")]
     public decimal CostoTotalImportacion { get; set; }
+    public decimal TasaCambioOrdenUsada { get; set; }
+    public decimal PorcentajeTasaServicioAduanalAplicado { get; set; }
+    public decimal PorcentajeITBISAplicado { get; set; }
+    public decimal PorcentajeArancelDefectoAplicado { get; set; }
 
     [Required(ErrorMessage = "El detalle de productos es requerido.")]
     public ICollection<LandedCostDetalleProductoDto> Productos { get; set; } = new List<LandedCostDetalleProductoDto>();
@@ -83,6 +87,10 @@ public class LandedCostDetalleProductoDto
     public decimal CostoUnitario { get; set; }
     [Range(0, double.MaxValue, ErrorMessage = "El monto debe ser mayor o igual que 0.")]
     public decimal PrecioSugerido { get; set; }
-    [Range(0, 100, ErrorMessage = "El margen debe estar entre 0 y 100.")]
+    [Range(0, 99.99, ErrorMessage = "El margen debe ser mayor o igual que 0 y menor que 100.")]
     public decimal MargenDeseado { get; set; }
+    public decimal PorcentajeArancelAplicado { get; set; }
+    public decimal PorcentajeITBISAplicado { get; set; }
+    public decimal PorcentajeImpuestoSelectivoAplicado { get; set; }
+    public decimal PorcentajeTasaServicioAduanalAplicado { get; set; }
 }

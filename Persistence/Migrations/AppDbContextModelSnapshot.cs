@@ -256,6 +256,18 @@ namespace Persistence.Migrations
                     b.Property<decimal>("MargenDeseado")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<decimal>("PorcentajeArancelAplicado")
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal>("PorcentajeITBISAplicado")
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal>("PorcentajeImpuestoSelectivoAplicado")
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal>("PorcentajeTasaServicioAduanalAplicado")
+                        .HasColumnType("decimal(18,4)");
+
                     b.Property<decimal>("PrecioSugerido")
                         .HasColumnType("decimal(18,2)");
 
@@ -321,8 +333,20 @@ namespace Persistence.Migrations
                     b.Property<int>("OrdenImportacionId")
                         .HasColumnType("int");
 
+                    b.Property<decimal>("PorcentajeArancelDefectoAplicado")
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal>("PorcentajeITBISAplicado")
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal>("PorcentajeTasaServicioAduanalAplicado")
+                        .HasColumnType("decimal(18,4)");
+
                     b.Property<decimal>("SeguroTotalLocal")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TasaCambioOrdenUsada")
+                        .HasColumnType("decimal(18,6)");
 
                     b.Property<int?>("TasaCambioId")
                         .HasColumnType("int");
@@ -599,7 +623,7 @@ namespace Persistence.Migrations
                         .HasColumnType("int");
 
                     b.Property<decimal>("Tasa")
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("decimal(18,6)");
 
                     b.HasKey("Id");
 

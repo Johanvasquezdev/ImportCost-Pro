@@ -13,7 +13,7 @@ public class TasaCambioConfiguration : IEntityTypeConfiguration<TasaCambio>
         builder.ToTable("TasasCambio");
         builder.HasKey(entity => entity.Id);
         builder.Ignore(entity => entity.Activa);
-        builder.Property(entity => entity.Tasa).HasColumnType("decimal(18,2)").IsRequired();
+        builder.Property(entity => entity.Tasa).HasColumnType("decimal(18,6)").IsRequired();
         builder.Property(entity => entity.FechaVigencia).HasColumnType("date").IsRequired();
         builder.Property(entity => entity.Activo).IsRequired();
         builder.HasIndex(entity => new { entity.MonedaOrigenId, entity.MonedaDestinoId, entity.FechaVigencia }).IsUnique();
