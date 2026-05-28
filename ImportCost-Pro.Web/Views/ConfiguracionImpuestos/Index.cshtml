@@ -1,0 +1,63 @@
+@{
+    ViewData["Title"] = "Configuración de Impuestos";
+}
+
+<section class="icp-shell">
+    <div class="icp-page-header icp-settings-header">
+        <div>
+            <h1 class="icp-page-title">Configuración de Impuestos y Parámetros</h1>
+            <p class="icp-page-subtitle">Ajustes globales usados por los cálculos nuevos de landed cost.</p>
+        </div>
+    </div>
+
+    <div class="icp-settings-panel">
+        <div class="alert icp-info-alert d-flex align-items-start gap-3" role="alert">
+            <span class="icp-alert-icon" aria-hidden="true">i</span>
+            <div>Nota: Modificar estos valores no afectará el recálculo de las Órdenes que ya se encuentren en estado Cerrada.</div>
+        </div>
+
+        <div class="icp-card">
+            <div class="icp-card-header">
+                <strong>Parámetros fiscales vigentes</strong>
+            </div>
+            <div class="p-4">
+                <div class="icp-settings-section">
+                    <div>
+                        <h2>Impuestos Locales Fijos</h2>
+                        <p>Porcentaje general aplicado al ITBIS de productos importados.</p>
+                    </div>
+                    <div>
+                        <label class="form-label">Porcentaje de ITBIS (%)</label>
+                        <input class="form-control text-end icp-money" type="number" min="0" max="100" step="0.01" value="18.00" />
+                    </div>
+                </div>
+
+                <div class="icp-settings-section">
+                    <div>
+                        <h2>Parámetros Aduanales</h2>
+                        <p>Tasa de servicio aduanal usada como cargo DGA en el cálculo.</p>
+                    </div>
+                    <div>
+                        <label class="form-label">Tasa de Servicio Aduanal DGA (%)</label>
+                        <input class="form-control text-end icp-money" type="number" min="0" max="100" step="0.01" value="0.40" />
+                    </div>
+                </div>
+
+                <div class="icp-settings-section border-bottom-0 pb-0">
+                    <div>
+                        <h2>Automatización</h2>
+                        <p>Controla si las órdenes nuevas aplican ITBIS por defecto.</p>
+                    </div>
+                    <div class="form-check form-switch icp-switch justify-content-end">
+                        <input class="form-check-input" type="checkbox" role="switch" id="autoItbis" checked>
+                        <label class="form-check-label" for="autoItbis">Aplicar automáticamente ITBIS a nuevas órdenes</label>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end mt-4">
+                    <button class="btn btn-primary" type="button">Guardar Cambios de Configuración</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

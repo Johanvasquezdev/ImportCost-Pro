@@ -1,0 +1,111 @@
+@{
+    ViewData["Title"] = "Categorías Arancelarias";
+    var categories = new[]
+    {
+        new { Code = "8471.30.00", Description = "Computadoras portátiles y equipos de procesamiento", Duty = "20.00", Isc = "0.00", Active = true },
+        new { Code = "8528.52.00", Description = "Monitores y proyectores para sistemas informáticos", Duty = "14.00", Isc = "0.00", Active = true },
+        new { Code = "9401.30.00", Description = "Sillas giratorias ajustables para oficina", Duty = "20.00", Isc = "5.00", Active = true },
+        new { Code = "9403.30.00", Description = "Muebles de madera para oficina", Duty = "20.00", Isc = "0.00", Active = false }
+    };
+}
+
+<section class="icp-shell">
+    <div class="icp-page-header">
+        <div>
+            <h1 class="icp-page-title">Categorías Arancelarias</h1>
+            <p class="icp-page-subtitle">Define partidas y porcentajes fiscales usados en el cálculo de landed cost.</p>
+        </div>
+        <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#tariffModal">+ Nueva Categoría</button>
+    </div>
+
+    <div class="icp-toolbar icp-toolbar-two">
+        <input class="form-control" placeholder="Buscar por Partida o Descripción..." />
+        <select class="form-select">
+            <option>Todos los estados</option>
+            <option>Activas</option>
+            <option>Inactivas</option>
+        </select>
+    </div>
+
+    <div class="icp-card">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Partida Arancelaria</th>
+                        <th>Descripción</th>
+                        <th class="text-end"> % Arancel DGA</th>
+                        <th class="text-end"> % ISC</th>
+                        <th>Estado</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var category in categories)
+                    {
+                        <tr>
+                            <td><span class="icp-code">@category.Code</span></td>
+                            <td class="fw-semibold">@category.Description</td>
+                            <td class="text-end icp-money">@category.Duty%</td>
+                            <td class="text-end icp-money">@category.Isc%</td>
+                            <td><span class="icp-status @(category.Active ? "icp-status-active" : "icp-status-inactive")">@(category.Active ? "Activo" : "Inactivo")</span></td>
+                            <td class="icp-actions">
+                                <button class="btn btn-sm btn-icon btn-outline-primary" type="button" title="Editar categoría" data-bs-toggle="modal" data-bs-target="#tariffModal" aria-label="Editar categoría">
+                                    <span aria-hidden="true">✎</span>
+                                </button>
+                                <button class="btn btn-sm btn-icon btn-outline-secondary" type="button" title="Desactivar categoría" aria-label="Desactivar categoría">
+                                    <span aria-hidden="true">⊘</span>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<div class="modal fade" id="tariffModal" tabindex="-1" aria-labelledby="tariffModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content icp-modal">
+            <div class="modal-header">
+                <div>
+                    <h2 class="modal-title fs-5" id="tariffModalLabel">Nueva Categoría</h2>
+                    <p class="text-muted mb-0 small">Configura porcentajes usados para liquidación aduanera.</p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <label class="form-label">Partida Arancelaria</label>
+                        <input class="form-control" inputmode="numeric" placeholder="Ej. 8471.30.00" />
+                    </div>
+                    <div class="col-md-7">
+                        <label class="form-label">Descripción</label>
+                        <input class="form-control" placeholder="Descripción fiscal de la partida" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Porcentaje de Arancel</label>
+                        <input class="form-control text-end icp-money" type="number" min="0" max="100" step="0.01" value="20.00" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Porcentaje de ISC</label>
+                        <input class="form-control text-end icp-money" type="number" min="0" max="100" step="0.01" value="0.00" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label d-block">Activo</label>
+                        <div class="form-check form-switch icp-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="tariffActive" checked>
+                            <label class="form-check-label" for="tariffActive">Disponible</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-link text-decoration-none" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary">Guardar Categoría</button>
+            </div>
+        </div>
+    </div>
+</div>

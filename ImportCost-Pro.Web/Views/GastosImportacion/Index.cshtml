@@ -1,10 +1,10 @@
 @{
-    ViewData["Title"] = "Gastos de Importación";
+    ViewData["Title"] = "Registro de Gastos de Importación";
     var expenses = new[]
     {
-        new { Type = "Flete Internacional", Original = "US$ 2,500.00", Dop = "RD$ 146,250.00" },
-        new { Type = "Seguro de Carga", Original = "US$ 450.00", Dop = "RD$ 26,325.00" },
-        new { Type = "Manejo Portuario", Original = "RD$ 15,000.00", Dop = "RD$ 15,000.00" }
+        new { Concept = "Flete", Original = "US$ 2,500.00", Rate = "58.50", Dop = "RD$ 146,250.00" },
+        new { Concept = "Seguro", Original = "US$ 450.00", Rate = "58.50", Dop = "RD$ 26,325.00" },
+        new { Concept = "Manejo Portuario", Original = "RD$ 15,000.00", Rate = "1.00", Dop = "RD$ 15,000.00" }
     };
 }
 
@@ -12,53 +12,96 @@
     <div class="icp-page-header">
         <div>
             <h1 class="icp-page-title">Registro de Gastos de Importación</h1>
-            <p class="icp-page-subtitle">Registra gastos por orden y calcula su equivalencia en moneda local.</p>
+            <p class="icp-page-subtitle">Asigna flete, seguro y cargos locales a una orden abierta antes del prorrateo.</p>
         </div>
     </div>
 
     <div class="row g-4">
         <div class="col-12 col-xl-5">
-            <div class="icp-card">
-                <div class="icp-gradient-header"><strong>Nuevo gasto</strong></div>
-                <div class="p-3">
+            <div class="icp-card h-100">
+                <div class="icp-card-header">
+                    <strong>Nuevo gasto de importación</strong>
+                </div>
+                <div class="p-4">
                     <div class="mb-3">
-                        <label class="form-label">Orden abierta</label>
-                        <select class="form-select"><option>ORD-2026-001 - Shanghai Electronics Co.</option><option>ORD-2026-002 - Tokyo Industrial Ltd.</option></select>
+                        <label class="form-label">Seleccionar Orden</label>
+                        <select class="form-select">
+                            <option>ORD-2026-001 - Solo órdenes Abiertas</option>
+                            <option>ORD-2026-006 - Solo órdenes Abiertas</option>
+                        </select>
+                        <div class="form-text">Este selector solo debe mostrar órdenes en estado Abierta.</div>
                     </div>
+
                     <div class="mb-3">
-                        <label class="form-label">Tipo de gasto</label>
-                        <select class="form-select"><option>Flete Internacional</option><option>Seguro de Carga</option><option>Transporte Local</option><option>Manejo Portuario</option></select>
+                        <label class="form-label">Concepto del Gasto</label>
+                        <select class="form-select">
+                            <option>Flete</option>
+                            <option>Seguro</option>
+                            <option>Transporte Local</option>
+                            <option>Manejo Portuario</option>
+                        </select>
                     </div>
+
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label">Monto</label>
-                            <input class="form-control" type="number" placeholder="0.00" />
+                            <label class="form-label">Monto Original</label>
+                            <input class="form-control text-end icp-money" type="number" min="0" step="0.01" placeholder="0.00" />
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Moneda</label>
-                            <select class="form-select"><option>USD</option><option>DOP</option><option>EUR</option></select>
+                            <label class="form-label">Moneda del Gasto</label>
+                            <select class="form-select">
+                                <option>USD</option>
+                                <option>EUR</option>
+                                <option>DOP</option>
+                            </select>
                         </div>
                     </div>
-                    <button class="btn btn-primary w-100 mt-3" type="button">Registrar gasto</button>
+
+                    <button class="btn btn-primary w-100 mt-4" type="button">Agregar Gasto a la Orden</button>
                 </div>
             </div>
         </div>
+
         <div class="col-12 col-xl-7">
-            <div class="icp-card">
-                <div class="icp-card-header d-flex justify-content-between"><strong>Gastos registrados</strong><span class="icp-money">Total RD$ 187,575.00</span></div>
+            <div class="icp-card h-100">
+                <div class="icp-card-header d-flex justify-content-between align-items-center">
+                    <strong>Gastos Acumulados de la Orden</strong>
+                    <span class="icp-code">ORD-2026-001</span>
+                </div>
                 <div class="table-responsive">
                     <table class="table table-hover mb-0">
-                        <thead><tr><th>Tipo de gasto</th><th class="text-end">Monto original</th><th class="text-end">Equivalente DOP</th></tr></thead>
+                        <thead>
+                            <tr>
+                                <th>Concepto</th>
+                                <th class="text-end">Monto Original</th>
+                                <th class="text-end">Tasa Aplicada</th>
+                                <th class="text-end">Equivalente en DOP</th>
+                                <th class="text-end">Acción</th>
+                            </tr>
+                        </thead>
                         <tbody>
                             @foreach (var expense in expenses)
                             {
                                 <tr>
-                                    <td>@expense.Type</td>
+                                    <td class="fw-semibold">@expense.Concept</td>
                                     <td class="text-end icp-money">@expense.Original</td>
+                                    <td class="text-end icp-money">@expense.Rate</td>
                                     <td class="text-end icp-money fw-semibold">@expense.Dop</td>
+                                    <td class="icp-actions">
+                                        <button class="btn btn-sm btn-icon btn-outline-danger" type="button" title="Eliminar gasto" aria-label="Eliminar gasto">
+                                            <span aria-hidden="true">×</span>
+                                        </button>
+                                    </td>
                                 </tr>
                             }
                         </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3" class="text-end fw-bold">Total Gastos (DOP)</td>
+                                <td class="text-end icp-money fw-bold">RD$ 187,575.00</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
                     </table>
                 </div>
             </div>

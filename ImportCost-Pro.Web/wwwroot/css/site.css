@@ -11,7 +11,7 @@ html {
 :root {
   --icp-primary: #4f46e5;
   --icp-primary-dark: #3730a3;
-  --icp-bg: #f4f6fb;
+  --icp-bg: #f9fafb;
   --icp-border: #e5e7eb;
   --icp-muted: #6b7280;
   --icp-ink: #111827;
@@ -147,6 +147,10 @@ body {
   margin-bottom: 1rem;
 }
 
+.icp-toolbar-two {
+  grid-template-columns: minmax(220px, 1fr) minmax(160px, 220px);
+}
+
 .table > :not(caption) > * > * {
   vertical-align: middle;
 }
@@ -161,6 +165,99 @@ body {
 .icp-money {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-variant-numeric: tabular-nums;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--icp-primary);
+  --bs-btn-border-color: var(--icp-primary);
+  --bs-btn-hover-bg: var(--icp-primary-dark);
+  --bs-btn-hover-border-color: var(--icp-primary-dark);
+  --bs-btn-active-bg: var(--icp-primary-dark);
+  --bs-btn-active-border-color: var(--icp-primary-dark);
+}
+
+.btn-icon {
+  width: 2rem;
+  height: 2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: .5rem;
+  line-height: 1;
+}
+
+.icp-modal {
+  border: 1px solid var(--icp-border);
+  border-radius: .75rem;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, .18);
+}
+
+.icp-switch {
+  min-height: 2.35rem;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+.icp-switch .form-check-input {
+  width: 2.65rem;
+  height: 1.45rem;
+  margin-top: 0;
+}
+
+.icp-switch .form-check-input:checked {
+  background-color: var(--icp-primary);
+  border-color: var(--icp-primary);
+}
+
+.icp-settings-header,
+.icp-settings-panel {
+  max-width: 48rem;
+  margin-inline: auto;
+}
+
+.icp-settings-panel {
+  margin-bottom: 3rem;
+}
+
+.icp-settings-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(220px, .8fr);
+  gap: 1.5rem;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--icp-border);
+}
+
+.icp-settings-section h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.icp-settings-section p {
+  margin: .35rem 0 0;
+  color: var(--icp-muted);
+}
+
+.icp-info-alert {
+  background: #eff6ff;
+  color: #1e3a8a;
+  border: 1px solid #bfdbfe;
+  border-radius: .75rem;
+}
+
+.icp-alert-icon {
+  width: 1.35rem;
+  height: 1.35rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #2563eb;
+  color: #fff;
+  font-weight: 800;
+  flex: 0 0 auto;
 }
 
 .icp-bar {
@@ -182,6 +279,10 @@ body {
   }
 
   .icp-toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .icp-settings-section {
     grid-template-columns: 1fr;
   }
 }
