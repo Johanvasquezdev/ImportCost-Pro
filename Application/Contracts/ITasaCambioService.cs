@@ -1,8 +1,9 @@
-using Application.Common;
+﻿using Application.Common;
 using Application.DTOs.TasasCambio;
 
 namespace Application.contracts;
 
+// Define el contrato ITasaCambioService para exponer operaciones de esta capa.
 public interface ITasaCambioService
 {
     Task<ServiceResult<TasaCambioSelectDto>> CrearAsync(TasaCambioCreateDto dto);

@@ -1,11 +1,13 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Persistence.Entities;
 
 namespace Persistence.EntityConfigurations;
 
+// Define la clase MonedaConfiguration y agrupa su comportamiento principal.
 public class MonedaConfiguration : IEntityTypeConfiguration<Moneda>
 {
+    // Ejecuta la operacion Configure y devuelve el resultado correspondiente.
     public void Configure(EntityTypeBuilder<Moneda> builder)
     {
         builder.ToTable("Monedas");

@@ -1,7 +1,8 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace Application.DTOs.Paises;
 
+// Define la clase PaisSelectDto y agrupa su comportamiento principal.
 public class PaisSelectDto
 {
     [Required(ErrorMessage = "El identificador del país es requerido.")]
@@ -21,6 +22,7 @@ public class PaisSelectDto
     public string EstadoTexto => Activo ? "Activo" : "Inactivo";
 }
 
+// Define la clase PaisCreateDto y agrupa su comportamiento principal.
 public class PaisCreateDto
 {
     [Required(ErrorMessage = "El nombre del país es requerido.")]
@@ -38,6 +40,7 @@ public class PaisCreateDto
     public bool Activo { get; set; } = true;
 }
 
+// Define la clase PaisEditDto y agrupa su comportamiento principal.
 public class PaisEditDto
 {
     public int Id { get; set; }

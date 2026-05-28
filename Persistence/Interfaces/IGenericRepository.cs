@@ -1,8 +1,9 @@
-using System.Linq.Expressions;
+﻿using System.Linq.Expressions;
 using Persistence.Common;
 
 namespace Persistence.Interfaces;
 
+// Define el contrato IGenericRepository para exponer operaciones de esta capa.
 public interface IGenericRepository<T> where T : BaseEntity
 {
     IQueryable<T> Query(bool includeInactive = false);

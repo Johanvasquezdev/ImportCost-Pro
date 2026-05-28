@@ -1,7 +1,8 @@
-using Persistence.Common;
+﻿using Persistence.Common;
 
 namespace Persistence.Entities;
 
+// Define la clase TasaCambio y agrupa su comportamiento principal.
 public class TasaCambio : BaseEntity
 {
     public int MonedaOrigenId { get; set; }

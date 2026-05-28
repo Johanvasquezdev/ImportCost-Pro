@@ -1,11 +1,13 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Persistence.Entities;
 
 namespace Persistence.EntityConfigurations;
 
+// Define la clase ImportadorConfiguration y agrupa su comportamiento principal.
 public class ImportadorConfiguration : IEntityTypeConfiguration<Importador>
 {
+    // Ejecuta la operacion Configure y devuelve el resultado correspondiente.
     public void Configure(EntityTypeBuilder<Importador> builder)
     {
         builder.ToTable("Importadores");

@@ -1,7 +1,8 @@
-using Persistence.Common;
+﻿using Persistence.Common;
 
 namespace Persistence.Entities;
 
+// Define la clase GastoImportacion y agrupa su comportamiento principal.
 public class GastoImportacion : BaseEntity
 {
     public int OrdenImportacionId { get; set; }

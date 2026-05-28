@@ -1,8 +1,9 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using Application.Common;
 
 namespace Application.DTOs.Productos;
 
+// Define la clase ProductoSelectDto y agrupa su comportamiento principal.
 public class ProductoSelectDto
 {
     [Required(ErrorMessage = "El identificador del producto es requerido.")]
@@ -33,6 +34,7 @@ public class ProductoSelectDto
     public UnidadMedida UnidadMedida { get; set; }
 }
 
+// Define la clase ProductoCreateDto y agrupa su comportamiento principal.
 public class ProductoCreateDto
 {
     [Required(ErrorMessage = "El nombre del producto es requerido.")]
@@ -77,6 +79,7 @@ public class ProductoCreateDto
     public bool Activo { get; set; } = true;
 }
 
+// Define la clase ProductoEditDto y agrupa su comportamiento principal.
 public class ProductoEditDto
 {
     public int Id { get; set; }

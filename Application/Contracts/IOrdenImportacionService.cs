@@ -1,8 +1,9 @@
-using Application.Common;
+﻿using Application.Common;
 using Application.DTOs.OrdenesImportacion;
 
 namespace Application.contracts;
 
+// Define el contrato IOrdenImportacionService para exponer operaciones de esta capa.
 public interface IOrdenImportacionService
 {
     Task<ServiceResult<OrdenImportacionSelectDto>> CrearAsync(OrdenImportacionCreateDto dto);

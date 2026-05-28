@@ -7,6 +7,7 @@ using Persistence.Entities;
 
 namespace Application.Services;
 
+// Define la clase LandedCostService y agrupa su comportamiento principal.
 public class LandedCostService : ILandedCostService
 {
     private readonly AppDbContext _context;
@@ -18,6 +19,7 @@ public class LandedCostService : ILandedCostService
         _tasaCambioService = tasaCambioService;
     }
 
+    // Ejecuta la operacion CalcularAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<LandedCostResumenDto>> CalcularAsync(int ordenId)
     {
         var orden = await _context.OrdenesImportacion
@@ -64,7 +66,7 @@ public class LandedCostService : ILandedCostService
         var config = await _context.ConfiguracionesImpuestos.FirstOrDefaultAsync();
         if (config is null)
         {
-            return ServiceResult<LandedCostResumenDto>.Fail("No se puede calcular la orden porque no existe una configuración de impuestos activa.");
+            return ServiceResult<LandedCostResumenDto>.Fail("No se puede calcular la orden porque no existe una configuracion de impuestos activa.");
         }
 
         var monedaLocal = await _context.Monedas.FirstOrDefaultAsync(m => m.EsMonedaLocal && m.Activa);
@@ -258,6 +260,7 @@ public class LandedCostService : ILandedCostService
         return ServiceResult<LandedCostResumenDto>.Ok(resumen);
     }
 
+    // Ejecuta la operacion GuardarCalculoOficialAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult> GuardarCalculoOficialAsync(int ordenId)
     {
         var yaExiste = await _context.LandedCostResultados.AnyAsync(l => l.OrdenImportacionId == ordenId);
@@ -333,6 +336,7 @@ public class LandedCostService : ILandedCostService
         return ServiceResult.Ok();
     }
 
+    // Ejecuta la operacion ObtenerCalculoOficialAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<LandedCostResumenDto>> ObtenerCalculoOficialAsync(int ordenId)
     {
         var resultado = await _context.LandedCostResultados
@@ -387,6 +391,7 @@ public class LandedCostService : ILandedCostService
         return ServiceResult<LandedCostResumenDto>.Ok(resumen);
     }
 
+    // Ejecuta la operacion ObtenerFechaGasto y devuelve el resultado correspondiente.
     private DateTime? ObtenerFechaGasto(GastoImportacion gasto)
     {
         var tieneFecha = _context.Model.FindEntityType(typeof(GastoImportacion))?.FindProperty("Fecha") is not null;

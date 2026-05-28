@@ -1,11 +1,13 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Persistence.Entities;
 
 namespace Persistence.EntityConfigurations;
 
+// Define la clase TasaCambioConfiguration y agrupa su comportamiento principal.
 public class TasaCambioConfiguration : IEntityTypeConfiguration<TasaCambio>
 {
+    // Ejecuta la operacion Configure y devuelve el resultado correspondiente.
     public void Configure(EntityTypeBuilder<TasaCambio> builder)
     {
         builder.ToTable("TasasCambio");

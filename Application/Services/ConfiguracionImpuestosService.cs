@@ -7,6 +7,7 @@ using Persistence.Entities;
 
 namespace Application.Services;
 
+// Define la clase ConfiguracionImpuestosService y agrupa su comportamiento principal.
 public class ConfiguracionImpuestosService : IConfiguracionImpuestosService
 {
     private readonly AppDbContext _context;
@@ -16,6 +17,7 @@ public class ConfiguracionImpuestosService : IConfiguracionImpuestosService
         _context = context;
     }
 
+    // Ejecuta la operacion ObtenerAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<ConfiguracionImpuestosSelectDto>> ObtenerAsync()
     {
         var configuraciones = await _context.ConfiguracionesImpuestos
@@ -39,6 +41,7 @@ public class ConfiguracionImpuestosService : IConfiguracionImpuestosService
         return ServiceResult<ConfiguracionImpuestosSelectDto>.Ok(MapToSelectDto(config));
     }
 
+    // Ejecuta la operacion GuardarAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<ConfiguracionImpuestosSelectDto>> GuardarAsync(ConfiguracionImpuestosCreateDto dto)
     {
         var configuraciones = await _context.ConfiguracionesImpuestos
@@ -75,6 +78,7 @@ public class ConfiguracionImpuestosService : IConfiguracionImpuestosService
         return ServiceResult<ConfiguracionImpuestosSelectDto>.Ok(MapToSelectDto(config));
     }
 
+    // Ejecuta la operacion MapToSelectDto y devuelve el resultado correspondiente.
     private static ConfiguracionImpuestosSelectDto MapToSelectDto(ConfiguracionImpuestos config)
     {
         return new ConfiguracionImpuestosSelectDto

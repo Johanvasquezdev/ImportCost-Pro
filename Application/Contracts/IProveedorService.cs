@@ -1,8 +1,9 @@
-using Application.Common;
+﻿using Application.Common;
 using Application.DTOs.Proveedores;
 
 namespace Application.contracts;
 
+// Define el contrato IProveedorService para exponer operaciones de esta capa.
 public interface IProveedorService
 {
     Task<ServiceResult<ProveedorSelectDto>> CrearAsync(ProveedorCreateDto dto);

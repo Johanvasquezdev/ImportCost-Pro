@@ -1,7 +1,8 @@
-using Persistence.Common;
+﻿using Persistence.Common;
 
 namespace Persistence.Entities;
 
+// Define la clase LandedCostResultado y agrupa su comportamiento principal.
 public class LandedCostResultado : BaseEntity
 {
     public int OrdenImportacionId { get; set; }
@@ -22,6 +23,7 @@ public class LandedCostResultado : BaseEntity
     public ICollection<LandedCostDetalle> Detalles { get; set; } = new List<LandedCostDetalle>();
 }
 
+// Define la clase LandedCostDetalle y agrupa su comportamiento principal.
 public class LandedCostDetalle : BaseEntity
 {
     public int LandedCostResultadoId { get; set; }

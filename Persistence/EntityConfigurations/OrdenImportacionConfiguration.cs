@@ -1,11 +1,13 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Persistence.Entities;
 
 namespace Persistence.EntityConfigurations;
 
+// Define la clase OrdenImportacionConfiguration y agrupa su comportamiento principal.
 public class OrdenImportacionConfiguration : IEntityTypeConfiguration<OrdenImportacion>
 {
+    // Ejecuta la operacion Configure y devuelve el resultado correspondiente.
     public void Configure(EntityTypeBuilder<OrdenImportacion> builder)
     {
         builder.ToTable("OrdenesImportacion");

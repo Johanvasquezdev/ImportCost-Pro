@@ -1,8 +1,9 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using Application.Common;
 
 namespace Application.DTOs.OrdenesImportacion;
 
+// Define la clase OrdenImportacionSelectDto y agrupa su comportamiento principal.
 public class OrdenImportacionSelectDto
 {
     [Required(ErrorMessage = "El identificador de la orden es requerido.")]
@@ -47,6 +48,7 @@ public class OrdenImportacionSelectDto
     public bool PuedeEliminar => !TieneCalculoOficial;
 }
 
+// Define la clase OrdenImportacionCreateDto y agrupa su comportamiento principal.
 public class OrdenImportacionCreateDto
 {
     [Required(ErrorMessage = "El número de orden es requerido.")]
@@ -80,6 +82,7 @@ public class OrdenImportacionCreateDto
     public string? Observaciones { get; set; }
 }
 
+// Define la clase OrdenImportacionEditDto y agrupa su comportamiento principal.
 public class OrdenImportacionEditDto
 {
     public int Id { get; set; }

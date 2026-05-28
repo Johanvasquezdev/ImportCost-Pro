@@ -7,6 +7,7 @@ using Persistence.Entities;
 
 namespace Application.Services;
 
+// Define la clase MonedaService y agrupa su comportamiento principal.
 public class MonedaService : IMonedaService
 {
     private readonly AppDbContext _context;
@@ -16,6 +17,7 @@ public class MonedaService : IMonedaService
         _context = context;
     }
 
+    // Ejecuta la operacion CrearAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<MonedaSelectDto>> CrearAsync(MonedaCreateDto dto)
     {
         var codigo = dto.CodigoISO.Trim().ToUpper();
@@ -50,6 +52,7 @@ public class MonedaService : IMonedaService
         return ServiceResult<MonedaSelectDto>.Ok(MapToSelectDto(moneda));
     }
 
+    // Ejecuta la operacion ActualizarAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<MonedaSelectDto>> ActualizarAsync(MonedaEditDto dto)
     {
         var moneda = await _context.Monedas.FirstOrDefaultAsync(m => m.Id == dto.Id);
@@ -86,6 +89,7 @@ public class MonedaService : IMonedaService
         return ServiceResult<MonedaSelectDto>.Ok(MapToSelectDto(moneda));
     }
 
+    // Ejecuta la operacion EliminarAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
         var moneda = await _context.Monedas.FirstOrDefaultAsync(m => m.Id == id);
@@ -111,6 +115,7 @@ public class MonedaService : IMonedaService
         return ServiceResult.Ok();
     }
 
+    // Ejecuta la operacion ObtenerPorIdAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<MonedaSelectDto>> ObtenerPorIdAsync(int id)
     {
         var moneda = await _context.Monedas.FirstOrDefaultAsync(m => m.Id == id);
@@ -122,6 +127,7 @@ public class MonedaService : IMonedaService
         return ServiceResult<MonedaSelectDto>.Ok(MapToSelectDto(moneda));
     }
 
+    // Ejecuta la operacion ObtenerActivas y devuelve el resultado correspondiente.
     public async Task<ServiceResult<IEnumerable<MonedaSelectDto>>> ObtenerActivas()
     {
         var monedas = await _context.Monedas
@@ -141,6 +147,7 @@ public class MonedaService : IMonedaService
         return ServiceResult<IEnumerable<MonedaSelectDto>>.Ok(monedas);
     }
 
+    // Ejecuta la operacion ObtenerTodas y devuelve el resultado correspondiente.
     public async Task<ServiceResult<IEnumerable<MonedaSelectDto>>> ObtenerTodas()
     {
         var monedas = await _context.Monedas
@@ -159,6 +166,7 @@ public class MonedaService : IMonedaService
         return ServiceResult<IEnumerable<MonedaSelectDto>>.Ok(monedas);
     }
 
+    // Ejecuta la operacion ObtenerMonedaLocalAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<MonedaSelectDto>> ObtenerMonedaLocalAsync()
     {
         var moneda = await _context.Monedas.FirstOrDefaultAsync(m => m.EsMonedaLocal && m.Activa);
@@ -170,6 +178,7 @@ public class MonedaService : IMonedaService
         return ServiceResult<MonedaSelectDto>.Ok(MapToSelectDto(moneda));
     }
 
+    // Ejecuta la operacion MapToSelectDto y devuelve el resultado correspondiente.
     private static MonedaSelectDto MapToSelectDto(Moneda moneda)
     {
         return new MonedaSelectDto

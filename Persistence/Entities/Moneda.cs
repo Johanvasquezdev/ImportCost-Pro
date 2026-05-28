@@ -1,7 +1,8 @@
-using Persistence.Common;
+﻿using Persistence.Common;
 
 namespace Persistence.Entities;
 
+// Define la clase Moneda y agrupa su comportamiento principal.
 public class Moneda : BaseEntity
 {
     public string Nombre { get; set; } = string.Empty;

@@ -7,6 +7,7 @@ using Persistence.Entities;
 
 namespace Application.Services;
 
+// Define la clase DetalleProductoService y agrupa su comportamiento principal.
 public class DetalleProductoService : IDetalleProductoService
 {
     private readonly AppDbContext _context;
@@ -16,6 +17,7 @@ public class DetalleProductoService : IDetalleProductoService
         _context = context;
     }
 
+    // Ejecuta la operacion AgregarAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<DetalleProductoSelectDto>> AgregarAsync(int ordenId, DetalleProductoCreateDto dto)
     {
         var orden = await _context.OrdenesImportacion.FirstOrDefaultAsync(o => o.Id == ordenId);
@@ -64,6 +66,7 @@ public class DetalleProductoService : IDetalleProductoService
         return ServiceResult<DetalleProductoSelectDto>.Ok(MapToSelectDto(detalleCreado));
     }
 
+    // Ejecuta la operacion ActualizarAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<DetalleProductoSelectDto>> ActualizarAsync(DetalleProductoEditDto dto)
     {
         var detalle = await _context.DetallesProducto
@@ -92,6 +95,7 @@ public class DetalleProductoService : IDetalleProductoService
         return ServiceResult<DetalleProductoSelectDto>.Ok(MapToSelectDto(detalle));
     }
 
+    // Ejecuta la operacion EliminarAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
         var detalle = await _context.DetallesProducto
@@ -117,6 +121,7 @@ public class DetalleProductoService : IDetalleProductoService
         return ServiceResult.Ok();
     }
 
+    // Ejecuta la operacion ObtenerPorOrdenAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<IEnumerable<DetalleProductoSelectDto>>> ObtenerPorOrdenAsync(int ordenId)
     {
         var detalles = await _context.DetallesProducto
@@ -138,6 +143,7 @@ public class DetalleProductoService : IDetalleProductoService
         return ServiceResult<IEnumerable<DetalleProductoSelectDto>>.Ok(detalles);
     }
 
+    // Ejecuta la operacion RecalcularFOBOrdenAsync y devuelve el resultado correspondiente.
     private async Task RecalcularFOBOrdenAsync(int ordenId)
     {
         var orden = await _context.OrdenesImportacion.FirstOrDefaultAsync(o => o.Id == ordenId);
@@ -155,6 +161,7 @@ public class DetalleProductoService : IDetalleProductoService
         orden.FOBTotal = total;
     }
 
+    // Ejecuta la operacion MapToSelectDto y devuelve el resultado correspondiente.
     private static DetalleProductoSelectDto MapToSelectDto(DetalleProducto detalle)
     {
         return new DetalleProductoSelectDto

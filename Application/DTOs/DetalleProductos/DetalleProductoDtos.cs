@@ -1,7 +1,8 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace Application.DTOs.DetalleProductos;
 
+// Define la clase DetalleProductoSelectDto y agrupa su comportamiento principal.
 public class DetalleProductoSelectDto
 {
     [Required(ErrorMessage = "El identificador del detalle es requerido.")]
@@ -29,6 +30,7 @@ public class DetalleProductoSelectDto
     public decimal FOBSubtotal { get; set; }
 }
 
+// Define la clase DetalleProductoCreateDto y agrupa su comportamiento principal.
 public class DetalleProductoCreateDto
 {
     [Required(ErrorMessage = "El producto es requerido.")]
@@ -50,6 +52,7 @@ public class DetalleProductoCreateDto
     public decimal MargenDeseado { get; set; } = 0;
 }
 
+// Define la clase DetalleProductoEditDto y agrupa su comportamiento principal.
 public class DetalleProductoEditDto
 {
     public int Id { get; set; }

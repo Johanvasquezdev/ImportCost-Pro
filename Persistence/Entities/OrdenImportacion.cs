@@ -1,7 +1,8 @@
-using Persistence.Common;
+﻿using Persistence.Common;
 
 namespace Persistence.Entities;
 
+// Define la clase OrdenImportacion y agrupa su comportamiento principal.
 public class OrdenImportacion : BaseEntity
 {
     public string NumeroOrden { get; set; } = string.Empty;

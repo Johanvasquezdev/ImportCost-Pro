@@ -1,7 +1,8 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace Application.DTOs.Importadores;
 
+// Define la clase ImportadorSelectDto y agrupa su comportamiento principal.
 public class ImportadorSelectDto
 {
     [Required(ErrorMessage = "El identificador del importador es requerido.")]
@@ -17,6 +18,7 @@ public class ImportadorSelectDto
     public string RNC { get; set; } = string.Empty;
 }
 
+// Define la clase ImportadorCreateDto y agrupa su comportamiento principal.
 public class ImportadorCreateDto
 {
     [Required(ErrorMessage = "El nombre del importador es requerido.")]
@@ -46,6 +48,7 @@ public class ImportadorCreateDto
     public bool Activo { get; set; } = true;
 }
 
+// Define la clase ImportadorEditDto y agrupa su comportamiento principal.
 public class ImportadorEditDto
 {
     public int Id { get; set; }

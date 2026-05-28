@@ -1,8 +1,9 @@
-using Application.Common;
+﻿using Application.Common;
 using Application.DTOs.Paises;
 
 namespace Application.contracts;
 
+// Define el contrato IPaisService para exponer operaciones de esta capa.
 public interface IPaisService
 {
     Task<ServiceResult<PaisSelectDto>> CrearAsync(PaisCreateDto dto);

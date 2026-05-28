@@ -7,6 +7,7 @@ using Persistence.Entities;
 
 namespace Application.Services;
 
+// Define la clase PaisService y agrupa su comportamiento principal.
 public class PaisService : IPaisService
 {
     private readonly AppDbContext _context;
@@ -16,6 +17,7 @@ public class PaisService : IPaisService
         _context = context;
     }
 
+    // Ejecuta la operacion CrearAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<PaisSelectDto>> CrearAsync(PaisCreateDto dto)
     {
         var codigoISO = dto.CodigoISO.Trim().ToUpper();
@@ -39,6 +41,7 @@ public class PaisService : IPaisService
         return ServiceResult<PaisSelectDto>.Ok(MapToSelectDto(pais));
     }
 
+    // Ejecuta la operacion ActualizarAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<PaisSelectDto>> ActualizarAsync(PaisEditDto dto)
     {
         var pais = await _context.Paises.FirstOrDefaultAsync(p => p.Id == dto.Id);
@@ -63,6 +66,7 @@ public class PaisService : IPaisService
         return ServiceResult<PaisSelectDto>.Ok(MapToSelectDto(pais));
     }
 
+    // Ejecuta la operacion EliminarAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
         var pais = await _context.Paises.FirstOrDefaultAsync(p => p.Id == id);
@@ -95,6 +99,7 @@ public class PaisService : IPaisService
         return ServiceResult.Ok();
     }
 
+    // Ejecuta la operacion ObtenerPorIdAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<PaisSelectDto>> ObtenerPorIdAsync(int id)
     {
         var pais = await _context.Paises.FirstOrDefaultAsync(p => p.Id == id);
@@ -106,6 +111,7 @@ public class PaisService : IPaisService
         return ServiceResult<PaisSelectDto>.Ok(MapToSelectDto(pais));
     }
 
+    // Ejecuta la operacion ObtenerActivosAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<IEnumerable<PaisSelectDto>>> ObtenerActivosAsync()
     {
         var paises = await _context.Paises
@@ -123,6 +129,7 @@ public class PaisService : IPaisService
         return ServiceResult<IEnumerable<PaisSelectDto>>.Ok(paises);
     }
 
+    // Ejecuta la operacion ObtenerTodosAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<IEnumerable<PaisSelectDto>>> ObtenerTodosAsync()
     {
         var paises = await _context.Paises
@@ -139,6 +146,7 @@ public class PaisService : IPaisService
         return ServiceResult<IEnumerable<PaisSelectDto>>.Ok(paises);
     }
 
+    // Ejecuta la operacion MapToSelectDto y devuelve el resultado correspondiente.
     private static PaisSelectDto MapToSelectDto(Pais pais)
     {
         return new PaisSelectDto

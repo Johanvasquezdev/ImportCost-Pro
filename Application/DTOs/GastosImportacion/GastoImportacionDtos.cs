@@ -1,8 +1,9 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using Application.Common;
 
 namespace Application.DTOs.GastosImportacion;
 
+// Define la clase GastoImportacionSelectDto y agrupa su comportamiento principal.
 public class GastoImportacionSelectDto
 {
     [Required(ErrorMessage = "El identificador del gasto es requerido.")]
@@ -25,6 +26,7 @@ public class GastoImportacionSelectDto
     public string MetodoNombre => MetodoDistribucion.ToString();
 }
 
+// Define la clase GastoImportacionCreateDto y agrupa su comportamiento principal.
 public class GastoImportacionCreateDto
 {
     [Required(ErrorMessage = "El tipo de gasto es requerido.")]
@@ -50,6 +52,7 @@ public class GastoImportacionCreateDto
     public MetodoDistribucion MetodoDistribucion { get; set; }
 }
 
+// Define la clase GastoImportacionEditDto y agrupa su comportamiento principal.
 public class GastoImportacionEditDto
 {
     public int Id { get; set; }

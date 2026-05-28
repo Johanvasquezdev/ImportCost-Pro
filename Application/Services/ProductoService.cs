@@ -7,6 +7,7 @@ using Persistence.Entities;
 
 namespace Application.Services;
 
+// Define la clase ProductoService y agrupa su comportamiento principal.
 public class ProductoService : IProductoService
 {
     private readonly AppDbContext _context;
@@ -16,6 +17,7 @@ public class ProductoService : IProductoService
         _context = context;
     }
 
+    // Ejecuta la operacion CrearAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<ProductoSelectDto>> CrearAsync(ProductoCreateDto dto)
     {
         var codigo = dto.Codigo.Trim();
@@ -46,6 +48,7 @@ public class ProductoService : IProductoService
         return ServiceResult<ProductoSelectDto>.Ok(MapToSelectDto(producto));
     }
 
+    // Ejecuta la operacion ActualizarAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<ProductoSelectDto>> ActualizarAsync(ProductoEditDto dto)
     {
         var producto = await _context.Productos.FirstOrDefaultAsync(p => p.Id == dto.Id);
@@ -78,6 +81,7 @@ public class ProductoService : IProductoService
         return ServiceResult<ProductoSelectDto>.Ok(MapToSelectDto(producto));
     }
 
+    // Ejecuta la operacion EliminarAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
         var producto = await _context.Productos.FirstOrDefaultAsync(p => p.Id == id);
@@ -98,6 +102,7 @@ public class ProductoService : IProductoService
         return ServiceResult.Ok();
     }
 
+    // Ejecuta la operacion ObtenerPorIdAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<ProductoSelectDto>> ObtenerPorIdAsync(int id)
     {
         var producto = await _context.Productos
@@ -112,6 +117,7 @@ public class ProductoService : IProductoService
         return ServiceResult<ProductoSelectDto>.Ok(MapToSelectDto(producto));
     }
 
+    // Ejecuta la operacion ObtenerActivosAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<IEnumerable<ProductoSelectDto>>> ObtenerActivosAsync()
     {
         var productos = await _context.Productos
@@ -133,6 +139,7 @@ public class ProductoService : IProductoService
         return ServiceResult<IEnumerable<ProductoSelectDto>>.Ok(productos);
     }
 
+    // Ejecuta la operacion ObtenerTodosAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<IEnumerable<ProductoSelectDto>>> ObtenerTodosAsync()
     {
         var productos = await _context.Productos
@@ -154,6 +161,7 @@ public class ProductoService : IProductoService
         return ServiceResult<IEnumerable<ProductoSelectDto>>.Ok(productos);
     }
 
+    // Ejecuta la operacion MapToSelectDto y devuelve el resultado correspondiente.
     private static ProductoSelectDto MapToSelectDto(Producto producto)
     {
         return new ProductoSelectDto

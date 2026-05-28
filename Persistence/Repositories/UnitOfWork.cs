@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore.Storage;
+﻿using Microsoft.EntityFrameworkCore.Storage;
 using Persistence.Common;
 using Persistence.Context;
 using Persistence.Entities;
@@ -6,6 +6,7 @@ using Persistence.Interfaces;
 
 namespace Persistence.Repositories;
 
+// Define la clase UnitOfWork y agrupa su comportamiento principal.
 public class UnitOfWork : IUnitOfWork
 {
     private readonly AppDbContext _context;
@@ -42,22 +43,26 @@ public class UnitOfWork : IUnitOfWork
         return (IGenericRepository<T>)_repositories[entityType];
     }
 
+    // Ejecuta la operacion SaveChangesAsync y devuelve el resultado correspondiente.
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         return _context.SaveChangesAsync(cancellationToken);
     }
 
+    // Ejecuta la operacion BeginTransactionAsync y devuelve el resultado correspondiente.
     public Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default)
     {
         return _context.Database.BeginTransactionAsync(cancellationToken);
     }
 
+    // Ejecuta la operacion Dispose y devuelve el resultado correspondiente.
     public void Dispose()
     {
         _context.Dispose();
         GC.SuppressFinalize(this);
     }
 
+    // Ejecuta la operacion DisposeAsync y devuelve el resultado correspondiente.
     public async ValueTask DisposeAsync()
     {
         await _context.DisposeAsync();

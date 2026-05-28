@@ -1,8 +1,9 @@
-using Application.Common;
+﻿using Application.Common;
 using Application.DTOs.Importadores;
 
 namespace Application.contracts;
 
+// Define el contrato IImportadorService para exponer operaciones de esta capa.
 public interface IImportadorService
 {
     Task<ServiceResult<ImportadorSelectDto>> CrearAsync(ImportadorCreateDto dto);

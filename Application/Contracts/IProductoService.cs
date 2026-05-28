@@ -1,8 +1,9 @@
-using Application.Common;
+﻿using Application.Common;
 using Application.DTOs.Productos;
 
 namespace Application.contracts;
 
+// Define el contrato IProductoService para exponer operaciones de esta capa.
 public interface IProductoService
 {
     Task<ServiceResult<ProductoSelectDto>> CrearAsync(ProductoCreateDto dto);

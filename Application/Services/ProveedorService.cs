@@ -7,6 +7,7 @@ using Persistence.Entities;
 
 namespace Application.Services;
 
+// Define la clase ProveedorService y agrupa su comportamiento principal.
 public class ProveedorService : IProveedorService
 {
     private readonly AppDbContext _context;
@@ -16,6 +17,7 @@ public class ProveedorService : IProveedorService
         _context = context;
     }
 
+    // Ejecuta la operacion CrearAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<ProveedorSelectDto>> CrearAsync(ProveedorCreateDto dto)
     {
         var pais = await _context.Paises.FirstOrDefaultAsync(p => p.Id == dto.PaisId);
@@ -51,6 +53,7 @@ public class ProveedorService : IProveedorService
         return ServiceResult<ProveedorSelectDto>.Ok(MapToSelectDto(proveedorConPais));
     }
 
+    // Ejecuta la operacion ActualizarAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<ProveedorSelectDto>> ActualizarAsync(ProveedorEditDto dto)
     {
         var proveedor = await _context.Proveedores.FirstOrDefaultAsync(p => p.Id == dto.Id);
@@ -103,6 +106,7 @@ public class ProveedorService : IProveedorService
         return ServiceResult<ProveedorSelectDto>.Ok(MapToSelectDto(proveedorConPais));
     }
 
+    // Ejecuta la operacion EliminarAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
         var proveedor = await _context.Proveedores.FirstOrDefaultAsync(p => p.Id == id);
@@ -123,6 +127,7 @@ public class ProveedorService : IProveedorService
         return ServiceResult.Ok();
     }
 
+    // Ejecuta la operacion ObtenerPorIdAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<ProveedorSelectDto>> ObtenerPorIdAsync(int id)
     {
         var proveedor = await _context.Proveedores
@@ -138,6 +143,7 @@ public class ProveedorService : IProveedorService
         return ServiceResult<ProveedorSelectDto>.Ok(MapToSelectDto(proveedor));
     }
 
+    // Ejecuta la operacion ObtenerActivosAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<IEnumerable<ProveedorSelectDto>>> ObtenerActivosAsync()
     {
         var proveedores = await _context.Proveedores
@@ -154,6 +160,7 @@ public class ProveedorService : IProveedorService
         return ServiceResult<IEnumerable<ProveedorSelectDto>>.Ok(proveedores);
     }
 
+    // Ejecuta la operacion ObtenerTodosAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<IEnumerable<ProveedorSelectDto>>> ObtenerTodosAsync()
     {
         var proveedores = await _context.Proveedores
@@ -171,6 +178,7 @@ public class ProveedorService : IProveedorService
         return ServiceResult<IEnumerable<ProveedorSelectDto>>.Ok(proveedores);
     }
 
+    // Ejecuta la operacion MapToSelectDto y devuelve el resultado correspondiente.
     private static ProveedorSelectDto MapToSelectDto(Proveedor proveedor)
     {
         return new ProveedorSelectDto

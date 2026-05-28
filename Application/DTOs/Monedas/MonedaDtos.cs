@@ -1,7 +1,8 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace Application.DTOs.Monedas;
 
+// Define la clase MonedaSelectDto y agrupa su comportamiento principal.
 public class MonedaSelectDto
 {
     [Required(ErrorMessage = "El identificador de la moneda es requerido.")]
@@ -20,7 +21,7 @@ public class MonedaSelectDto
     [StringLength(10, ErrorMessage = "El símbolo no puede superar 10 caracteres.")]
     public string Simbolo { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "La configuración de moneda local es requerida.")]
+    [Required(ErrorMessage = "La configuracion de moneda local es requerida.")]
     public bool EsMonedaLocal { get; set; }
 
     [Required(ErrorMessage = "El estado de la moneda es requerido.")]
@@ -29,6 +30,7 @@ public class MonedaSelectDto
     public string EsLocalTexto => EsMonedaLocal ? "Sí" : "No";
 }
 
+// Define la clase MonedaCreateDto y agrupa su comportamiento principal.
 public class MonedaCreateDto
 {
     [Required(ErrorMessage = "El nombre de la moneda es requerido.")]
@@ -53,6 +55,7 @@ public class MonedaCreateDto
     public bool Activa { get; set; } = true;
 }
 
+// Define la clase MonedaEditDto y agrupa su comportamiento principal.
 public class MonedaEditDto
 {
     public int Id { get; set; }

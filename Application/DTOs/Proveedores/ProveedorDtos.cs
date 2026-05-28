@@ -1,7 +1,8 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace Application.DTOs.Proveedores;
 
+// Define la clase ProveedorSelectDto y agrupa su comportamiento principal.
 public class ProveedorSelectDto
 {
     [Required(ErrorMessage = "El identificador del proveedor es requerido.")]
@@ -17,6 +18,7 @@ public class ProveedorSelectDto
     public string PaisNombre { get; set; } = string.Empty;
 }
 
+// Define la clase ProveedorCreateDto y agrupa su comportamiento principal.
 public class ProveedorCreateDto
 {
     [Required(ErrorMessage = "El nombre del proveedor es requerido.")]
@@ -49,6 +51,7 @@ public class ProveedorCreateDto
     public bool Activo { get; set; } = true;
 }
 
+// Define la clase ProveedorEditDto y agrupa su comportamiento principal.
 public class ProveedorEditDto
 {
     public int Id { get; set; }

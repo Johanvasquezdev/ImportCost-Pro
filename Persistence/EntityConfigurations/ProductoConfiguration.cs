@@ -1,11 +1,13 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Persistence.Entities;
 
 namespace Persistence.EntityConfigurations;
 
+// Define la clase ProductoConfiguration y agrupa su comportamiento principal.
 public class ProductoConfiguration : IEntityTypeConfiguration<Producto>
 {
+    // Ejecuta la operacion Configure y devuelve el resultado correspondiente.
     public void Configure(EntityTypeBuilder<Producto> builder)
     {
         builder.ToTable("Productos");

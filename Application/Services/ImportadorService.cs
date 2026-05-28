@@ -7,6 +7,7 @@ using Persistence.Entities;
 
 namespace Application.Services;
 
+// Define la clase ImportadorService y agrupa su comportamiento principal.
 public class ImportadorService : IImportadorService
 {
     private readonly AppDbContext _context;
@@ -16,6 +17,7 @@ public class ImportadorService : IImportadorService
         _context = context;
     }
 
+    // Ejecuta la operacion CrearAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<ImportadorSelectDto>> CrearAsync(ImportadorCreateDto dto)
     {
         var rnc = dto.RNC.Trim();
@@ -42,6 +44,7 @@ public class ImportadorService : IImportadorService
         return ServiceResult<ImportadorSelectDto>.Ok(MapToSelectDto(importador));
     }
 
+    // Ejecuta la operacion ActualizarAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<ImportadorSelectDto>> ActualizarAsync(ImportadorEditDto dto)
     {
         var importador = await _context.Importadores.FirstOrDefaultAsync(i => i.Id == dto.Id);
@@ -69,6 +72,7 @@ public class ImportadorService : IImportadorService
         return ServiceResult<ImportadorSelectDto>.Ok(MapToSelectDto(importador));
     }
 
+    // Ejecuta la operacion EliminarAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
         var importador = await _context.Importadores.FirstOrDefaultAsync(i => i.Id == id);
@@ -89,6 +93,7 @@ public class ImportadorService : IImportadorService
         return ServiceResult.Ok();
     }
 
+    // Ejecuta la operacion ObtenerPorIdAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<ImportadorSelectDto>> ObtenerPorIdAsync(int id)
     {
         var importador = await _context.Importadores.FirstOrDefaultAsync(i => i.Id == id);
@@ -100,6 +105,7 @@ public class ImportadorService : IImportadorService
         return ServiceResult<ImportadorSelectDto>.Ok(MapToSelectDto(importador));
     }
 
+    // Ejecuta la operacion ObtenerActivosAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<IEnumerable<ImportadorSelectDto>>> ObtenerActivosAsync()
     {
         var importadores = await _context.Importadores
@@ -116,6 +122,7 @@ public class ImportadorService : IImportadorService
         return ServiceResult<IEnumerable<ImportadorSelectDto>>.Ok(importadores);
     }
 
+    // Ejecuta la operacion ObtenerTodosAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<IEnumerable<ImportadorSelectDto>>> ObtenerTodosAsync()
     {
         var importadores = await _context.Importadores
@@ -131,6 +138,7 @@ public class ImportadorService : IImportadorService
         return ServiceResult<IEnumerable<ImportadorSelectDto>>.Ok(importadores);
     }
 
+    // Ejecuta la operacion MapToSelectDto y devuelve el resultado correspondiente.
     private static ImportadorSelectDto MapToSelectDto(Importador importador)
     {
         return new ImportadorSelectDto

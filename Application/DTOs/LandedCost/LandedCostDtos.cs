@@ -1,8 +1,9 @@
-using Application.Common;
+﻿using Application.Common;
 using System.ComponentModel.DataAnnotations;
 
 namespace Application.DTOs.LandedCost;
 
+// Define la clase LandedCostResumenDto y agrupa su comportamiento principal.
 public class LandedCostResumenDto
 {
     [Required(ErrorMessage = "El identificador de la orden es requerido.")]
@@ -43,6 +44,7 @@ public class LandedCostResumenDto
     public ICollection<LandedCostDetalleProductoDto> Productos { get; set; } = new List<LandedCostDetalleProductoDto>();
 }
 
+// Define la clase LandedCostDetalleProductoDto y agrupa su comportamiento principal.
 public class LandedCostDetalleProductoDto
 {
     [Required(ErrorMessage = "El producto es requerido.")]

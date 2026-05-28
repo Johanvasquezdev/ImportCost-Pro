@@ -1,5 +1,6 @@
-namespace Persistence.Common;
+﻿namespace Persistence.Common;
 
+// Enumera los valores permitidos para EstadoOrden dentro del dominio.
 public enum EstadoOrden
 {
     Abierta = 1,
@@ -8,6 +9,7 @@ public enum EstadoOrden
     Cancelada = 4
 }
 
+// Enumera los valores permitidos para TipoGasto dentro del dominio.
 public enum TipoGasto
 {
     FleteInternacional = 1,
@@ -20,6 +22,7 @@ public enum TipoGasto
     OtrosGastos = 8
 }
 
+// Enumera los valores permitidos para MetodoDistribucion dentro del dominio.
 public enum MetodoDistribucion
 {
     PorValorFOB = 1,
@@ -28,6 +31,7 @@ public enum MetodoDistribucion
     PorCantidad = 4
 }
 
+// Enumera los valores permitidos para UnidadMedida dentro del dominio.
 public enum UnidadMedida
 {
     Unidad = 1,

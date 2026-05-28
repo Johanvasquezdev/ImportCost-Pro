@@ -1,11 +1,13 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Persistence.Entities;
 
 namespace Persistence.EntityConfigurations;
 
+// Define la clase ProveedorConfiguration y agrupa su comportamiento principal.
 public class ProveedorConfiguration : IEntityTypeConfiguration<Proveedor>
 {
+    // Ejecuta la operacion Configure y devuelve el resultado correspondiente.
     public void Configure(EntityTypeBuilder<Proveedor> builder)
     {
         builder.ToTable("Proveedores");

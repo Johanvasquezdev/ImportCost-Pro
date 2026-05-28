@@ -1,7 +1,8 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace Application.DTOs.TasasCambio;
 
+// Define la clase TasaCambioSelectDto y agrupa su comportamiento principal.
 public class TasaCambioSelectDto
 {
     [Required(ErrorMessage = "El identificador de la tasa es requerido.")]
@@ -35,6 +36,7 @@ public class TasaCambioSelectDto
     public string EstadoTexto => Activa ? "Activa" : "Inactiva";
 }
 
+// Define la clase TasaCambioCreateDto y agrupa su comportamiento principal.
 public class TasaCambioCreateDto
 {
     [Required(ErrorMessage = "La moneda de origen es requerida.")]
@@ -59,6 +61,7 @@ public class TasaCambioCreateDto
     public bool Activa { get; set; } = true;
 }
 
+// Define la clase TasaCambioEditDto y agrupa su comportamiento principal.
 public class TasaCambioEditDto
 {
     public int Id { get; set; }

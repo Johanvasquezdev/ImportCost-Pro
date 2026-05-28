@@ -1,7 +1,8 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace Application.DTOs.CategoriasArancelarias;
 
+// Define la clase CategoriaArancelariaSelectDto y agrupa su comportamiento principal.
 public class CategoriaArancelariaSelectDto
 {
     [Required(ErrorMessage = "El identificador de la categoría es requerido.")]
@@ -19,19 +20,20 @@ public class CategoriaArancelariaSelectDto
     [Range(0, 100, ErrorMessage = "El porcentaje de arancel debe estar entre 0 y 100.")]
     public decimal PorcentajeArancel { get; set; }
 
-    [Required(ErrorMessage = "La configuración de ITBIS es requerida.")]
+    [Required(ErrorMessage = "La configuracion de ITBIS es requerida.")]
     public bool AplicaITBIS { get; set; }
 
     [Range(0, 100, ErrorMessage = "El porcentaje de ITBIS debe estar entre 0 y 100.")]
     public decimal PorcentajeITBIS { get; set; }
 
-    [Required(ErrorMessage = "La configuración de impuesto selectivo es requerida.")]
+    [Required(ErrorMessage = "La configuracion de impuesto selectivo es requerida.")]
     public bool AplicaImpuestoSelectivo { get; set; }
 
     [Range(0, 100, ErrorMessage = "El porcentaje de impuesto selectivo debe estar entre 0 y 100.")]
     public decimal PorcentajeImpuestoSelectivo { get; set; }
 }
 
+// Define la clase CategoriaArancelariaCreateDto y agrupa su comportamiento principal.
 public class CategoriaArancelariaCreateDto
 {
     [Required(ErrorMessage = "El nombre es requerido.")]
@@ -67,6 +69,7 @@ public class CategoriaArancelariaCreateDto
     public bool Activa { get; set; } = true;
 }
 
+// Define la clase CategoriaArancelariaEditDto y agrupa su comportamiento principal.
 public class CategoriaArancelariaEditDto
 {
     public int Id { get; set; }

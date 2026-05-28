@@ -1,9 +1,10 @@
-using Microsoft.EntityFrameworkCore.Storage;
+﻿using Microsoft.EntityFrameworkCore.Storage;
 using Persistence.Common;
 using Persistence.Entities;
 
 namespace Persistence.Interfaces;
 
+// Define el contrato IUnitOfWork para exponer operaciones de esta capa.
 public interface IUnitOfWork : IDisposable, IAsyncDisposable
 {
     IGenericRepository<Pais> Paises { get; }

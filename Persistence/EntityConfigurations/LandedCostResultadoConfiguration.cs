@@ -1,11 +1,13 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Persistence.Entities;
 
 namespace Persistence.EntityConfigurations;
 
+// Define la clase LandedCostResultadoConfiguration y agrupa su comportamiento principal.
 public class LandedCostResultadoConfiguration : IEntityTypeConfiguration<LandedCostResultado>
 {
+    // Ejecuta la operacion Configure y devuelve el resultado correspondiente.
     public void Configure(EntityTypeBuilder<LandedCostResultado> builder)
     {
         builder.ToTable("LandedCostResultados");

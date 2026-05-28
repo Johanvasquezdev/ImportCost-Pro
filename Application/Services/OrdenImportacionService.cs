@@ -7,6 +7,7 @@ using Persistence.Entities;
 
 namespace Application.Services;
 
+// Define la clase OrdenImportacionService y agrupa su comportamiento principal.
 public class OrdenImportacionService : IOrdenImportacionService
 {
     private readonly AppDbContext _context;
@@ -16,6 +17,7 @@ public class OrdenImportacionService : IOrdenImportacionService
         _context = context;
     }
 
+    // Ejecuta la operacion CrearAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<OrdenImportacionSelectDto>> CrearAsync(OrdenImportacionCreateDto dto)
     {
         var numeroOrden = dto.NumeroOrden.Trim();
@@ -54,6 +56,7 @@ public class OrdenImportacionService : IOrdenImportacionService
         return ServiceResult<OrdenImportacionSelectDto>.Ok(MapToSelectDto(creada));
     }
 
+    // Ejecuta la operacion ActualizarAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<OrdenImportacionSelectDto>> ActualizarAsync(OrdenImportacionEditDto dto)
     {
         var orden = await _context.OrdenesImportacion.FirstOrDefaultAsync(o => o.Id == dto.Id);
@@ -100,6 +103,7 @@ public class OrdenImportacionService : IOrdenImportacionService
         return ServiceResult<OrdenImportacionSelectDto>.Ok(MapToSelectDto(actualizada));
     }
 
+    // Ejecuta la operacion EliminarAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
         var orden = await _context.OrdenesImportacion.FirstOrDefaultAsync(o => o.Id == id);
@@ -120,6 +124,7 @@ public class OrdenImportacionService : IOrdenImportacionService
         return ServiceResult.Ok();
     }
 
+    // Ejecuta la operacion ObtenerPorIdAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult<OrdenImportacionSelectDto>> ObtenerPorIdAsync(int id)
     {
         var orden = await _context.OrdenesImportacion
@@ -138,6 +143,7 @@ public class OrdenImportacionService : IOrdenImportacionService
         return ServiceResult<OrdenImportacionSelectDto>.Ok(MapToSelectDto(orden));
     }
 
+    // Ejecuta la operacion ObtenerTodas y devuelve el resultado correspondiente.
     public async Task<ServiceResult<IEnumerable<OrdenImportacionSelectDto>>> ObtenerTodas()
     {
         var ordenes = await _context.OrdenesImportacion
@@ -165,6 +171,7 @@ public class OrdenImportacionService : IOrdenImportacionService
         return ServiceResult<IEnumerable<OrdenImportacionSelectDto>>.Ok(ordenes);
     }
 
+    // Ejecuta la operacion CancelarAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult> CancelarAsync(int id)
     {
         var orden = await _context.OrdenesImportacion.FirstOrDefaultAsync(o => o.Id == id);
@@ -186,6 +193,7 @@ public class OrdenImportacionService : IOrdenImportacionService
         return ServiceResult.Ok();
     }
 
+    // Ejecuta la operacion CerrarAsync y devuelve el resultado correspondiente.
     public async Task<ServiceResult> CerrarAsync(int id)
     {
         var orden = await _context.OrdenesImportacion
@@ -226,6 +234,7 @@ public class OrdenImportacionService : IOrdenImportacionService
         return ServiceResult.Ok();
     }
 
+    // Ejecuta la operacion MapToSelectDto y devuelve el resultado correspondiente.
     private static OrdenImportacionSelectDto MapToSelectDto(OrdenImportacion orden)
     {
         return new OrdenImportacionSelectDto
