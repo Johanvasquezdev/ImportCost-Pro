@@ -1,13 +1,5 @@
 @{
     ViewData["Title"] = "Mantenimiento de Países";
-    var countries = new[]
-    {
-        new { Code = "DO", Name = "República Dominicana", Region = "Caribe", Active = true },
-        new { Code = "US", Name = "Estados Unidos", Region = "América del Norte", Active = true },
-        new { Code = "CN", Name = "China", Region = "Asia", Active = true },
-        new { Code = "DE", Name = "Alemania", Region = "Europa", Active = true },
-        new { Code = "BR", Name = "Brasil", Region = "América del Sur", Active = false }
-    };
 }
 
 <section class="icp-shell">
@@ -21,26 +13,19 @@
 
     <div class="icp-toolbar">
         <input class="form-control" placeholder="Buscar por nombre o código ISO" />
-        <select class="form-select"><option>Todos los estados</option><option>Activos</option><option>Inactivos</option></select>
-        <select class="form-select"><option>Todas las regiones</option><option>Caribe</option><option>Asia</option><option>Europa</option></select>
+        <select class="form-select"><option>Todos los estados</option></select>
+        <select class="form-select"><option>Todas las regiones</option></select>
     </div>
 
     <div class="icp-card">
-        <div class="icp-card-header"><strong>@countries.Length países registrados</strong></div>
+        <div class="icp-card-header"><strong>Países registrados</strong></div>
         <div class="table-responsive">
             <table class="table table-hover mb-0">
                 <thead><tr><th>Código ISO</th><th>Nombre</th><th>Región</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead>
                 <tbody>
-                    @foreach (var country in countries)
-                    {
-                        <tr>
-                            <td><span class="icp-code">@country.Code</span></td>
-                            <td class="fw-semibold">@country.Name</td>
-                            <td>@country.Region</td>
-                            <td><span class="icp-status @(country.Active ? "icp-status-active" : "icp-status-inactive")">@(country.Active ? "Activo" : "Inactivo")</span></td>
-                            <td class="icp-actions"><button class="btn btn-sm btn-outline-primary">Editar</button><button class="btn btn-sm btn-outline-secondary">Estado</button></td>
-                        </tr>
-                    }
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">No hay países cargados. Esta vista queda lista para conectarse a un ViewModel.</td>
+                    </tr>
                 </tbody>
             </table>
         </div>

@@ -17,35 +17,35 @@
             <div class="row g-3">
                 <div class="col-md-4">
                     <label class="form-label">Número de orden</label>
-                    <input class="form-control" value="ORD-2026-006" />
+                    <input class="form-control" placeholder="Número generado o digitado" />
                 </div>
                 <div class="col-md-4">
                     <label class="form-label">Fecha</label>
-                    <input class="form-control" type="date" value="2026-05-25" />
+                    <input class="form-control" type="date" />
                 </div>
                 <div class="col-md-4">
                     <label class="form-label">Estado</label>
-                    <select class="form-select"><option>Abierta</option></select>
+                    <select class="form-select"><option>Seleccione un estado</option></select>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Importador</label>
-                    <select class="form-select"><option>Importadora Nacional SRL</option><option>Distribuidora del Caribe SA</option></select>
+                    <select class="form-select"><option>Seleccione un importador</option></select>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Proveedor</label>
-                    <select class="form-select"><option>Shanghai Electronics Co.</option><option>Tokyo Industrial Ltd.</option></select>
+                    <select class="form-select"><option>Seleccione un proveedor</option></select>
                 </div>
                 <div class="col-md-4">
                     <label class="form-label">País de origen</label>
-                    <select class="form-select"><option>China</option><option>Estados Unidos</option><option>Japón</option></select>
+                    <select class="form-select"><option>Seleccione un país</option></select>
                 </div>
                 <div class="col-md-4">
                     <label class="form-label">Moneda</label>
-                    <select class="form-select"><option>USD</option><option>EUR</option><option>CNY</option></select>
+                    <select class="form-select"><option>Seleccione una moneda</option></select>
                 </div>
                 <div class="col-md-4">
                     <label class="form-label">Margen sugerido %</label>
-                    <input class="form-control" type="number" value="25" />
+                    <input class="form-control" type="number" placeholder="0.00" />
                 </div>
             </div>
         </div>
@@ -60,8 +60,9 @@
             <table class="table table-hover mb-0">
                 <thead><tr><th>Producto</th><th class="text-end">Cantidad</th><th class="text-end">FOB unitario</th><th class="text-end">FOB total</th><th class="text-end">Acciones</th></tr></thead>
                 <tbody>
-                    <tr><td>Laptop HP ProBook 450 G8</td><td class="text-end icp-money">50.00</td><td class="text-end icp-money">US$ 850.00</td><td class="text-end icp-money">US$ 42,500.00</td><td class="icp-actions"><button class="btn btn-sm btn-outline-secondary">Editar</button></td></tr>
-                    <tr><td>Monitor Dell 27 UltraSharp</td><td class="text-end icp-money">80.00</td><td class="text-end icp-money">US$ 310.00</td><td class="text-end icp-money">US$ 24,800.00</td><td class="icp-actions"><button class="btn btn-sm btn-outline-secondary">Editar</button></td></tr>
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">No hay productos agregados. El equipo MVC debe conectar esta tabla al ViewModel de la orden.</td>
+                    </tr>
                 </tbody>
             </table>
         </div>

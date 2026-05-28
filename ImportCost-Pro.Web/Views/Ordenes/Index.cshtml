@@ -1,11 +1,5 @@
 @{
     ViewData["Title"] = "Órdenes de Importación";
-    var orders = new[]
-    {
-        new { Number = "ORD-2026-001", Importer = "Importadora Nacional SRL", Supplier = "Shanghai Electronics Co.", Date = "20/05/2026", Status = "Abierta", Currency = "USD", Fob = "US$ 125,000.00" },
-        new { Number = "ORD-2026-002", Importer = "Distribuidora del Caribe SA", Supplier = "Tokyo Industrial Ltd.", Date = "18/05/2026", Status = "Calculada", Currency = "USD", Fob = "US$ 89,500.00" },
-        new { Number = "ORD-2026-003", Importer = "Comercial Cibao EIRL", Supplier = "Miami Imports Inc.", Date = "15/05/2026", Status = "Cerrada", Currency = "USD", Fob = "US$ 234,000.00" }
-    };
 }
 
 <section class="icp-shell">
@@ -22,20 +16,9 @@
             <table class="table table-hover mb-0">
                 <thead><tr><th>Orden</th><th>Importador</th><th>Proveedor</th><th>Fecha</th><th>Estado</th><th>Moneda</th><th class="text-end">FOB</th><th class="text-end">Acciones</th></tr></thead>
                 <tbody>
-                    @foreach (var order in orders)
-                    {
-                        var statusClass = order.Status == "Abierta" ? "icp-status-open" : order.Status == "Calculada" ? "icp-status-calculated" : "icp-status-closed";
-                        <tr>
-                            <td><span class="icp-code">@order.Number</span></td>
-                            <td>@order.Importer</td>
-                            <td>@order.Supplier</td>
-                            <td>@order.Date</td>
-                            <td><span class="icp-status @statusClass">@order.Status</span></td>
-                            <td>@order.Currency</td>
-                            <td class="text-end icp-money">@order.Fob</td>
-                            <td class="icp-actions"><a class="btn btn-sm btn-outline-primary" asp-action="LandedCostResult">Resultado</a></td>
-                        </tr>
-                    }
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">No hay órdenes cargadas. Esta vista queda lista para conectarse a un ViewModel.</td>
+                    </tr>
                 </tbody>
             </table>
         </div>

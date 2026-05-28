@@ -1,10 +1,5 @@
 @{
     ViewData["Title"] = "Resultado Landed Cost";
-    var rows = new[]
-    {
-        new { Product = "Laptop HP ProBook 450 G8", Fob = "RD$ 2,486,250.00", Cif = "RD$ 2,722,443.75", Taxes = "RD$ 612,549.84", Total = "RD$ 3,334,993.59", Unit = "RD$ 66,699.87", Price = "RD$ 83,374.84" },
-        new { Product = "Monitor Dell 27 UltraSharp", Fob = "RD$ 1,450,800.00", Cif = "RD$ 1,588,626.00", Taxes = "RD$ 357,440.85", Total = "RD$ 1,946,066.85", Unit = "RD$ 24,325.84", Price = "RD$ 30,407.30" }
-    };
 }
 
 <section class="icp-shell">
@@ -12,30 +7,30 @@
         <div>
             <a asp-action="Index" class="small text-decoration-none">← Volver a órdenes</a>
             <h1 class="icp-page-title mt-2">Cálculo de Landed Cost</h1>
-            <p class="icp-page-subtitle">Resultado oficial de costos para la orden ORD-2026-001.</p>
+            <p class="icp-page-subtitle">Resultado oficial de costos para la orden seleccionada.</p>
         </div>
-        <span class="icp-status icp-status-calculated">Calculada</span>
+        <span class="icp-status icp-status-calculated">Pendiente</span>
     </div>
 
     <div class="icp-card mb-4">
         <div class="icp-gradient-header"><strong>Resumen de la orden</strong></div>
         <div class="p-3 p-lg-4">
             <div class="row g-3">
-                <div class="col-6 col-lg-2"><div class="small text-muted">Orden</div><div class="fw-bold">ORD-2026-001</div></div>
-                <div class="col-6 col-lg-2"><div class="small text-muted">Fecha</div><div class="fw-bold">20/05/2026</div></div>
-                <div class="col-6 col-lg-2"><div class="small text-muted">Importador</div><div class="fw-bold">ImpNacional</div></div>
-                <div class="col-6 col-lg-2"><div class="small text-muted">Proveedor</div><div class="fw-bold">Shanghai Electronics</div></div>
-                <div class="col-6 col-lg-2"><div class="small text-muted">Moneda</div><div class="fw-bold">USD</div></div>
-                <div class="col-6 col-lg-2"><div class="small text-muted">Tasa</div><div class="fw-bold">58.50</div></div>
+                <div class="col-6 col-lg-2"><div class="small text-muted">Orden</div><div class="fw-bold">--</div></div>
+                <div class="col-6 col-lg-2"><div class="small text-muted">Fecha</div><div class="fw-bold">--</div></div>
+                <div class="col-6 col-lg-2"><div class="small text-muted">Importador</div><div class="fw-bold">--</div></div>
+                <div class="col-6 col-lg-2"><div class="small text-muted">Proveedor</div><div class="fw-bold">--</div></div>
+                <div class="col-6 col-lg-2"><div class="small text-muted">Moneda</div><div class="fw-bold">--</div></div>
+                <div class="col-6 col-lg-2"><div class="small text-muted">Tasa</div><div class="fw-bold">--</div></div>
             </div>
         </div>
     </div>
 
     <div class="row g-3 mb-4">
-        <div class="col-md-3"><div class="icp-card icp-kpi"><div class="icp-kpi-label">FOB local</div><div class="icp-kpi-value">RD$ 3.94M</div></div></div>
-        <div class="col-md-3"><div class="icp-card icp-kpi"><div class="icp-kpi-label">CIF</div><div class="icp-kpi-value">RD$ 4.31M</div></div></div>
-        <div class="col-md-3"><div class="icp-card icp-kpi"><div class="icp-kpi-label">Impuestos</div><div class="icp-kpi-value">RD$ 970K</div></div></div>
-        <div class="col-md-3"><div class="icp-card icp-kpi"><div class="icp-kpi-label">Costo total</div><div class="icp-kpi-value">RD$ 5.28M</div></div></div>
+        <div class="col-md-3"><div class="icp-card icp-kpi"><div class="icp-kpi-label">FOB local</div><div class="icp-kpi-value">--</div></div></div>
+        <div class="col-md-3"><div class="icp-card icp-kpi"><div class="icp-kpi-label">CIF</div><div class="icp-kpi-value">--</div></div></div>
+        <div class="col-md-3"><div class="icp-card icp-kpi"><div class="icp-kpi-label">Impuestos</div><div class="icp-kpi-value">--</div></div></div>
+        <div class="col-md-3"><div class="icp-card icp-kpi"><div class="icp-kpi-label">Costo total</div><div class="icp-kpi-value">--</div></div></div>
     </div>
 
     <div class="icp-card">
@@ -44,18 +39,9 @@
             <table class="table table-hover mb-0">
                 <thead><tr><th>Producto</th><th class="text-end">FOB local</th><th class="text-end">CIF</th><th class="text-end">Impuestos</th><th class="text-end">Costo total</th><th class="text-end">Costo unitario</th><th class="text-end">Precio sugerido</th></tr></thead>
                 <tbody>
-                    @foreach (var row in rows)
-                    {
-                        <tr>
-                            <td class="fw-semibold">@row.Product</td>
-                            <td class="text-end icp-money">@row.Fob</td>
-                            <td class="text-end icp-money">@row.Cif</td>
-                            <td class="text-end icp-money">@row.Taxes</td>
-                            <td class="text-end icp-money fw-semibold">@row.Total</td>
-                            <td class="text-end icp-money">@row.Unit</td>
-                            <td class="text-end icp-money fw-bold text-primary">@row.Price</td>
-                        </tr>
-                    }
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">No hay cálculo cargado. Esta vista queda lista para conectarse al ViewModel de landed cost.</td>
+                    </tr>
                 </tbody>
             </table>
         </div>

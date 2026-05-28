@@ -1,12 +1,5 @@
 @{
     ViewData["Title"] = "Mantenimiento de Proveedores";
-    var suppliers = new[]
-    {
-        new { TaxId = "CN-91350211MA2", Name = "Shanghai Electronics Co.", Country = "China", Active = true },
-        new { TaxId = "US-84-2916301", Name = "Miami Imports Inc.", Country = "Estados Unidos", Active = true },
-        new { TaxId = "JP-701040109", Name = "Tokyo Industrial Ltd.", Country = "Japón", Active = true },
-        new { TaxId = "MX-MEX920912", Name = "Grupo Manufacturas MX", Country = "México", Active = false }
-    };
 }
 
 <section class="icp-shell">
@@ -22,8 +15,6 @@
         <input class="form-control" placeholder="Buscar por Tax ID o Nombre..." />
         <select class="form-select">
             <option>Todos los estados</option>
-            <option>Activos</option>
-            <option>Inactivos</option>
         </select>
     </div>
 
@@ -40,23 +31,9 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var supplier in suppliers)
-                    {
-                        <tr>
-                            <td><span class="icp-code">@supplier.TaxId</span></td>
-                            <td class="fw-semibold">@supplier.Name</td>
-                            <td>@supplier.Country</td>
-                            <td><span class="icp-status @(supplier.Active ? "icp-status-active" : "icp-status-inactive")">@(supplier.Active ? "Activo" : "Inactivo")</span></td>
-                            <td class="icp-actions">
-                                <button class="btn btn-sm btn-icon btn-outline-primary" type="button" title="Editar proveedor" data-bs-toggle="modal" data-bs-target="#supplierModal" aria-label="Editar proveedor">
-                                    <span aria-hidden="true">✎</span>
-                                </button>
-                                <button class="btn btn-sm btn-icon btn-outline-secondary" type="button" title="Desactivar proveedor" aria-label="Desactivar proveedor">
-                                    <span aria-hidden="true">⊘</span>
-                                </button>
-                            </td>
-                        </tr>
-                    }
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">No hay proveedores cargados. Esta vista queda lista para conectarse a un ViewModel.</td>
+                    </tr>
                 </tbody>
             </table>
         </div>
@@ -69,7 +46,7 @@
             <div class="modal-header">
                 <div>
                     <h2 class="modal-title fs-5" id="supplierModalLabel">Nuevo Proveedor</h2>
-                    <p class="text-muted mb-0 small">Registra un suplidor disponible para nuevas órdenes abiertas.</p>
+                    <p class="text-muted mb-0 small">Formulario visual pendiente de conectar a ViewModel y acción POST.</p>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
@@ -77,7 +54,7 @@
                 <div class="row g-3">
                     <div class="col-md-6">
                         <label class="form-label">Tax ID / Código</label>
-                        <input class="form-control" placeholder="Ej. CN-91350211MA2" />
+                        <input class="form-control" placeholder="Código fiscal del proveedor" />
                     </div>
                     <div class="col-md-6">
                         <label class="form-label">Nombre Comercial</label>
@@ -86,16 +63,13 @@
                     <div class="col-md-8">
                         <label class="form-label">País</label>
                         <select class="form-select">
-                            <option>China</option>
-                            <option>Estados Unidos</option>
-                            <option>Japón</option>
-                            <option>México</option>
+                            <option>Seleccione un país</option>
                         </select>
                     </div>
                     <div class="col-md-4">
                         <label class="form-label d-block">Activo</label>
                         <div class="form-check form-switch icp-switch">
-                            <input class="form-check-input" type="checkbox" role="switch" id="supplierActive" checked>
+                            <input class="form-check-input" type="checkbox" role="switch" id="supplierActive">
                             <label class="form-check-label" for="supplierActive">Disponible</label>
                         </div>
                     </div>

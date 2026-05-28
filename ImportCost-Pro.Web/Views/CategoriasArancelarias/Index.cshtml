@@ -1,12 +1,5 @@
 @{
     ViewData["Title"] = "Categorías Arancelarias";
-    var categories = new[]
-    {
-        new { Code = "8471.30.00", Description = "Computadoras portátiles y equipos de procesamiento", Duty = "20.00", Isc = "0.00", Active = true },
-        new { Code = "8528.52.00", Description = "Monitores y proyectores para sistemas informáticos", Duty = "14.00", Isc = "0.00", Active = true },
-        new { Code = "9401.30.00", Description = "Sillas giratorias ajustables para oficina", Duty = "20.00", Isc = "5.00", Active = true },
-        new { Code = "9403.30.00", Description = "Muebles de madera para oficina", Duty = "20.00", Isc = "0.00", Active = false }
-    };
 }
 
 <section class="icp-shell">
@@ -22,8 +15,6 @@
         <input class="form-control" placeholder="Buscar por Partida o Descripción..." />
         <select class="form-select">
             <option>Todos los estados</option>
-            <option>Activas</option>
-            <option>Inactivas</option>
         </select>
     </div>
 
@@ -41,24 +32,9 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var category in categories)
-                    {
-                        <tr>
-                            <td><span class="icp-code">@category.Code</span></td>
-                            <td class="fw-semibold">@category.Description</td>
-                            <td class="text-end icp-money">@category.Duty%</td>
-                            <td class="text-end icp-money">@category.Isc%</td>
-                            <td><span class="icp-status @(category.Active ? "icp-status-active" : "icp-status-inactive")">@(category.Active ? "Activo" : "Inactivo")</span></td>
-                            <td class="icp-actions">
-                                <button class="btn btn-sm btn-icon btn-outline-primary" type="button" title="Editar categoría" data-bs-toggle="modal" data-bs-target="#tariffModal" aria-label="Editar categoría">
-                                    <span aria-hidden="true">✎</span>
-                                </button>
-                                <button class="btn btn-sm btn-icon btn-outline-secondary" type="button" title="Desactivar categoría" aria-label="Desactivar categoría">
-                                    <span aria-hidden="true">⊘</span>
-                                </button>
-                            </td>
-                        </tr>
-                    }
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">No hay categorías cargadas. Esta vista queda lista para conectarse a un ViewModel.</td>
+                    </tr>
                 </tbody>
             </table>
         </div>
@@ -71,7 +47,7 @@
             <div class="modal-header">
                 <div>
                     <h2 class="modal-title fs-5" id="tariffModalLabel">Nueva Categoría</h2>
-                    <p class="text-muted mb-0 small">Configura porcentajes usados para liquidación aduanera.</p>
+                    <p class="text-muted mb-0 small">Formulario visual pendiente de conectar a ViewModel y acción POST.</p>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
@@ -79,7 +55,7 @@
                 <div class="row g-3">
                     <div class="col-md-5">
                         <label class="form-label">Partida Arancelaria</label>
-                        <input class="form-control" inputmode="numeric" placeholder="Ej. 8471.30.00" />
+                        <input class="form-control" inputmode="numeric" placeholder="Partida arancelaria" />
                     </div>
                     <div class="col-md-7">
                         <label class="form-label">Descripción</label>
@@ -87,16 +63,16 @@
                     </div>
                     <div class="col-md-4">
                         <label class="form-label">Porcentaje de Arancel</label>
-                        <input class="form-control text-end icp-money" type="number" min="0" max="100" step="0.01" value="20.00" />
+                        <input class="form-control text-end icp-money" type="number" min="0" max="100" step="0.01" placeholder="0.00" />
                     </div>
                     <div class="col-md-4">
                         <label class="form-label">Porcentaje de ISC</label>
-                        <input class="form-control text-end icp-money" type="number" min="0" max="100" step="0.01" value="0.00" />
+                        <input class="form-control text-end icp-money" type="number" min="0" max="100" step="0.01" placeholder="0.00" />
                     </div>
                     <div class="col-md-4">
                         <label class="form-label d-block">Activo</label>
                         <div class="form-check form-switch icp-switch">
-                            <input class="form-check-input" type="checkbox" role="switch" id="tariffActive" checked>
+                            <input class="form-check-input" type="checkbox" role="switch" id="tariffActive">
                             <label class="form-check-label" for="tariffActive">Disponible</label>
                         </div>
                     </div>
