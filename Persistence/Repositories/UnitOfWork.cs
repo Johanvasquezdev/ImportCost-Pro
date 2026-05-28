@@ -8,26 +8,27 @@ namespace Persistence.Repositories;
 
 public class UnitOfWork : IUnitOfWork
 {
-    private readonly ImportCostDbContext _context;
+    private readonly AppDbContext _context;
     private readonly Dictionary<Type, object> _repositories = new();
 
-    public UnitOfWork(ImportCostDbContext context)
+    public UnitOfWork(AppDbContext context)
     {
         _context = context;
     }
 
-    public IGenericRepository<Country> Countries => Repository<Country>();
-    public IGenericRepository<Currency> Currencies => Repository<Currency>();
-    public IGenericRepository<ExchangeRate> ExchangeRates => Repository<ExchangeRate>();
-    public IGenericRepository<Importer> Importers => Repository<Importer>();
-    public IGenericRepository<Supplier> Suppliers => Repository<Supplier>();
-    public IGenericRepository<TariffCategory> TariffCategories => Repository<TariffCategory>();
-    public IGenericRepository<Product> Products => Repository<Product>();
-    public IGenericRepository<ImportOrder> ImportOrders => Repository<ImportOrder>();
-    public IGenericRepository<OrderDetail> OrderDetails => Repository<OrderDetail>();
-    public IGenericRepository<ImportExpense> ImportExpenses => Repository<ImportExpense>();
-    public IGenericRepository<TaxConfiguration> TaxConfigurations => Repository<TaxConfiguration>();
-    public IGenericRepository<LandedCostResult> LandedCostResults => Repository<LandedCostResult>();
+    public IGenericRepository<Pais> Paises => Repository<Pais>();
+    public IGenericRepository<Moneda> Monedas => Repository<Moneda>();
+    public IGenericRepository<Importador> Importadores => Repository<Importador>();
+    public IGenericRepository<Proveedor> Proveedores => Repository<Proveedor>();
+    public IGenericRepository<Producto> Productos => Repository<Producto>();
+    public IGenericRepository<CategoriaArancelaria> CategoriasArancelarias => Repository<CategoriaArancelaria>();
+    public IGenericRepository<TasaCambio> TasasCambio => Repository<TasaCambio>();
+    public IGenericRepository<OrdenImportacion> OrdenesImportacion => Repository<OrdenImportacion>();
+    public IGenericRepository<DetalleProducto> DetallesProducto => Repository<DetalleProducto>();
+    public IGenericRepository<GastoImportacion> GastosImportacion => Repository<GastoImportacion>();
+    public IGenericRepository<ConfiguracionImpuestos> ConfiguracionesImpuestos => Repository<ConfiguracionImpuestos>();
+    public IGenericRepository<LandedCostResultado> LandedCostResultados => Repository<LandedCostResultado>();
+    public IGenericRepository<LandedCostDetalle> LandedCostDetalles => Repository<LandedCostDetalle>();
 
     public IGenericRepository<T> Repository<T>() where T : BaseEntity
     {

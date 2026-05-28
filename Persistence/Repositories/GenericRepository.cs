@@ -10,7 +10,7 @@ public class GenericRepository<T> : IGenericRepository<T> where T : BaseEntity
 {
     private readonly DbSet<T> _dbSet;
 
-    public GenericRepository(ImportCostDbContext context)
+    public GenericRepository(AppDbContext context)
     {
         _dbSet = context.Set<T>();
     }
@@ -18,7 +18,7 @@ public class GenericRepository<T> : IGenericRepository<T> where T : BaseEntity
     public IQueryable<T> Query(bool includeInactive = false)
     {
         IQueryable<T> query = _dbSet;
-        return includeInactive ? query : query.Where(entity => entity.EstaActivo);
+        return includeInactive ? query : query.Where(entity => entity.Activo);
     }
 
     public async Task<IReadOnlyList<T>> GetAllAsync(bool includeInactive = false, CancellationToken cancellationToken = default)
@@ -26,7 +26,7 @@ public class GenericRepository<T> : IGenericRepository<T> where T : BaseEntity
         return await Query(includeInactive).ToListAsync(cancellationToken);
     }
 
-    public async Task<T?> GetByIdAsync(Guid id, bool includeInactive = false, CancellationToken cancellationToken = default)
+    public async Task<T?> GetByIdAsync(int id, bool includeInactive = false, CancellationToken cancellationToken = default)
     {
         return await Query(includeInactive).FirstOrDefaultAsync(entity => entity.Id == id, cancellationToken);
     }
@@ -56,7 +56,7 @@ public class GenericRepository<T> : IGenericRepository<T> where T : BaseEntity
 
     public void SoftDelete(T entity)
     {
-        entity.EstaActivo = false;
+        entity.Activo = false;
         _dbSet.Update(entity);
     }
 }

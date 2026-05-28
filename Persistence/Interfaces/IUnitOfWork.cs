@@ -6,18 +6,19 @@ namespace Persistence.Interfaces;
 
 public interface IUnitOfWork : IDisposable, IAsyncDisposable
 {
-    IGenericRepository<Country> Countries { get; }
-    IGenericRepository<Currency> Currencies { get; }
-    IGenericRepository<ExchangeRate> ExchangeRates { get; }
-    IGenericRepository<Importer> Importers { get; }
-    IGenericRepository<Supplier> Suppliers { get; }
-    IGenericRepository<TariffCategory> TariffCategories { get; }
-    IGenericRepository<Product> Products { get; }
-    IGenericRepository<ImportOrder> ImportOrders { get; }
-    IGenericRepository<OrderDetail> OrderDetails { get; }
-    IGenericRepository<ImportExpense> ImportExpenses { get; }
-    IGenericRepository<TaxConfiguration> TaxConfigurations { get; }
-    IGenericRepository<LandedCostResult> LandedCostResults { get; }
+    IGenericRepository<Pais> Paises { get; }
+    IGenericRepository<Moneda> Monedas { get; }
+    IGenericRepository<Importador> Importadores { get; }
+    IGenericRepository<Proveedor> Proveedores { get; }
+    IGenericRepository<Producto> Productos { get; }
+    IGenericRepository<CategoriaArancelaria> CategoriasArancelarias { get; }
+    IGenericRepository<TasaCambio> TasasCambio { get; }
+    IGenericRepository<OrdenImportacion> OrdenesImportacion { get; }
+    IGenericRepository<DetalleProducto> DetallesProducto { get; }
+    IGenericRepository<GastoImportacion> GastosImportacion { get; }
+    IGenericRepository<ConfiguracionImpuestos> ConfiguracionesImpuestos { get; }
+    IGenericRepository<LandedCostResultado> LandedCostResultados { get; }
+    IGenericRepository<LandedCostDetalle> LandedCostDetalles { get; }
 
     IGenericRepository<T> Repository<T>() where T : BaseEntity;
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
