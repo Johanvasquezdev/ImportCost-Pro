@@ -1,8 +1,8 @@
-﻿using System.Linq.Expressions;
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
-using Persistence.Common;
+using Application.Common;
+using Application.Contracts.Persistence;
 using Persistence.Context;
-using Persistence.Interfaces;
 
 namespace Persistence.Repositories;
 
@@ -60,6 +60,18 @@ public class GenericRepository<T> : IGenericRepository<T> where T : BaseEntity
     public void Update(T entity)
     {
         _dbSet.Update(entity);
+    }
+
+    // Elimina fisicamente una entidad cuando las reglas del negocio lo permiten.
+    public void Remove(T entity)
+    {
+        _dbSet.Remove(entity);
+    }
+
+    // Elimina fisicamente varias entidades dentro de una misma unidad de trabajo.
+    public void RemoveRange(IEnumerable<T> entities)
+    {
+        _dbSet.RemoveRange(entities);
     }
 
     // Desactiva una entidad sin eliminarla fisicamente de la base de datos.

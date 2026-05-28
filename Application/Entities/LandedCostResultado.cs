@@ -1,6 +1,6 @@
-﻿using Persistence.Common;
+using Application.Common;
 
-namespace Persistence.Entities;
+namespace Application.Entities;
 
 // Representa el resultado oficial del calculo de costo de importacion de una orden.
 public class LandedCostResultado : BaseEntity

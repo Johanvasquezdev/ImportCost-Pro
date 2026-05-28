@@ -1,7 +1,7 @@
-﻿using System.Linq.Expressions;
-using Persistence.Common;
+using System.Linq.Expressions;
+using Application.Common;
 
-namespace Persistence.Interfaces;
+namespace Application.Contracts.Persistence;
 
 // Define las operaciones basicas que cualquier repositorio de entidad debe ofrecer.
 public interface IGenericRepository<T> where T : BaseEntity
@@ -13,5 +13,7 @@ public interface IGenericRepository<T> where T : BaseEntity
     Task AddAsync(T entity, CancellationToken cancellationToken = default);
     Task AddRangeAsync(IEnumerable<T> entities, CancellationToken cancellationToken = default);
     void Update(T entity);
+    void Remove(T entity);
+    void RemoveRange(IEnumerable<T> entities);
     void SoftDelete(T entity);
 }

@@ -2,17 +2,17 @@
 using Application.contracts;
 using Application.DTOs.Monedas;
 using Microsoft.EntityFrameworkCore;
-using Persistence.Context;
-using Persistence.Entities;
+using Application.Contracts.Persistence;
+using Application.Entities;
 
 namespace Application.Services;
 
 // Implementa las reglas de aplicacion para gestionar Moneda y coordinar su persistencia.
 public class MonedaService : IMonedaService
 {
-    private readonly AppDbContext _context;
+    private readonly IImportCostDbContext _context;
 
-    public MonedaService(AppDbContext context)
+    public MonedaService(IImportCostDbContext context)
     {
         _context = context;
     }

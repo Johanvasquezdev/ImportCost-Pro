@@ -2,17 +2,17 @@
 using Application.contracts;
 using Application.DTOs.CategoriasArancelarias;
 using Microsoft.EntityFrameworkCore;
-using Persistence.Context;
-using Persistence.Entities;
+using Application.Contracts.Persistence;
+using Application.Entities;
 
 namespace Application.Services;
 
 // Implementa las reglas de aplicacion para gestionar CategoriaArancelaria y coordinar su persistencia.
 public class CategoriaArancelariaService : ICategoriaArancelariaService
 {
-    private readonly AppDbContext _context;
+    private readonly IImportCostDbContext _context;
 
-    public CategoriaArancelariaService(AppDbContext context)
+    public CategoriaArancelariaService(IImportCostDbContext context)
     {
         _context = context;
     }

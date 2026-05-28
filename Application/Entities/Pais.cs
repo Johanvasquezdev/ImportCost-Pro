@@ -1,6 +1,6 @@
-﻿using Persistence.Common;
+using Application.Common;
 
-namespace Persistence.Entities;
+namespace Application.Entities;
 
 // Representa un pais usado como origen, destino o referencia dentro de las operaciones de importacion.
 public class Pais : BaseEntity

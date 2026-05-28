@@ -21,6 +21,11 @@ public class GastoImportacionSelectDto
     [Range(0.01, double.MaxValue, ErrorMessage = "El monto debe ser mayor que 0.")]
     public decimal Monto { get; set; }
 
+    [Required(ErrorMessage = "La fecha es requerida.")]
+    [Display(Name = "Fecha")]
+    [DataType(DataType.Date)]
+    public DateTime Fecha { get; set; }
+
     [Required(ErrorMessage = "El método de distribución es requerido.")]
     public MetodoDistribucion MetodoDistribucion { get; set; }
     public string MetodoNombre => MetodoDistribucion.ToString();

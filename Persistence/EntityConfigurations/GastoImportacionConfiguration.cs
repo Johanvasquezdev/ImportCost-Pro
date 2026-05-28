@@ -1,6 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Persistence.Entities;
+using Application.Entities;
 
 namespace Persistence.EntityConfigurations;
 
@@ -13,6 +13,7 @@ public class GastoImportacionConfiguration : IEntityTypeConfiguration<GastoImpor
         builder.ToTable("GastosImportacion");
         builder.HasKey(entity => entity.Id);
         builder.Property(entity => entity.Monto).HasColumnType("decimal(18,2)").IsRequired();
+        builder.Property(entity => entity.Fecha).HasColumnType("date").IsRequired();
         builder.Property(entity => entity.Activo).IsRequired();
 
         builder.HasOne(entity => entity.OrdenImportacion)

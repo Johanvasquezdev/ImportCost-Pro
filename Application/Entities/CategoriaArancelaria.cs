@@ -1,6 +1,6 @@
-﻿using Persistence.Common;
+using Application.Common;
 
-namespace Persistence.Entities;
+namespace Application.Entities;
 
 // Representa la categoria fiscal que define aranceles e impuestos aplicables a productos importados.
 public class CategoriaArancelaria : BaseEntity

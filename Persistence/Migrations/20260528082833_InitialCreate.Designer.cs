@@ -25,7 +25,7 @@ namespace Persistence.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("Persistence.Entities.CategoriaArancelaria", b =>
+            modelBuilder.Entity("Application.Entities.CategoriaArancelaria", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -69,7 +69,7 @@ namespace Persistence.Migrations
                     b.ToTable("CategoriasArancelarias", (string)null);
                 });
 
-            modelBuilder.Entity("Persistence.Entities.ConfiguracionImpuestos", b =>
+            modelBuilder.Entity("Application.Entities.ConfiguracionImpuestos", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -94,7 +94,7 @@ namespace Persistence.Migrations
                     b.ToTable("ConfiguracionesImpuestos", (string)null);
                 });
 
-            modelBuilder.Entity("Persistence.Entities.DetalleProducto", b =>
+            modelBuilder.Entity("Application.Entities.DetalleProducto", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -133,7 +133,7 @@ namespace Persistence.Migrations
                     b.ToTable("DetallesProducto", (string)null);
                 });
 
-            modelBuilder.Entity("Persistence.Entities.GastoImportacion", b =>
+            modelBuilder.Entity("Application.Entities.GastoImportacion", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -168,7 +168,7 @@ namespace Persistence.Migrations
                     b.ToTable("GastosImportacion", (string)null);
                 });
 
-            modelBuilder.Entity("Persistence.Entities.Importador", b =>
+            modelBuilder.Entity("Application.Entities.Importador", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -209,7 +209,7 @@ namespace Persistence.Migrations
                     b.ToTable("Importadores", (string)null);
                 });
 
-            modelBuilder.Entity("Persistence.Entities.LandedCostDetalle", b =>
+            modelBuilder.Entity("Application.Entities.LandedCostDetalle", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -280,7 +280,7 @@ namespace Persistence.Migrations
                     b.ToTable("LandedCostDetalles", (string)null);
                 });
 
-            modelBuilder.Entity("Persistence.Entities.LandedCostResultado", b =>
+            modelBuilder.Entity("Application.Entities.LandedCostResultado", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -342,7 +342,7 @@ namespace Persistence.Migrations
                     b.ToTable("LandedCostResultados", (string)null);
                 });
 
-            modelBuilder.Entity("Persistence.Entities.Moneda", b =>
+            modelBuilder.Entity("Application.Entities.Moneda", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -380,7 +380,7 @@ namespace Persistence.Migrations
                     b.ToTable("Monedas", (string)null);
                 });
 
-            modelBuilder.Entity("Persistence.Entities.OrdenImportacion", b =>
+            modelBuilder.Entity("Application.Entities.OrdenImportacion", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -448,7 +448,7 @@ namespace Persistence.Migrations
                     b.ToTable("OrdenesImportacion", (string)null);
                 });
 
-            modelBuilder.Entity("Persistence.Entities.Pais", b =>
+            modelBuilder.Entity("Application.Entities.Pais", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -477,7 +477,7 @@ namespace Persistence.Migrations
                     b.ToTable("Paises", (string)null);
                 });
 
-            modelBuilder.Entity("Persistence.Entities.Producto", b =>
+            modelBuilder.Entity("Application.Entities.Producto", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -535,7 +535,7 @@ namespace Persistence.Migrations
                     b.ToTable("Productos", (string)null);
                 });
 
-            modelBuilder.Entity("Persistence.Entities.Proveedor", b =>
+            modelBuilder.Entity("Application.Entities.Proveedor", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -578,7 +578,7 @@ namespace Persistence.Migrations
                     b.ToTable("Proveedores", (string)null);
                 });
 
-            modelBuilder.Entity("Persistence.Entities.TasaCambio", b =>
+            modelBuilder.Entity("Application.Entities.TasaCambio", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -611,15 +611,15 @@ namespace Persistence.Migrations
                     b.ToTable("TasasCambio", (string)null);
                 });
 
-            modelBuilder.Entity("Persistence.Entities.DetalleProducto", b =>
+            modelBuilder.Entity("Application.Entities.DetalleProducto", b =>
                 {
-                    b.HasOne("Persistence.Entities.OrdenImportacion", "OrdenImportacion")
+                    b.HasOne("Application.Entities.OrdenImportacion", "OrdenImportacion")
                         .WithMany("DetallesProducto")
                         .HasForeignKey("OrdenImportacionId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Persistence.Entities.Producto", "Producto")
+                    b.HasOne("Application.Entities.Producto", "Producto")
                         .WithMany("DetallesOrden")
                         .HasForeignKey("ProductoId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -630,15 +630,15 @@ namespace Persistence.Migrations
                     b.Navigation("Producto");
                 });
 
-            modelBuilder.Entity("Persistence.Entities.GastoImportacion", b =>
+            modelBuilder.Entity("Application.Entities.GastoImportacion", b =>
                 {
-                    b.HasOne("Persistence.Entities.Moneda", "Moneda")
+                    b.HasOne("Application.Entities.Moneda", "Moneda")
                         .WithMany("GastosImportacion")
                         .HasForeignKey("MonedaId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Persistence.Entities.OrdenImportacion", "OrdenImportacion")
+                    b.HasOne("Application.Entities.OrdenImportacion", "OrdenImportacion")
                         .WithMany("GastosImportacion")
                         .HasForeignKey("OrdenImportacionId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -649,15 +649,15 @@ namespace Persistence.Migrations
                     b.Navigation("OrdenImportacion");
                 });
 
-            modelBuilder.Entity("Persistence.Entities.LandedCostDetalle", b =>
+            modelBuilder.Entity("Application.Entities.LandedCostDetalle", b =>
                 {
-                    b.HasOne("Persistence.Entities.LandedCostResultado", "LandedCostResultado")
+                    b.HasOne("Application.Entities.LandedCostResultado", "LandedCostResultado")
                         .WithMany("Detalles")
                         .HasForeignKey("LandedCostResultadoId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Persistence.Entities.Producto", "Producto")
+                    b.HasOne("Application.Entities.Producto", "Producto")
                         .WithMany()
                         .HasForeignKey("ProductoId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -668,21 +668,21 @@ namespace Persistence.Migrations
                     b.Navigation("Producto");
                 });
 
-            modelBuilder.Entity("Persistence.Entities.LandedCostResultado", b =>
+            modelBuilder.Entity("Application.Entities.LandedCostResultado", b =>
                 {
-                    b.HasOne("Persistence.Entities.Moneda", "MonedaLocal")
+                    b.HasOne("Application.Entities.Moneda", "MonedaLocal")
                         .WithMany()
                         .HasForeignKey("MonedaLocalId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Persistence.Entities.OrdenImportacion", "OrdenImportacion")
+                    b.HasOne("Application.Entities.OrdenImportacion", "OrdenImportacion")
                         .WithOne("LandedCostResultado")
-                        .HasForeignKey("Persistence.Entities.LandedCostResultado", "OrdenImportacionId")
+                        .HasForeignKey("Application.Entities.LandedCostResultado", "OrdenImportacionId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Persistence.Entities.TasaCambio", null)
+                    b.HasOne("Application.Entities.TasaCambio", null)
                         .WithMany("LandedCostResultados")
                         .HasForeignKey("TasaCambioId");
 
@@ -691,27 +691,27 @@ namespace Persistence.Migrations
                     b.Navigation("OrdenImportacion");
                 });
 
-            modelBuilder.Entity("Persistence.Entities.OrdenImportacion", b =>
+            modelBuilder.Entity("Application.Entities.OrdenImportacion", b =>
                 {
-                    b.HasOne("Persistence.Entities.Importador", "Importador")
+                    b.HasOne("Application.Entities.Importador", "Importador")
                         .WithMany("OrdenesImportacion")
                         .HasForeignKey("ImportadorId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Persistence.Entities.Moneda", "Moneda")
+                    b.HasOne("Application.Entities.Moneda", "Moneda")
                         .WithMany("OrdenesImportacion")
                         .HasForeignKey("MonedaId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Persistence.Entities.Pais", "PaisOrigen")
+                    b.HasOne("Application.Entities.Pais", "PaisOrigen")
                         .WithMany("OrdenesImportacion")
                         .HasForeignKey("PaisOrigenId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Persistence.Entities.Proveedor", "Proveedor")
+                    b.HasOne("Application.Entities.Proveedor", "Proveedor")
                         .WithMany("OrdenesImportacion")
                         .HasForeignKey("ProveedorId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -726,15 +726,15 @@ namespace Persistence.Migrations
                     b.Navigation("Proveedor");
                 });
 
-            modelBuilder.Entity("Persistence.Entities.Producto", b =>
+            modelBuilder.Entity("Application.Entities.Producto", b =>
                 {
-                    b.HasOne("Persistence.Entities.CategoriaArancelaria", "CategoriaArancelaria")
+                    b.HasOne("Application.Entities.CategoriaArancelaria", "CategoriaArancelaria")
                         .WithMany("Productos")
                         .HasForeignKey("CategoriaArancelariaId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Persistence.Entities.Pais", "Pais")
+                    b.HasOne("Application.Entities.Pais", "Pais")
                         .WithMany("Productos")
                         .HasForeignKey("PaisId")
                         .OnDelete(DeleteBehavior.Restrict);
@@ -744,15 +744,15 @@ namespace Persistence.Migrations
                     b.Navigation("Pais");
                 });
 
-            modelBuilder.Entity("Persistence.Entities.Proveedor", b =>
+            modelBuilder.Entity("Application.Entities.Proveedor", b =>
                 {
-                    b.HasOne("Persistence.Entities.Moneda", "Moneda")
+                    b.HasOne("Application.Entities.Moneda", "Moneda")
                         .WithMany("Proveedores")
                         .HasForeignKey("MonedaId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Persistence.Entities.Pais", "Pais")
+                    b.HasOne("Application.Entities.Pais", "Pais")
                         .WithMany("Proveedores")
                         .HasForeignKey("PaisId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -763,15 +763,15 @@ namespace Persistence.Migrations
                     b.Navigation("Pais");
                 });
 
-            modelBuilder.Entity("Persistence.Entities.TasaCambio", b =>
+            modelBuilder.Entity("Application.Entities.TasaCambio", b =>
                 {
-                    b.HasOne("Persistence.Entities.Moneda", "MonedaDestino")
+                    b.HasOne("Application.Entities.Moneda", "MonedaDestino")
                         .WithMany("TasasCambioDestino")
                         .HasForeignKey("MonedaDestinoId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Persistence.Entities.Moneda", "MonedaOrigen")
+                    b.HasOne("Application.Entities.Moneda", "MonedaOrigen")
                         .WithMany("TasasCambioOrigen")
                         .HasForeignKey("MonedaOrigenId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -782,22 +782,22 @@ namespace Persistence.Migrations
                     b.Navigation("MonedaOrigen");
                 });
 
-            modelBuilder.Entity("Persistence.Entities.CategoriaArancelaria", b =>
+            modelBuilder.Entity("Application.Entities.CategoriaArancelaria", b =>
                 {
                     b.Navigation("Productos");
                 });
 
-            modelBuilder.Entity("Persistence.Entities.Importador", b =>
+            modelBuilder.Entity("Application.Entities.Importador", b =>
                 {
                     b.Navigation("OrdenesImportacion");
                 });
 
-            modelBuilder.Entity("Persistence.Entities.LandedCostResultado", b =>
+            modelBuilder.Entity("Application.Entities.LandedCostResultado", b =>
                 {
                     b.Navigation("Detalles");
                 });
 
-            modelBuilder.Entity("Persistence.Entities.Moneda", b =>
+            modelBuilder.Entity("Application.Entities.Moneda", b =>
                 {
                     b.Navigation("GastosImportacion");
 
@@ -810,7 +810,7 @@ namespace Persistence.Migrations
                     b.Navigation("TasasCambioOrigen");
                 });
 
-            modelBuilder.Entity("Persistence.Entities.OrdenImportacion", b =>
+            modelBuilder.Entity("Application.Entities.OrdenImportacion", b =>
                 {
                     b.Navigation("DetallesProducto");
 
@@ -819,7 +819,7 @@ namespace Persistence.Migrations
                     b.Navigation("LandedCostResultado");
                 });
 
-            modelBuilder.Entity("Persistence.Entities.Pais", b =>
+            modelBuilder.Entity("Application.Entities.Pais", b =>
                 {
                     b.Navigation("OrdenesImportacion");
 
@@ -828,17 +828,17 @@ namespace Persistence.Migrations
                     b.Navigation("Proveedores");
                 });
 
-            modelBuilder.Entity("Persistence.Entities.Producto", b =>
+            modelBuilder.Entity("Application.Entities.Producto", b =>
                 {
                     b.Navigation("DetallesOrden");
                 });
 
-            modelBuilder.Entity("Persistence.Entities.Proveedor", b =>
+            modelBuilder.Entity("Application.Entities.Proveedor", b =>
                 {
                     b.Navigation("OrdenesImportacion");
                 });
 
-            modelBuilder.Entity("Persistence.Entities.TasaCambio", b =>
+            modelBuilder.Entity("Application.Entities.TasaCambio", b =>
                 {
                     b.Navigation("LandedCostResultados");
                 });

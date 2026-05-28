@@ -1,6 +1,6 @@
-﻿using Persistence.Common;
+using Application.Common;
 
-namespace Persistence.Entities;
+namespace Application.Entities;
 
 // Representa una orden de importacion que agrupa proveedor, importador, productos, gastos y estado operativo.
 public class OrdenImportacion : BaseEntity

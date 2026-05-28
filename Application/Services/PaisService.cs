@@ -2,17 +2,17 @@
 using Application.contracts;
 using Application.DTOs.Paises;
 using Microsoft.EntityFrameworkCore;
-using Persistence.Context;
-using Persistence.Entities;
+using Application.Contracts.Persistence;
+using Application.Entities;
 
 namespace Application.Services;
 
 // Implementa las reglas de aplicacion para gestionar Pais y coordinar su persistencia.
 public class PaisService : IPaisService
 {
-    private readonly AppDbContext _context;
+    private readonly IImportCostDbContext _context;
 
-    public PaisService(AppDbContext context)
+    public PaisService(IImportCostDbContext context)
     {
         _context = context;
     }

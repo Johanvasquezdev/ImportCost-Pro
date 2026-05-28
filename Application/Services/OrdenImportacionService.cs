@@ -2,17 +2,17 @@
 using Application.contracts;
 using Application.DTOs.OrdenesImportacion;
 using Microsoft.EntityFrameworkCore;
-using Persistence.Context;
-using Persistence.Entities;
+using Application.Contracts.Persistence;
+using Application.Entities;
 
 namespace Application.Services;
 
 // Implementa las reglas de aplicacion para gestionar OrdenImportacion y coordinar su persistencia.
 public class OrdenImportacionService : IOrdenImportacionService
 {
-    private readonly AppDbContext _context;
+    private readonly IImportCostDbContext _context;
 
-    public OrdenImportacionService(AppDbContext context)
+    public OrdenImportacionService(IImportCostDbContext context)
     {
         _context = context;
     }

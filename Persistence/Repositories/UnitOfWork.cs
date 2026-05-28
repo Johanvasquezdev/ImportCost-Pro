@@ -1,8 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore.Storage;
-using Persistence.Common;
+using Microsoft.EntityFrameworkCore.Storage;
+using Application.Common;
+using Application.Contracts.Persistence;
 using Persistence.Context;
-using Persistence.Entities;
-using Persistence.Interfaces;
+using Application.Entities;
 
 namespace Persistence.Repositories;
 
@@ -17,19 +17,19 @@ public class UnitOfWork : IUnitOfWork
         _context = context;
     }
 
-    public IGenericRepository<Pais> Paises => Repository<Pais>();
-    public IGenericRepository<Moneda> Monedas => Repository<Moneda>();
-    public IGenericRepository<Importador> Importadores => Repository<Importador>();
-    public IGenericRepository<Proveedor> Proveedores => Repository<Proveedor>();
-    public IGenericRepository<Producto> Productos => Repository<Producto>();
-    public IGenericRepository<CategoriaArancelaria> CategoriasArancelarias => Repository<CategoriaArancelaria>();
-    public IGenericRepository<TasaCambio> TasasCambio => Repository<TasaCambio>();
-    public IGenericRepository<OrdenImportacion> OrdenesImportacion => Repository<OrdenImportacion>();
-    public IGenericRepository<DetalleProducto> DetallesProducto => Repository<DetalleProducto>();
-    public IGenericRepository<GastoImportacion> GastosImportacion => Repository<GastoImportacion>();
-    public IGenericRepository<ConfiguracionImpuestos> ConfiguracionesImpuestos => Repository<ConfiguracionImpuestos>();
-    public IGenericRepository<LandedCostResultado> LandedCostResultados => Repository<LandedCostResultado>();
-    public IGenericRepository<LandedCostDetalle> LandedCostDetalles => Repository<LandedCostDetalle>();
+    public IPaisRepository Paises => Repository<PaisRepository, Pais, IPaisRepository>();
+    public IMonedaRepository Monedas => Repository<MonedaRepository, Moneda, IMonedaRepository>();
+    public IImportadorRepository Importadores => Repository<ImportadorRepository, Importador, IImportadorRepository>();
+    public IProveedorRepository Proveedores => Repository<ProveedorRepository, Proveedor, IProveedorRepository>();
+    public IProductoRepository Productos => Repository<ProductoRepository, Producto, IProductoRepository>();
+    public ICategoriaArancelariaRepository CategoriasArancelarias => Repository<CategoriaArancelariaRepository, CategoriaArancelaria, ICategoriaArancelariaRepository>();
+    public ITasaCambioRepository TasasCambio => Repository<TasaCambioRepository, TasaCambio, ITasaCambioRepository>();
+    public IOrdenImportacionRepository OrdenesImportacion => Repository<OrdenImportacionRepository, OrdenImportacion, IOrdenImportacionRepository>();
+    public IDetalleProductoRepository DetallesProducto => Repository<DetalleProductoRepository, DetalleProducto, IDetalleProductoRepository>();
+    public IGastoImportacionRepository GastosImportacion => Repository<GastoImportacionRepository, GastoImportacion, IGastoImportacionRepository>();
+    public IConfiguracionImpuestosRepository ConfiguracionesImpuestos => Repository<ConfiguracionImpuestosRepository, ConfiguracionImpuestos, IConfiguracionImpuestosRepository>();
+    public ILandedCostResultadoRepository LandedCostResultados => Repository<LandedCostResultadoRepository, LandedCostResultado, ILandedCostResultadoRepository>();
+    public ILandedCostDetalleRepository LandedCostDetalles => Repository<LandedCostDetalleRepository, LandedCostDetalle, ILandedCostDetalleRepository>();
 
     public IGenericRepository<T> Repository<T>() where T : BaseEntity
     {
@@ -41,6 +41,21 @@ public class UnitOfWork : IUnitOfWork
         }
 
         return (IGenericRepository<T>)_repositories[entityType];
+    }
+
+    // Obtiene una implementacion concreta de repositorio especifico para una entidad.
+    private TInterface Repository<TRepository, TEntity, TInterface>()
+        where TEntity : BaseEntity
+        where TRepository : TInterface
+    {
+        var entityType = typeof(TInterface);
+
+        if (!_repositories.ContainsKey(entityType))
+        {
+            _repositories[entityType] = Activator.CreateInstance(typeof(TRepository), _context)!;
+        }
+
+        return (TInterface)_repositories[entityType];
     }
 
     // Confirma en la base de datos los cambios acumulados en la unidad de trabajo.

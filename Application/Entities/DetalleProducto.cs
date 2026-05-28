@@ -1,6 +1,6 @@
-﻿using Persistence.Common;
+using Application.Common;
 
-namespace Persistence.Entities;
+namespace Application.Entities;
 
 // Representa la linea de producto dentro de una orden y calcula cantidades, costos FOB y prorrateos.
 public class DetalleProducto : BaseEntity

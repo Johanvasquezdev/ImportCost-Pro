@@ -2,17 +2,17 @@
 using Application.contracts;
 using Application.DTOs.Proveedores;
 using Microsoft.EntityFrameworkCore;
-using Persistence.Context;
-using Persistence.Entities;
+using Application.Contracts.Persistence;
+using Application.Entities;
 
 namespace Application.Services;
 
 // Implementa las reglas de aplicacion para gestionar Proveedor y coordinar su persistencia.
 public class ProveedorService : IProveedorService
 {
-    private readonly AppDbContext _context;
+    private readonly IImportCostDbContext _context;
 
-    public ProveedorService(AppDbContext context)
+    public ProveedorService(IImportCostDbContext context)
     {
         _context = context;
     }

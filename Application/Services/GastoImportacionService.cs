@@ -2,17 +2,17 @@
 using Application.contracts;
 using Application.DTOs.GastosImportacion;
 using Microsoft.EntityFrameworkCore;
-using Persistence.Context;
-using Persistence.Entities;
+using Application.Contracts.Persistence;
+using Application.Entities;
 
 namespace Application.Services;
 
 // Implementa las reglas de aplicacion para gestionar GastoImportacion y coordinar su persistencia.
 public class GastoImportacionService : IGastoImportacionService
 {
-    private readonly AppDbContext _context;
+    private readonly IImportCostDbContext _context;
 
-    public GastoImportacionService(AppDbContext context)
+    public GastoImportacionService(IImportCostDbContext context)
     {
         _context = context;
     }
@@ -55,13 +55,9 @@ public class GastoImportacionService : IGastoImportacionService
             Tipo = dto.Tipo,
             MonedaId = dto.MonedaId,
             Monto = dto.Monto,
+            Fecha = dto.Fecha,
             MetodoDistribucion = dto.MetodoDistribucion
         };
-
-        if (!AsignarFechaObligatoria(gasto, dto.Fecha))
-        {
-            return ServiceResult<GastoImportacionSelectDto>.Fail("No se puede registrar el gasto porque el campo Fecha no está configurado en el modelo.");
-        }
 
         _context.GastosImportacion.Add(gasto);
         await _context.SaveChangesAsync();
@@ -91,12 +87,8 @@ public class GastoImportacionService : IGastoImportacionService
             return ServiceResult<GastoImportacionSelectDto>.Fail("No se pueden editar gastos de una orden que no está en estado Abierta.");
         }
 
-        if (!AsignarFechaObligatoria(gasto, dto.Fecha))
-        {
-            return ServiceResult<GastoImportacionSelectDto>.Fail("No se puede editar el gasto porque el campo Fecha no está configurado en el modelo.");
-        }
-
         gasto.Monto = dto.Monto;
+        gasto.Fecha = dto.Fecha;
         gasto.MetodoDistribucion = dto.MetodoDistribucion;
 
         await _context.SaveChangesAsync();
@@ -140,6 +132,7 @@ public class GastoImportacionService : IGastoImportacionService
                 Tipo = g.Tipo,
                 MonedaNombre = g.Moneda != null ? g.Moneda.Nombre : string.Empty,
                 Monto = g.Monto,
+                Fecha = g.Fecha,
                 MetodoDistribucion = g.MetodoDistribucion
             })
             .ToListAsync();
@@ -156,20 +149,8 @@ public class GastoImportacionService : IGastoImportacionService
             Tipo = gasto.Tipo,
             MonedaNombre = gasto.Moneda?.Nombre ?? string.Empty,
             Monto = gasto.Monto,
+            Fecha = gasto.Fecha,
             MetodoDistribucion = gasto.MetodoDistribucion
         };
-    }
-
-    // Asegura que el gasto tenga la fecha necesaria para calculos y conversiones.
-    private bool AsignarFechaObligatoria(GastoImportacion gasto, DateTime fecha)
-    {
-        var tieneFecha = _context.Model.FindEntityType(typeof(GastoImportacion))?.FindProperty("Fecha") is not null;
-        if (!tieneFecha)
-        {
-            return false;
-        }
-
-        _context.Entry(gasto).Property("Fecha").CurrentValue = fecha;
-        return true;
     }
 }

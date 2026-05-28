@@ -2,17 +2,17 @@
 using Application.contracts;
 using Application.DTOs.Importadores;
 using Microsoft.EntityFrameworkCore;
-using Persistence.Context;
-using Persistence.Entities;
+using Application.Contracts.Persistence;
+using Application.Entities;
 
 namespace Application.Services;
 
 // Implementa las reglas de aplicacion para gestionar Importador y coordinar su persistencia.
 public class ImportadorService : IImportadorService
 {
-    private readonly AppDbContext _context;
+    private readonly IImportCostDbContext _context;
 
-    public ImportadorService(AppDbContext context)
+    public ImportadorService(IImportCostDbContext context)
     {
         _context = context;
     }

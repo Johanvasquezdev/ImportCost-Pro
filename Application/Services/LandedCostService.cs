@@ -2,18 +2,18 @@
 using Application.contracts;
 using Application.DTOs.LandedCost;
 using Microsoft.EntityFrameworkCore;
-using Persistence.Context;
-using Persistence.Entities;
+using Application.Contracts.Persistence;
+using Application.Entities;
 
 namespace Application.Services;
 
 // Implementa las reglas de aplicacion para gestionar LandedCost y coordinar su persistencia.
 public class LandedCostService : ILandedCostService
 {
-    private readonly AppDbContext _context;
+    private readonly IImportCostDbContext _context;
     private readonly ITasaCambioService _tasaCambioService;
 
-    public LandedCostService(AppDbContext context, ITasaCambioService tasaCambioService)
+    public LandedCostService(IImportCostDbContext context, ITasaCambioService tasaCambioService)
     {
         _context = context;
         _tasaCambioService = tasaCambioService;
@@ -394,18 +394,6 @@ public class LandedCostService : ILandedCostService
     // Extrae la fecha relevante de un gasto para seleccionar la tasa de cambio aplicable.
     private DateTime? ObtenerFechaGasto(GastoImportacion gasto)
     {
-        var tieneFecha = _context.Model.FindEntityType(typeof(GastoImportacion))?.FindProperty("Fecha") is not null;
-        if (!tieneFecha)
-        {
-            return null;
-        }
-
-        var valor = _context.Entry(gasto).Property("Fecha").CurrentValue;
-        if (valor is DateTime fecha)
-        {
-            return fecha;
-        }
-
-        return null;
+        return gasto.Fecha;
     }
 }

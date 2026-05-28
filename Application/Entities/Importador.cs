@@ -1,6 +1,6 @@
-﻿using Persistence.Common;
+using Application.Common;
 
-namespace Persistence.Entities;
+namespace Application.Entities;
 
 // Representa la empresa o persona que importa mercancias dentro del sistema aduanero.
 public class Importador : BaseEntity

@@ -1,6 +1,6 @@
-﻿using Persistence.Common;
+using Application.Common;
 
-namespace Persistence.Entities;
+namespace Application.Entities;
 
 // Representa una tasa de conversion entre dos monedas vigente para calculos de importacion.
 public class TasaCambio : BaseEntity

@@ -1,6 +1,6 @@
-﻿using Persistence.Common;
+using Application.Common;
 
-namespace Persistence.Entities;
+namespace Application.Entities;
 
 // Representa los parametros fiscales globales que usa el sistema para calcular impuestos de importacion.
 public class ConfiguracionImpuestos : BaseEntity

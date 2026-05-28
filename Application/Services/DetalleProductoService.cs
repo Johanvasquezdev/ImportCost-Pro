@@ -2,17 +2,17 @@
 using Application.contracts;
 using Application.DTOs.DetalleProductos;
 using Microsoft.EntityFrameworkCore;
-using Persistence.Context;
-using Persistence.Entities;
+using Application.Contracts.Persistence;
+using Application.Entities;
 
 namespace Application.Services;
 
 // Implementa las reglas de aplicacion para gestionar DetalleProducto y coordinar su persistencia.
 public class DetalleProductoService : IDetalleProductoService
 {
-    private readonly AppDbContext _context;
+    private readonly IImportCostDbContext _context;
 
-    public DetalleProductoService(AppDbContext context)
+    public DetalleProductoService(IImportCostDbContext context)
     {
         _context = context;
     }

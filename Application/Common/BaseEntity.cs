@@ -1,4 +1,4 @@
-﻿namespace Persistence.Common;
+namespace Application.Common;
 
 // Centraliza el identificador y el estado activo que usan las entidades para manejar soft delete.
 public abstract class BaseEntity

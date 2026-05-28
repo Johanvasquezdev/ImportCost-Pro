@@ -2,17 +2,17 @@
 using Application.contracts;
 using Application.DTOs.ConfiguracionImpuestos;
 using Microsoft.EntityFrameworkCore;
-using Persistence.Context;
-using Persistence.Entities;
+using Application.Contracts.Persistence;
+using Application.Entities;
 
 namespace Application.Services;
 
 // Implementa las reglas de aplicacion para gestionar ConfiguracionImpuestos y coordinar su persistencia.
 public class ConfiguracionImpuestosService : IConfiguracionImpuestosService
 {
-    private readonly AppDbContext _context;
+    private readonly IImportCostDbContext _context;
 
-    public ConfiguracionImpuestosService(AppDbContext context)
+    public ConfiguracionImpuestosService(IImportCostDbContext context)
     {
         _context = context;
     }

@@ -1,7 +1,7 @@
-﻿using Application;
+using Application;
+using Application.Contracts.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Persistence.Context;
-using Persistence.Interfaces;
 using Persistence.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -13,6 +13,7 @@ builder.Services.AddControllersWithViews();
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(connectionString));
+builder.Services.AddScoped<IImportCostDbContext>(provider => provider.GetRequiredService<AppDbContext>());
 
 // Registra los servicios de aplicacion y el patron Unit of Work.
 builder.Services.AddApplicationServices();
