@@ -10,11 +10,11 @@ namespace Application.Services;
 // Implementa las reglas de aplicacion para gestionar Producto y coordinar su persistencia.
 public class ProductoService : IProductoService
 {
-    private readonly IImportCostDbContext _context;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public ProductoService(IImportCostDbContext context)
+    public ProductoService(IUnitOfWork unitOfWork)
     {
-        _context = context;
+        _unitOfWork = unitOfWork;
     }
 
     // Crea un nuevo registro despues de validar duplicados y reglas del negocio.
@@ -22,7 +22,7 @@ public class ProductoService : IProductoService
     {
         var codigo = dto.Codigo.Trim();
 
-        var existe = await _context.Productos.AnyAsync(p => p.Codigo == codigo);
+        var existe = await _unitOfWork.Productos.Query(true).AnyAsync(p => p.Codigo == codigo);
         if (existe)
         {
             return ServiceResult<ProductoSelectDto>.Fail("Ya existe un producto registrado con este código o referencia.");
@@ -42,8 +42,8 @@ public class ProductoService : IProductoService
             Activo = dto.Activo
         };
 
-        _context.Productos.Add(producto);
-        await _context.SaveChangesAsync();
+        await _unitOfWork.Productos.AddAsync(producto);
+        await _unitOfWork.SaveChangesAsync();
 
         return ServiceResult<ProductoSelectDto>.Ok(MapToSelectDto(producto));
     }
@@ -51,7 +51,7 @@ public class ProductoService : IProductoService
     // Actualiza un registro existente cuidando las reglas que protegen datos historicos.
     public async Task<ServiceResult<ProductoSelectDto>> ActualizarAsync(ProductoEditDto dto)
     {
-        var producto = await _context.Productos.FirstOrDefaultAsync(p => p.Id == dto.Id);
+        var producto = await _unitOfWork.Productos.Query(true).FirstOrDefaultAsync(p => p.Id == dto.Id);
         if (producto is null)
         {
             return ServiceResult<ProductoSelectDto>.Fail("Producto no encontrado.");
@@ -59,7 +59,7 @@ public class ProductoService : IProductoService
 
         var codigo = dto.Codigo.Trim();
 
-        var existe = await _context.Productos.AnyAsync(p => p.Id != dto.Id && p.Codigo == codigo);
+        var existe = await _unitOfWork.Productos.Query(true).AnyAsync(p => p.Id != dto.Id && p.Codigo == codigo);
         if (existe)
         {
             return ServiceResult<ProductoSelectDto>.Fail("Ya existe un producto registrado con este código o referencia.");
@@ -76,7 +76,7 @@ public class ProductoService : IProductoService
         producto.Alto = dto.Alto;
         producto.Activo = dto.Activo;
 
-        await _context.SaveChangesAsync();
+        await _unitOfWork.SaveChangesAsync();
 
         return ServiceResult<ProductoSelectDto>.Ok(MapToSelectDto(producto));
     }
@@ -84,20 +84,20 @@ public class ProductoService : IProductoService
     // Desactiva el registro mediante soft delete cuando no tiene dependencias bloqueantes.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
-        var producto = await _context.Productos.FirstOrDefaultAsync(p => p.Id == id);
+        var producto = await _unitOfWork.Productos.Query(true).FirstOrDefaultAsync(p => p.Id == id);
         if (producto is null)
         {
             return ServiceResult.Fail("Producto no encontrado.");
         }
 
-        var tieneDetalles = await _context.DetallesProducto.AnyAsync(d => d.ProductoId == id);
+        var tieneDetalles = await _unitOfWork.DetallesProducto.Query(true).AnyAsync(d => d.ProductoId == id);
         if (tieneDetalles)
         {
             return ServiceResult.Fail("No se puede eliminar este producto porque está asociado a órdenes de importación.");
         }
 
-        _context.Productos.Remove(producto);
-        await _context.SaveChangesAsync();
+        _unitOfWork.Productos.Remove(producto);
+        await _unitOfWork.SaveChangesAsync();
 
         return ServiceResult.Ok();
     }
@@ -105,7 +105,7 @@ public class ProductoService : IProductoService
     // Busca un registro por su identificador y lo devuelve como DTO para la capa web.
     public async Task<ServiceResult<ProductoSelectDto>> ObtenerPorIdAsync(int id)
     {
-        var producto = await _context.Productos
+        var producto = await _unitOfWork.Productos.Query(true)
             .Include(p => p.CategoriaArancelaria)
             .FirstOrDefaultAsync(p => p.Id == id);
 
@@ -120,7 +120,7 @@ public class ProductoService : IProductoService
     // Devuelve solo los registros activos que pueden usarse en nuevas operaciones.
     public async Task<ServiceResult<IEnumerable<ProductoSelectDto>>> ObtenerActivosAsync()
     {
-        var productos = await _context.Productos
+        var productos = await _unitOfWork.Productos.Query(true)
             .Where(p => p.Activo)
             .OrderBy(p => p.Nombre)
             .Select(p => new ProductoSelectDto
@@ -142,7 +142,7 @@ public class ProductoService : IProductoService
     // Devuelve todos los registros para consultas administrativas, incluyendo estados no activos cuando aplica.
     public async Task<ServiceResult<IEnumerable<ProductoSelectDto>>> ObtenerTodosAsync()
     {
-        var productos = await _context.Productos
+        var productos = await _unitOfWork.Productos.Query(true)
             .Include(p => p.CategoriaArancelaria)
             .OrderBy(p => p.Nombre)
             .Select(p => new ProductoSelectDto

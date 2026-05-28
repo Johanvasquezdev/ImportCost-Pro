@@ -10,11 +10,11 @@ namespace Application.Services;
 // Implementa las reglas de aplicacion para gestionar TasaCambio y coordinar su persistencia.
 public class TasaCambioService : ITasaCambioService
 {
-    private readonly IImportCostDbContext _context;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public TasaCambioService(IImportCostDbContext context)
+    public TasaCambioService(IUnitOfWork unitOfWork)
     {
-        _context = context;
+        _unitOfWork = unitOfWork;
     }
 
     // Crea un nuevo registro despues de validar duplicados y reglas del negocio.
@@ -39,10 +39,10 @@ public class TasaCambioService : ITasaCambioService
             Activa = dto.Activa
         };
 
-        _context.TasasCambio.Add(tasa);
-        await _context.SaveChangesAsync();
+        await _unitOfWork.TasasCambio.AddAsync(tasa);
+        await _unitOfWork.SaveChangesAsync();
 
-        var creada = await _context.TasasCambio
+        var creada = await _unitOfWork.TasasCambio.Query(true)
             .Include(t => t.MonedaOrigen)
             .Include(t => t.MonedaDestino)
             .FirstAsync(t => t.Id == tasa.Id);
@@ -53,7 +53,7 @@ public class TasaCambioService : ITasaCambioService
     // Actualiza un registro existente cuidando las reglas que protegen datos historicos.
     public async Task<ServiceResult<TasaCambioSelectDto>> ActualizarAsync(TasaCambioEditDto dto)
     {
-        var tasa = await _context.TasasCambio.FirstOrDefaultAsync(t => t.Id == dto.Id);
+        var tasa = await _unitOfWork.TasasCambio.Query(true).FirstOrDefaultAsync(t => t.Id == dto.Id);
         if (tasa is null)
         {
             return ServiceResult<TasaCambioSelectDto>.Fail("Tasa de cambio no encontrada.");
@@ -75,9 +75,9 @@ public class TasaCambioService : ITasaCambioService
         tasa.FechaVigencia = dto.FechaVigencia;
         tasa.Activa = dto.Activa;
 
-        await _context.SaveChangesAsync();
+        await _unitOfWork.SaveChangesAsync();
 
-        var actualizada = await _context.TasasCambio
+        var actualizada = await _unitOfWork.TasasCambio.Query(true)
             .Include(t => t.MonedaOrigen)
             .Include(t => t.MonedaDestino)
             .FirstAsync(t => t.Id == tasa.Id);
@@ -88,7 +88,7 @@ public class TasaCambioService : ITasaCambioService
     // Desactiva el registro mediante soft delete cuando no tiene dependencias bloqueantes.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
-        var tasa = await _context.TasasCambio.FirstOrDefaultAsync(t => t.Id == id);
+        var tasa = await _unitOfWork.TasasCambio.Query(true).FirstOrDefaultAsync(t => t.Id == id);
         if (tasa is null)
         {
             return ServiceResult.Fail("Tasa de cambio no encontrada.");
@@ -96,7 +96,7 @@ public class TasaCambioService : ITasaCambioService
 
         try
         {
-            var enUso = await _context.LandedCostResultados.AnyAsync(l => EF.Property<int>(l, "TasaCambioId") == id);
+            var enUso = await _unitOfWork.LandedCostResultados.Query(true).AnyAsync(l => EF.Property<int>(l, "TasaCambioId") == id);
             if (enUso)
             {
                 return ServiceResult.Fail("No se puede eliminar esta tasa de cambio porque está siendo utilizada en un cálculo oficial.");
@@ -107,8 +107,8 @@ public class TasaCambioService : ITasaCambioService
             return ServiceResult.Fail("No se puede validar la relación de tasa de cambio con cálculos oficiales porque la propiedad TasaCambioId no está configurada en el modelo.");
         }
 
-        _context.TasasCambio.Remove(tasa);
-        await _context.SaveChangesAsync();
+        _unitOfWork.TasasCambio.Remove(tasa);
+        await _unitOfWork.SaveChangesAsync();
 
         return ServiceResult.Ok();
     }
@@ -116,7 +116,7 @@ public class TasaCambioService : ITasaCambioService
     // Busca un registro por su identificador y lo devuelve como DTO para la capa web.
     public async Task<ServiceResult<TasaCambioSelectDto>> ObtenerPorIdAsync(int id)
     {
-        var tasa = await _context.TasasCambio
+        var tasa = await _unitOfWork.TasasCambio.Query(true)
             .Include(t => t.MonedaOrigen)
             .Include(t => t.MonedaDestino)
             .FirstOrDefaultAsync(t => t.Id == id);
@@ -132,7 +132,7 @@ public class TasaCambioService : ITasaCambioService
     // Devuelve solo las tasas o entidades activas disponibles para operaciones vigentes.
     public async Task<ServiceResult<IEnumerable<TasaCambioSelectDto>>> ObtenerActivas()
     {
-        var tasas = await _context.TasasCambio
+        var tasas = await _unitOfWork.TasasCambio.Query(true)
             .Include(t => t.MonedaOrigen)
             .Include(t => t.MonedaDestino)
             .Where(t => t.Activa)
@@ -156,7 +156,7 @@ public class TasaCambioService : ITasaCambioService
     // Busca la tasa de cambio activa mas reciente para la moneda y fecha solicitadas.
     public async Task<ServiceResult<TasaCambioSelectDto>> ObtenerTasaVigenteAsync(int monedaOrigenId, int monedaDestinoId, DateTime fecha)
     {
-        var tasa = await _context.TasasCambio
+        var tasa = await _unitOfWork.TasasCambio.Query(true)
             .Include(t => t.MonedaOrigen)
             .Include(t => t.MonedaDestino)
             .Where(t =>

@@ -10,11 +10,11 @@ namespace Application.Services;
 // Implementa las reglas de aplicacion para gestionar Importador y coordinar su persistencia.
 public class ImportadorService : IImportadorService
 {
-    private readonly IImportCostDbContext _context;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public ImportadorService(IImportCostDbContext context)
+    public ImportadorService(IUnitOfWork unitOfWork)
     {
-        _context = context;
+        _unitOfWork = unitOfWork;
     }
 
     // Crea un nuevo registro despues de validar duplicados y reglas del negocio.
@@ -22,7 +22,7 @@ public class ImportadorService : IImportadorService
     {
         var rnc = dto.RNC.Trim();
 
-        var existe = await _context.Importadores.AnyAsync(i => i.RNC == rnc);
+        var existe = await _unitOfWork.Importadores.Query(true).AnyAsync(i => i.RNC == rnc);
         if (existe)
         {
             return ServiceResult<ImportadorSelectDto>.Fail("Ya existe un importador registrado con este RNC o identificación fiscal.");
@@ -38,8 +38,8 @@ public class ImportadorService : IImportadorService
             Activo = dto.Activo
         };
 
-        _context.Importadores.Add(importador);
-        await _context.SaveChangesAsync();
+        await _unitOfWork.Importadores.AddAsync(importador);
+        await _unitOfWork.SaveChangesAsync();
 
         return ServiceResult<ImportadorSelectDto>.Ok(MapToSelectDto(importador));
     }
@@ -47,14 +47,14 @@ public class ImportadorService : IImportadorService
     // Actualiza un registro existente cuidando las reglas que protegen datos historicos.
     public async Task<ServiceResult<ImportadorSelectDto>> ActualizarAsync(ImportadorEditDto dto)
     {
-        var importador = await _context.Importadores.FirstOrDefaultAsync(i => i.Id == dto.Id);
+        var importador = await _unitOfWork.Importadores.Query(true).FirstOrDefaultAsync(i => i.Id == dto.Id);
         if (importador is null)
         {
             return ServiceResult<ImportadorSelectDto>.Fail("Importador no encontrado.");
         }
 
         var rnc = dto.RNC.Trim();
-        var existe = await _context.Importadores.AnyAsync(i => i.Id != dto.Id && i.RNC == rnc);
+        var existe = await _unitOfWork.Importadores.Query(true).AnyAsync(i => i.Id != dto.Id && i.RNC == rnc);
         if (existe)
         {
             return ServiceResult<ImportadorSelectDto>.Fail("Ya existe un importador registrado con este RNC o identificación fiscal.");
@@ -67,7 +67,7 @@ public class ImportadorService : IImportadorService
         importador.Direccion = dto.Direccion;
         importador.Activo = dto.Activo;
 
-        await _context.SaveChangesAsync();
+        await _unitOfWork.SaveChangesAsync();
 
         return ServiceResult<ImportadorSelectDto>.Ok(MapToSelectDto(importador));
     }
@@ -75,20 +75,20 @@ public class ImportadorService : IImportadorService
     // Desactiva el registro mediante soft delete cuando no tiene dependencias bloqueantes.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
-        var importador = await _context.Importadores.FirstOrDefaultAsync(i => i.Id == id);
+        var importador = await _unitOfWork.Importadores.Query(true).FirstOrDefaultAsync(i => i.Id == id);
         if (importador is null)
         {
             return ServiceResult.Fail("Importador no encontrado.");
         }
 
-        var tieneOrdenes = await _context.OrdenesImportacion.AnyAsync(o => o.ImportadorId == id);
+        var tieneOrdenes = await _unitOfWork.OrdenesImportacion.Query(true).AnyAsync(o => o.ImportadorId == id);
         if (tieneOrdenes)
         {
             return ServiceResult.Fail("No se puede eliminar este importador porque tiene órdenes de importación asociadas.");
         }
 
-        _context.Importadores.Remove(importador);
-        await _context.SaveChangesAsync();
+        _unitOfWork.Importadores.Remove(importador);
+        await _unitOfWork.SaveChangesAsync();
 
         return ServiceResult.Ok();
     }
@@ -96,7 +96,7 @@ public class ImportadorService : IImportadorService
     // Busca un registro por su identificador y lo devuelve como DTO para la capa web.
     public async Task<ServiceResult<ImportadorSelectDto>> ObtenerPorIdAsync(int id)
     {
-        var importador = await _context.Importadores.FirstOrDefaultAsync(i => i.Id == id);
+        var importador = await _unitOfWork.Importadores.Query(true).FirstOrDefaultAsync(i => i.Id == id);
         if (importador is null)
         {
             return ServiceResult<ImportadorSelectDto>.Fail("Importador no encontrado.");
@@ -108,7 +108,7 @@ public class ImportadorService : IImportadorService
     // Devuelve solo los registros activos que pueden usarse en nuevas operaciones.
     public async Task<ServiceResult<IEnumerable<ImportadorSelectDto>>> ObtenerActivosAsync()
     {
-        var importadores = await _context.Importadores
+        var importadores = await _unitOfWork.Importadores.Query(true)
             .Where(i => i.Activo)
             .OrderBy(i => i.Nombre)
             .Select(i => new ImportadorSelectDto
@@ -125,7 +125,7 @@ public class ImportadorService : IImportadorService
     // Devuelve todos los registros para consultas administrativas, incluyendo estados no activos cuando aplica.
     public async Task<ServiceResult<IEnumerable<ImportadorSelectDto>>> ObtenerTodosAsync()
     {
-        var importadores = await _context.Importadores
+        var importadores = await _unitOfWork.Importadores.Query(true)
             .OrderBy(i => i.Nombre)
             .Select(i => new ImportadorSelectDto
             {
