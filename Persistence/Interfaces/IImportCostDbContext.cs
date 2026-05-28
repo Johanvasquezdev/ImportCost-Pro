@@ -1,7 +1,7 @@
-using Application.Entities;
+﻿using Persistence.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace Application.Contracts.Persistence;
+namespace Persistence.Interfaces;
 
 // Expone las colecciones persistibles que Application necesita sin depender del DbContext concreto de Persistence.
 public interface IImportCostDbContext

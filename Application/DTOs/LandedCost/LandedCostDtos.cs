@@ -1,4 +1,4 @@
-﻿using Application.Common;
+﻿using Persistence.Common;
 using System.ComponentModel.DataAnnotations;
 
 namespace Application.DTOs.LandedCost;

@@ -1,8 +1,8 @@
-using Microsoft.EntityFrameworkCore.Storage;
-using Application.Common;
-using Application.Contracts.Persistence;
+﻿using Microsoft.EntityFrameworkCore.Storage;
+using Persistence.Common;
+using Persistence.Interfaces;
 using Persistence.Context;
-using Application.Entities;
+using Persistence.Entities;
 
 namespace Persistence.Repositories;
 

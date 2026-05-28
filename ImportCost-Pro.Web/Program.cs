@@ -1,5 +1,5 @@
-using Application;
-using Application.Contracts.Persistence;
+﻿using Application;
+using Persistence.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Persistence.Context;
 using Persistence.Repositories;

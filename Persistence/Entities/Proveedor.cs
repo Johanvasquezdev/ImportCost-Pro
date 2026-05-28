@@ -1,6 +1,6 @@
-using Application.Common;
+﻿using Persistence.Common;
 
-namespace Application.Entities;
+namespace Persistence.Entities;
 
 // Representa el suplidor extranjero que vende productos al importador.
 public class Proveedor : BaseEntity

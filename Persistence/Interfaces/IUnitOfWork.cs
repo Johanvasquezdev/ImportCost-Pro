@@ -1,8 +1,8 @@
-using Microsoft.EntityFrameworkCore.Storage;
-using Application.Common;
-using Application.Entities;
+﻿using Microsoft.EntityFrameworkCore.Storage;
+using Persistence.Common;
+using Persistence.Entities;
 
-namespace Application.Contracts.Persistence;
+namespace Persistence.Interfaces;
 
 // Define el contrato para coordinar repositorios, guardado de cambios y transacciones.
 public interface IUnitOfWork : IDisposable, IAsyncDisposable

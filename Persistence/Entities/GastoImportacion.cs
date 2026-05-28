@@ -1,6 +1,6 @@
-using Application.Common;
+﻿using Persistence.Common;
 
-namespace Application.Entities;
+namespace Persistence.Entities;
 
 // Representa un gasto asociado a una orden, como flete, seguro, almacenaje o cargos aduanales.
 public class GastoImportacion : BaseEntity

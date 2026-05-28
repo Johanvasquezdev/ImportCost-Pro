@@ -1,7 +1,7 @@
-using System.Linq.Expressions;
+﻿using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
-using Application.Common;
-using Application.Contracts.Persistence;
+using Persistence.Common;
+using Persistence.Interfaces;
 using Persistence.Context;
 
 namespace Persistence.Repositories;

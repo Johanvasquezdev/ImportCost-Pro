@@ -1,7 +1,7 @@
-using System.Linq.Expressions;
-using Application.Common;
+﻿using System.Linq.Expressions;
+using Persistence.Common;
 
-namespace Application.Contracts.Persistence;
+namespace Persistence.Interfaces;
 
 // Define las operaciones basicas que cualquier repositorio de entidad debe ofrecer.
 public interface IGenericRepository<T> where T : BaseEntity

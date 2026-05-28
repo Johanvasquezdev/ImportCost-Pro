@@ -1,5 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using Application.Common;
+using Persistence.Common;
 
 namespace Application.DTOs.Productos;
 

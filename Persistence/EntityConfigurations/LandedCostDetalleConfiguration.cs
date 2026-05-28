@@ -1,6 +1,6 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Application.Entities;
+using Persistence.Entities;
 
 namespace Persistence.EntityConfigurations;
 

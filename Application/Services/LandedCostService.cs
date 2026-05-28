@@ -1,9 +1,9 @@
-﻿using Application.Common;
+﻿using Persistence.Common;
 using Application.contracts;
 using Application.DTOs.LandedCost;
 using Microsoft.EntityFrameworkCore;
-using Application.Contracts.Persistence;
-using Application.Entities;
+using Persistence.Interfaces;
+using Persistence.Entities;
 
 namespace Application.Services;
 
