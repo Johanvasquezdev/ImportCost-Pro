@@ -3,7 +3,7 @@ using Application.DTOs.Importadores;
 
 namespace Application.contracts;
 
-// Define el contrato IImportadorService para exponer operaciones de esta capa.
+// Define las operaciones de aplicacion para gestionar Importador desde la capa web.
 public interface IImportadorService
 {
     Task<ServiceResult<ImportadorSelectDto>> CrearAsync(ImportadorCreateDto dto);

@@ -7,7 +7,7 @@ using Persistence.Entities;
 
 namespace Application.Services;
 
-// Define la clase LandedCostService y agrupa su comportamiento principal.
+// Implementa las reglas de aplicacion para gestionar LandedCost y coordinar su persistencia.
 public class LandedCostService : ILandedCostService
 {
     private readonly AppDbContext _context;
@@ -19,7 +19,7 @@ public class LandedCostService : ILandedCostService
         _tasaCambioService = tasaCambioService;
     }
 
-    // Ejecuta la operacion CalcularAsync y devuelve el resultado correspondiente.
+    // Calcula el landed cost de una orden distribuyendo gastos, aranceles e impuestos por producto.
     public async Task<ServiceResult<LandedCostResumenDto>> CalcularAsync(int ordenId)
     {
         var orden = await _context.OrdenesImportacion
@@ -260,7 +260,7 @@ public class LandedCostService : ILandedCostService
         return ServiceResult<LandedCostResumenDto>.Ok(resumen);
     }
 
-    // Ejecuta la operacion GuardarCalculoOficialAsync y devuelve el resultado correspondiente.
+    // Guarda el calculo oficial de landed cost y evita recalculos sobre una orden cerrada.
     public async Task<ServiceResult> GuardarCalculoOficialAsync(int ordenId)
     {
         var yaExiste = await _context.LandedCostResultados.AnyAsync(l => l.OrdenImportacionId == ordenId);
@@ -336,7 +336,7 @@ public class LandedCostService : ILandedCostService
         return ServiceResult.Ok();
     }
 
-    // Ejecuta la operacion ObtenerCalculoOficialAsync y devuelve el resultado correspondiente.
+    // Recupera el calculo oficial guardado para consultar el resultado historico de la orden.
     public async Task<ServiceResult<LandedCostResumenDto>> ObtenerCalculoOficialAsync(int ordenId)
     {
         var resultado = await _context.LandedCostResultados
@@ -391,7 +391,7 @@ public class LandedCostService : ILandedCostService
         return ServiceResult<LandedCostResumenDto>.Ok(resumen);
     }
 
-    // Ejecuta la operacion ObtenerFechaGasto y devuelve el resultado correspondiente.
+    // Extrae la fecha relevante de un gasto para seleccionar la tasa de cambio aplicable.
     private DateTime? ObtenerFechaGasto(GastoImportacion gasto)
     {
         var tieneFecha = _context.Model.FindEntityType(typeof(GastoImportacion))?.FindProperty("Fecha") is not null;

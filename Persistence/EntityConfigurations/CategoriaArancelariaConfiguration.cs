@@ -4,10 +4,10 @@ using Persistence.Entities;
 
 namespace Persistence.EntityConfigurations;
 
-// Define la clase CategoriaArancelariaConfiguration y agrupa su comportamiento principal.
+// Configura el mapeo EF Core de CategoriaArancelaria, incluyendo tabla, columnas, indices y relaciones.
 public class CategoriaArancelariaConfiguration : IEntityTypeConfiguration<CategoriaArancelaria>
 {
-    // Ejecuta la operacion Configure y devuelve el resultado correspondiente.
+    // Aplica las reglas de mapeo, restricciones y relaciones de la entidad en EF Core.
     public void Configure(EntityTypeBuilder<CategoriaArancelaria> builder)
     {
         builder.ToTable("CategoriasArancelarias");

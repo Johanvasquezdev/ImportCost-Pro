@@ -2,7 +2,7 @@
 
 namespace Persistence.Entities;
 
-// Define la clase GastoImportacion y agrupa su comportamiento principal.
+// Representa un gasto asociado a una orden, como flete, seguro, almacenaje o cargos aduanales.
 public class GastoImportacion : BaseEntity
 {
     public int OrdenImportacionId { get; set; }

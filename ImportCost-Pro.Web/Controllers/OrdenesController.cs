@@ -2,22 +2,22 @@
 
 namespace ImportCost_Pro.Controllers;
 
-// Define la clase OrdenesController y agrupa su comportamiento principal.
+// Controla las vistas MVC para listar ordenes, crear importaciones y revisar el landed cost.
 public class OrdenesController : Controller
 {
-    // Ejecuta la operacion Index y devuelve el resultado correspondiente.
+    // Muestra la vista principal del modulo correspondiente.
     public IActionResult Index()
     {
         return View();
     }
 
-    // Ejecuta la operacion Create y devuelve el resultado correspondiente.
+    // Muestra la vista para registrar una nueva orden de importacion.
     public IActionResult Create()
     {
         return View();
     }
 
-    // Ejecuta la operacion LandedCostResult y devuelve el resultado correspondiente.
+    // Muestra la vista con el resultado del calculo de landed cost.
     public IActionResult LandedCostResult()
     {
         return View();

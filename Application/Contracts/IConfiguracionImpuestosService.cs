@@ -3,7 +3,7 @@ using Application.DTOs.ConfiguracionImpuestos;
 
 namespace Application.contracts;
 
-// Define el contrato IConfiguracionImpuestosService para exponer operaciones de esta capa.
+// Define las operaciones de aplicacion para gestionar ConfiguracionImpuestos desde la capa web.
 public interface IConfiguracionImpuestosService
 {
     Task<ServiceResult<ConfiguracionImpuestosSelectDto>> ObtenerAsync();

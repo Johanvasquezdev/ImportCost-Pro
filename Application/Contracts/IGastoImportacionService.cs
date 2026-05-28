@@ -3,7 +3,7 @@ using Application.DTOs.GastosImportacion;
 
 namespace Application.contracts;
 
-// Define el contrato IGastoImportacionService para exponer operaciones de esta capa.
+// Define las operaciones de aplicacion para gestionar GastoImportacion desde la capa web.
 public interface IGastoImportacionService
 {
     Task<ServiceResult<GastoImportacionSelectDto>> AgregarAsync(int ordenId, GastoImportacionCreateDto dto);

@@ -2,7 +2,7 @@
 
 namespace Application.DTOs.Importadores;
 
-// Define la clase ImportadorSelectDto y agrupa su comportamiento principal.
+// Transporta los datos de consulta de Importador hacia las vistas y servicios consumidores.
 public class ImportadorSelectDto
 {
     [Required(ErrorMessage = "El identificador del importador es requerido.")]
@@ -18,7 +18,7 @@ public class ImportadorSelectDto
     public string RNC { get; set; } = string.Empty;
 }
 
-// Define la clase ImportadorCreateDto y agrupa su comportamiento principal.
+// Recibe los datos necesarios para crear un registro de Importador desde la capa web.
 public class ImportadorCreateDto
 {
     [Required(ErrorMessage = "El nombre del importador es requerido.")]
@@ -48,7 +48,7 @@ public class ImportadorCreateDto
     public bool Activo { get; set; } = true;
 }
 
-// Define la clase ImportadorEditDto y agrupa su comportamiento principal.
+// Recibe los datos necesarios para actualizar un registro existente de Importador.
 public class ImportadorEditDto
 {
     public int Id { get; set; }

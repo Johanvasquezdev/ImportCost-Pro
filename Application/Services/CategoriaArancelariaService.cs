@@ -7,7 +7,7 @@ using Persistence.Entities;
 
 namespace Application.Services;
 
-// Define la clase CategoriaArancelariaService y agrupa su comportamiento principal.
+// Implementa las reglas de aplicacion para gestionar CategoriaArancelaria y coordinar su persistencia.
 public class CategoriaArancelariaService : ICategoriaArancelariaService
 {
     private readonly AppDbContext _context;
@@ -17,7 +17,7 @@ public class CategoriaArancelariaService : ICategoriaArancelariaService
         _context = context;
     }
 
-    // Ejecuta la operacion CrearAsync y devuelve el resultado correspondiente.
+    // Crea un nuevo registro despues de validar duplicados y reglas del negocio.
     public async Task<ServiceResult<CategoriaArancelariaSelectDto>> CrearAsync(CategoriaArancelariaCreateDto dto)
     {
         var categoria = new CategoriaArancelaria
@@ -38,7 +38,7 @@ public class CategoriaArancelariaService : ICategoriaArancelariaService
         return ServiceResult<CategoriaArancelariaSelectDto>.Ok(MapToSelectDto(categoria));
     }
 
-    // Ejecuta la operacion ActualizarAsync y devuelve el resultado correspondiente.
+    // Actualiza un registro existente cuidando las reglas que protegen datos historicos.
     public async Task<ServiceResult<CategoriaArancelariaSelectDto>> ActualizarAsync(CategoriaArancelariaEditDto dto)
     {
         var categoria = await _context.CategoriasArancelarias.FirstOrDefaultAsync(c => c.Id == dto.Id);
@@ -79,7 +79,7 @@ public class CategoriaArancelariaService : ICategoriaArancelariaService
         return ServiceResult<CategoriaArancelariaSelectDto>.Ok(MapToSelectDto(categoria));
     }
 
-    // Ejecuta la operacion EliminarAsync y devuelve el resultado correspondiente.
+    // Desactiva el registro mediante soft delete cuando no tiene dependencias bloqueantes.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
         var categoria = await _context.CategoriasArancelarias.FirstOrDefaultAsync(c => c.Id == id);
@@ -100,7 +100,7 @@ public class CategoriaArancelariaService : ICategoriaArancelariaService
         return ServiceResult.Ok();
     }
 
-    // Ejecuta la operacion ObtenerPorIdAsync y devuelve el resultado correspondiente.
+    // Busca un registro por su identificador y lo devuelve como DTO para la capa web.
     public async Task<ServiceResult<CategoriaArancelariaSelectDto>> ObtenerPorIdAsync(int id)
     {
         var categoria = await _context.CategoriasArancelarias.FirstOrDefaultAsync(c => c.Id == id);
@@ -112,7 +112,7 @@ public class CategoriaArancelariaService : ICategoriaArancelariaService
         return ServiceResult<CategoriaArancelariaSelectDto>.Ok(MapToSelectDto(categoria));
     }
 
-    // Ejecuta la operacion ObtenerActivasAsync y devuelve el resultado correspondiente.
+    // Devuelve las categorias arancelarias activas que pueden asignarse a productos importados.
     public async Task<ServiceResult<IEnumerable<CategoriaArancelariaSelectDto>>> ObtenerActivasAsync()
     {
         var categorias = await _context.CategoriasArancelarias
@@ -134,7 +134,7 @@ public class CategoriaArancelariaService : ICategoriaArancelariaService
         return ServiceResult<IEnumerable<CategoriaArancelariaSelectDto>>.Ok(categorias);
     }
 
-    // Ejecuta la operacion ObtenerTodasAsync y devuelve el resultado correspondiente.
+    // Devuelve todos los registros para consultas administrativas, incluyendo estados no activos cuando aplica.
     public async Task<ServiceResult<IEnumerable<CategoriaArancelariaSelectDto>>> ObtenerTodasAsync()
     {
         var categorias = await _context.CategoriasArancelarias
@@ -155,7 +155,7 @@ public class CategoriaArancelariaService : ICategoriaArancelariaService
         return ServiceResult<IEnumerable<CategoriaArancelariaSelectDto>>.Ok(categorias);
     }
 
-    // Ejecuta la operacion MapToSelectDto y devuelve el resultado correspondiente.
+    // Convierte la entidad del dominio al DTO que se entrega a la capa web.
     private static CategoriaArancelariaSelectDto MapToSelectDto(CategoriaArancelaria categoria)
     {
         return new CategoriaArancelariaSelectDto

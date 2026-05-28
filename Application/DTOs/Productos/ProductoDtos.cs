@@ -3,7 +3,7 @@ using Application.Common;
 
 namespace Application.DTOs.Productos;
 
-// Define la clase ProductoSelectDto y agrupa su comportamiento principal.
+// Transporta los datos de consulta de Producto hacia las vistas y servicios consumidores.
 public class ProductoSelectDto
 {
     [Required(ErrorMessage = "El identificador del producto es requerido.")]
@@ -34,7 +34,7 @@ public class ProductoSelectDto
     public UnidadMedida UnidadMedida { get; set; }
 }
 
-// Define la clase ProductoCreateDto y agrupa su comportamiento principal.
+// Recibe los datos necesarios para crear un registro de Producto desde la capa web.
 public class ProductoCreateDto
 {
     [Required(ErrorMessage = "El nombre del producto es requerido.")]
@@ -79,7 +79,7 @@ public class ProductoCreateDto
     public bool Activo { get; set; } = true;
 }
 
-// Define la clase ProductoEditDto y agrupa su comportamiento principal.
+// Recibe los datos necesarios para actualizar un registro existente de Producto.
 public class ProductoEditDto
 {
     public int Id { get; set; }

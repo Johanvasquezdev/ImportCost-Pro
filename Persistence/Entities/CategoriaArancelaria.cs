@@ -2,7 +2,7 @@
 
 namespace Persistence.Entities;
 
-// Define la clase CategoriaArancelaria y agrupa su comportamiento principal.
+// Representa la categoria fiscal que define aranceles e impuestos aplicables a productos importados.
 public class CategoriaArancelaria : BaseEntity
 {
     public string Nombre { get; set; } = string.Empty;

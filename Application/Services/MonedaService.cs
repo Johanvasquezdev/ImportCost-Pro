@@ -7,7 +7,7 @@ using Persistence.Entities;
 
 namespace Application.Services;
 
-// Define la clase MonedaService y agrupa su comportamiento principal.
+// Implementa las reglas de aplicacion para gestionar Moneda y coordinar su persistencia.
 public class MonedaService : IMonedaService
 {
     private readonly AppDbContext _context;
@@ -17,7 +17,7 @@ public class MonedaService : IMonedaService
         _context = context;
     }
 
-    // Ejecuta la operacion CrearAsync y devuelve el resultado correspondiente.
+    // Crea un nuevo registro despues de validar duplicados y reglas del negocio.
     public async Task<ServiceResult<MonedaSelectDto>> CrearAsync(MonedaCreateDto dto)
     {
         var codigo = dto.CodigoISO.Trim().ToUpper();
@@ -52,7 +52,7 @@ public class MonedaService : IMonedaService
         return ServiceResult<MonedaSelectDto>.Ok(MapToSelectDto(moneda));
     }
 
-    // Ejecuta la operacion ActualizarAsync y devuelve el resultado correspondiente.
+    // Actualiza un registro existente cuidando las reglas que protegen datos historicos.
     public async Task<ServiceResult<MonedaSelectDto>> ActualizarAsync(MonedaEditDto dto)
     {
         var moneda = await _context.Monedas.FirstOrDefaultAsync(m => m.Id == dto.Id);
@@ -89,7 +89,7 @@ public class MonedaService : IMonedaService
         return ServiceResult<MonedaSelectDto>.Ok(MapToSelectDto(moneda));
     }
 
-    // Ejecuta la operacion EliminarAsync y devuelve el resultado correspondiente.
+    // Desactiva el registro mediante soft delete cuando no tiene dependencias bloqueantes.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
         var moneda = await _context.Monedas.FirstOrDefaultAsync(m => m.Id == id);
@@ -115,7 +115,7 @@ public class MonedaService : IMonedaService
         return ServiceResult.Ok();
     }
 
-    // Ejecuta la operacion ObtenerPorIdAsync y devuelve el resultado correspondiente.
+    // Busca un registro por su identificador y lo devuelve como DTO para la capa web.
     public async Task<ServiceResult<MonedaSelectDto>> ObtenerPorIdAsync(int id)
     {
         var moneda = await _context.Monedas.FirstOrDefaultAsync(m => m.Id == id);
@@ -127,7 +127,7 @@ public class MonedaService : IMonedaService
         return ServiceResult<MonedaSelectDto>.Ok(MapToSelectDto(moneda));
     }
 
-    // Ejecuta la operacion ObtenerActivas y devuelve el resultado correspondiente.
+    // Devuelve solo las tasas o entidades activas disponibles para operaciones vigentes.
     public async Task<ServiceResult<IEnumerable<MonedaSelectDto>>> ObtenerActivas()
     {
         var monedas = await _context.Monedas
@@ -147,7 +147,7 @@ public class MonedaService : IMonedaService
         return ServiceResult<IEnumerable<MonedaSelectDto>>.Ok(monedas);
     }
 
-    // Ejecuta la operacion ObtenerTodas y devuelve el resultado correspondiente.
+    // Devuelve todos los registros para consultas administrativas, incluyendo estados no activos cuando aplica.
     public async Task<ServiceResult<IEnumerable<MonedaSelectDto>>> ObtenerTodas()
     {
         var monedas = await _context.Monedas
@@ -166,7 +166,7 @@ public class MonedaService : IMonedaService
         return ServiceResult<IEnumerable<MonedaSelectDto>>.Ok(monedas);
     }
 
-    // Ejecuta la operacion ObtenerMonedaLocalAsync y devuelve el resultado correspondiente.
+    // Obtiene la moneda marcada como local para convertir y presentar costos del sistema.
     public async Task<ServiceResult<MonedaSelectDto>> ObtenerMonedaLocalAsync()
     {
         var moneda = await _context.Monedas.FirstOrDefaultAsync(m => m.EsMonedaLocal && m.Activa);
@@ -178,7 +178,7 @@ public class MonedaService : IMonedaService
         return ServiceResult<MonedaSelectDto>.Ok(MapToSelectDto(moneda));
     }
 
-    // Ejecuta la operacion MapToSelectDto y devuelve el resultado correspondiente.
+    // Convierte la entidad del dominio al DTO que se entrega a la capa web.
     private static MonedaSelectDto MapToSelectDto(Moneda moneda)
     {
         return new MonedaSelectDto

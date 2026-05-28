@@ -3,7 +3,7 @@ using Application.Common;
 
 namespace Application.DTOs.OrdenesImportacion;
 
-// Define la clase OrdenImportacionSelectDto y agrupa su comportamiento principal.
+// Transporta los datos de consulta de OrdenImportacion hacia las vistas y servicios consumidores.
 public class OrdenImportacionSelectDto
 {
     [Required(ErrorMessage = "El identificador de la orden es requerido.")]
@@ -48,7 +48,7 @@ public class OrdenImportacionSelectDto
     public bool PuedeEliminar => !TieneCalculoOficial;
 }
 
-// Define la clase OrdenImportacionCreateDto y agrupa su comportamiento principal.
+// Recibe los datos necesarios para crear un registro de OrdenImportacion desde la capa web.
 public class OrdenImportacionCreateDto
 {
     [Required(ErrorMessage = "El número de orden es requerido.")]
@@ -82,7 +82,7 @@ public class OrdenImportacionCreateDto
     public string? Observaciones { get; set; }
 }
 
-// Define la clase OrdenImportacionEditDto y agrupa su comportamiento principal.
+// Recibe los datos necesarios para actualizar un registro existente de OrdenImportacion.
 public class OrdenImportacionEditDto
 {
     public int Id { get; set; }

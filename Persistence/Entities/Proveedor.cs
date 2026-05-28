@@ -2,7 +2,7 @@
 
 namespace Persistence.Entities;
 
-// Define la clase Proveedor y agrupa su comportamiento principal.
+// Representa el suplidor extranjero que vende productos al importador.
 public class Proveedor : BaseEntity
 {
     public string Nombre { get; set; } = string.Empty;

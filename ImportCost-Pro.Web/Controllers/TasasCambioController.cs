@@ -2,10 +2,10 @@
 
 namespace ImportCost_Pro.Controllers;
 
-// Define la clase TasasCambioController y agrupa su comportamiento principal.
+// Controla la vista MVC donde se consultan y administran tasas de cambio.
 public class TasasCambioController : Controller
 {
-    // Ejecuta la operacion Index y devuelve el resultado correspondiente.
+    // Muestra la vista principal del modulo correspondiente.
     public IActionResult Index()
     {
         return View();

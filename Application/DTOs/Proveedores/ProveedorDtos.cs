@@ -2,7 +2,7 @@
 
 namespace Application.DTOs.Proveedores;
 
-// Define la clase ProveedorSelectDto y agrupa su comportamiento principal.
+// Transporta los datos de consulta de Proveedor hacia las vistas y servicios consumidores.
 public class ProveedorSelectDto
 {
     [Required(ErrorMessage = "El identificador del proveedor es requerido.")]
@@ -18,7 +18,7 @@ public class ProveedorSelectDto
     public string PaisNombre { get; set; } = string.Empty;
 }
 
-// Define la clase ProveedorCreateDto y agrupa su comportamiento principal.
+// Recibe los datos necesarios para crear un registro de Proveedor desde la capa web.
 public class ProveedorCreateDto
 {
     [Required(ErrorMessage = "El nombre del proveedor es requerido.")]
@@ -51,7 +51,7 @@ public class ProveedorCreateDto
     public bool Activo { get; set; } = true;
 }
 
-// Define la clase ProveedorEditDto y agrupa su comportamiento principal.
+// Recibe los datos necesarios para actualizar un registro existente de Proveedor.
 public class ProveedorEditDto
 {
     public int Id { get; set; }

@@ -3,7 +3,7 @@ using Application.DTOs.CategoriasArancelarias;
 
 namespace Application.contracts;
 
-// Define el contrato ICategoriaArancelariaService para exponer operaciones de esta capa.
+// Define las operaciones de aplicacion para gestionar CategoriaArancelaria desde la capa web.
 public interface ICategoriaArancelariaService
 {
     Task<ServiceResult<CategoriaArancelariaSelectDto>> CrearAsync(CategoriaArancelariaCreateDto dto);

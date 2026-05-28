@@ -3,10 +3,10 @@ using Microsoft.EntityFrameworkCore.Design;
 
 namespace Persistence.Context;
 
-// Define la clase AppDbContextFactory y agrupa su comportamiento principal.
+// Crea instancias del DbContext en tiempo de diseno para ejecutar migraciones de Entity Framework.
 public class AppDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>
 {
-    // Ejecuta la operacion CreateDbContext y devuelve el resultado correspondiente.
+    // Construye el DbContext con la cadena de conexion usada por las herramientas de migracion.
     public AppDbContext CreateDbContext(string[] args)
     {
         var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();

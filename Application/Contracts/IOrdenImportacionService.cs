@@ -3,7 +3,7 @@ using Application.DTOs.OrdenesImportacion;
 
 namespace Application.contracts;
 
-// Define el contrato IOrdenImportacionService para exponer operaciones de esta capa.
+// Define las operaciones de aplicacion para gestionar OrdenImportacion desde la capa web.
 public interface IOrdenImportacionService
 {
     Task<ServiceResult<OrdenImportacionSelectDto>> CrearAsync(OrdenImportacionCreateDto dto);

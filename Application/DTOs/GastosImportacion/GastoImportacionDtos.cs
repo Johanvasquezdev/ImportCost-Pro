@@ -3,7 +3,7 @@ using Application.Common;
 
 namespace Application.DTOs.GastosImportacion;
 
-// Define la clase GastoImportacionSelectDto y agrupa su comportamiento principal.
+// Transporta los datos de consulta de GastoImportacion hacia las vistas y servicios consumidores.
 public class GastoImportacionSelectDto
 {
     [Required(ErrorMessage = "El identificador del gasto es requerido.")]
@@ -26,7 +26,7 @@ public class GastoImportacionSelectDto
     public string MetodoNombre => MetodoDistribucion.ToString();
 }
 
-// Define la clase GastoImportacionCreateDto y agrupa su comportamiento principal.
+// Recibe los datos necesarios para crear un registro de GastoImportacion desde la capa web.
 public class GastoImportacionCreateDto
 {
     [Required(ErrorMessage = "El tipo de gasto es requerido.")]
@@ -52,7 +52,7 @@ public class GastoImportacionCreateDto
     public MetodoDistribucion MetodoDistribucion { get; set; }
 }
 
-// Define la clase GastoImportacionEditDto y agrupa su comportamiento principal.
+// Recibe los datos necesarios para actualizar un registro existente de GastoImportacion.
 public class GastoImportacionEditDto
 {
     public int Id { get; set; }

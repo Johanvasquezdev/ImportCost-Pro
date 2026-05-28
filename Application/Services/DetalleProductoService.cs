@@ -7,7 +7,7 @@ using Persistence.Entities;
 
 namespace Application.Services;
 
-// Define la clase DetalleProductoService y agrupa su comportamiento principal.
+// Implementa las reglas de aplicacion para gestionar DetalleProducto y coordinar su persistencia.
 public class DetalleProductoService : IDetalleProductoService
 {
     private readonly AppDbContext _context;
@@ -17,7 +17,7 @@ public class DetalleProductoService : IDetalleProductoService
         _context = context;
     }
 
-    // Ejecuta la operacion AgregarAsync y devuelve el resultado correspondiente.
+    // Agrega una linea o gasto a la orden validando que la orden permita modificaciones.
     public async Task<ServiceResult<DetalleProductoSelectDto>> AgregarAsync(int ordenId, DetalleProductoCreateDto dto)
     {
         var orden = await _context.OrdenesImportacion.FirstOrDefaultAsync(o => o.Id == ordenId);
@@ -66,7 +66,7 @@ public class DetalleProductoService : IDetalleProductoService
         return ServiceResult<DetalleProductoSelectDto>.Ok(MapToSelectDto(detalleCreado));
     }
 
-    // Ejecuta la operacion ActualizarAsync y devuelve el resultado correspondiente.
+    // Actualiza un registro existente cuidando las reglas que protegen datos historicos.
     public async Task<ServiceResult<DetalleProductoSelectDto>> ActualizarAsync(DetalleProductoEditDto dto)
     {
         var detalle = await _context.DetallesProducto
@@ -95,7 +95,7 @@ public class DetalleProductoService : IDetalleProductoService
         return ServiceResult<DetalleProductoSelectDto>.Ok(MapToSelectDto(detalle));
     }
 
-    // Ejecuta la operacion EliminarAsync y devuelve el resultado correspondiente.
+    // Desactiva el registro mediante soft delete cuando no tiene dependencias bloqueantes.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
         var detalle = await _context.DetallesProducto
@@ -121,7 +121,7 @@ public class DetalleProductoService : IDetalleProductoService
         return ServiceResult.Ok();
     }
 
-    // Ejecuta la operacion ObtenerPorOrdenAsync y devuelve el resultado correspondiente.
+    // Devuelve los registros asociados a una orden de importacion especifica.
     public async Task<ServiceResult<IEnumerable<DetalleProductoSelectDto>>> ObtenerPorOrdenAsync(int ordenId)
     {
         var detalles = await _context.DetallesProducto
@@ -143,7 +143,7 @@ public class DetalleProductoService : IDetalleProductoService
         return ServiceResult<IEnumerable<DetalleProductoSelectDto>>.Ok(detalles);
     }
 
-    // Ejecuta la operacion RecalcularFOBOrdenAsync y devuelve el resultado correspondiente.
+    // Recalcula el valor FOB total de la orden a partir de sus productos.
     private async Task RecalcularFOBOrdenAsync(int ordenId)
     {
         var orden = await _context.OrdenesImportacion.FirstOrDefaultAsync(o => o.Id == ordenId);
@@ -161,7 +161,7 @@ public class DetalleProductoService : IDetalleProductoService
         orden.FOBTotal = total;
     }
 
-    // Ejecuta la operacion MapToSelectDto y devuelve el resultado correspondiente.
+    // Convierte la entidad del dominio al DTO que se entrega a la capa web.
     private static DetalleProductoSelectDto MapToSelectDto(DetalleProducto detalle)
     {
         return new DetalleProductoSelectDto

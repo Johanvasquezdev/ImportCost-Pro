@@ -2,7 +2,7 @@
 
 namespace Persistence.Entities;
 
-// Define la clase LandedCostResultado y agrupa su comportamiento principal.
+// Representa el resultado oficial del calculo de costo de importacion de una orden.
 public class LandedCostResultado : BaseEntity
 {
     public int OrdenImportacionId { get; set; }
@@ -23,7 +23,7 @@ public class LandedCostResultado : BaseEntity
     public ICollection<LandedCostDetalle> Detalles { get; set; } = new List<LandedCostDetalle>();
 }
 
-// Define la clase LandedCostDetalle y agrupa su comportamiento principal.
+// Representa el desglose del landed cost calculado para cada producto de una orden.
 public class LandedCostDetalle : BaseEntity
 {
     public int LandedCostResultadoId { get; set; }

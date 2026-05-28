@@ -2,7 +2,7 @@
 
 namespace Application.DTOs.DetalleProductos;
 
-// Define la clase DetalleProductoSelectDto y agrupa su comportamiento principal.
+// Transporta los datos de consulta de DetalleProducto hacia las vistas y servicios consumidores.
 public class DetalleProductoSelectDto
 {
     [Required(ErrorMessage = "El identificador del detalle es requerido.")]
@@ -30,7 +30,7 @@ public class DetalleProductoSelectDto
     public decimal FOBSubtotal { get; set; }
 }
 
-// Define la clase DetalleProductoCreateDto y agrupa su comportamiento principal.
+// Recibe los datos necesarios para crear un registro de DetalleProducto desde la capa web.
 public class DetalleProductoCreateDto
 {
     [Required(ErrorMessage = "El producto es requerido.")]
@@ -52,7 +52,7 @@ public class DetalleProductoCreateDto
     public decimal MargenDeseado { get; set; } = 0;
 }
 
-// Define la clase DetalleProductoEditDto y agrupa su comportamiento principal.
+// Recibe los datos necesarios para actualizar un registro existente de DetalleProducto.
 public class DetalleProductoEditDto
 {
     public int Id { get; set; }

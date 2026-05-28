@@ -7,7 +7,7 @@ using Persistence.Entities;
 
 namespace Application.Services;
 
-// Define la clase ProveedorService y agrupa su comportamiento principal.
+// Implementa las reglas de aplicacion para gestionar Proveedor y coordinar su persistencia.
 public class ProveedorService : IProveedorService
 {
     private readonly AppDbContext _context;
@@ -17,7 +17,7 @@ public class ProveedorService : IProveedorService
         _context = context;
     }
 
-    // Ejecuta la operacion CrearAsync y devuelve el resultado correspondiente.
+    // Crea un nuevo registro despues de validar duplicados y reglas del negocio.
     public async Task<ServiceResult<ProveedorSelectDto>> CrearAsync(ProveedorCreateDto dto)
     {
         var pais = await _context.Paises.FirstOrDefaultAsync(p => p.Id == dto.PaisId);
@@ -53,7 +53,7 @@ public class ProveedorService : IProveedorService
         return ServiceResult<ProveedorSelectDto>.Ok(MapToSelectDto(proveedorConPais));
     }
 
-    // Ejecuta la operacion ActualizarAsync y devuelve el resultado correspondiente.
+    // Actualiza un registro existente cuidando las reglas que protegen datos historicos.
     public async Task<ServiceResult<ProveedorSelectDto>> ActualizarAsync(ProveedorEditDto dto)
     {
         var proveedor = await _context.Proveedores.FirstOrDefaultAsync(p => p.Id == dto.Id);
@@ -106,7 +106,7 @@ public class ProveedorService : IProveedorService
         return ServiceResult<ProveedorSelectDto>.Ok(MapToSelectDto(proveedorConPais));
     }
 
-    // Ejecuta la operacion EliminarAsync y devuelve el resultado correspondiente.
+    // Desactiva el registro mediante soft delete cuando no tiene dependencias bloqueantes.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
         var proveedor = await _context.Proveedores.FirstOrDefaultAsync(p => p.Id == id);
@@ -127,7 +127,7 @@ public class ProveedorService : IProveedorService
         return ServiceResult.Ok();
     }
 
-    // Ejecuta la operacion ObtenerPorIdAsync y devuelve el resultado correspondiente.
+    // Busca un registro por su identificador y lo devuelve como DTO para la capa web.
     public async Task<ServiceResult<ProveedorSelectDto>> ObtenerPorIdAsync(int id)
     {
         var proveedor = await _context.Proveedores
@@ -143,7 +143,7 @@ public class ProveedorService : IProveedorService
         return ServiceResult<ProveedorSelectDto>.Ok(MapToSelectDto(proveedor));
     }
 
-    // Ejecuta la operacion ObtenerActivosAsync y devuelve el resultado correspondiente.
+    // Devuelve solo los registros activos que pueden usarse en nuevas operaciones.
     public async Task<ServiceResult<IEnumerable<ProveedorSelectDto>>> ObtenerActivosAsync()
     {
         var proveedores = await _context.Proveedores
@@ -160,7 +160,7 @@ public class ProveedorService : IProveedorService
         return ServiceResult<IEnumerable<ProveedorSelectDto>>.Ok(proveedores);
     }
 
-    // Ejecuta la operacion ObtenerTodosAsync y devuelve el resultado correspondiente.
+    // Devuelve todos los registros para consultas administrativas, incluyendo estados no activos cuando aplica.
     public async Task<ServiceResult<IEnumerable<ProveedorSelectDto>>> ObtenerTodosAsync()
     {
         var proveedores = await _context.Proveedores
@@ -178,7 +178,7 @@ public class ProveedorService : IProveedorService
         return ServiceResult<IEnumerable<ProveedorSelectDto>>.Ok(proveedores);
     }
 
-    // Ejecuta la operacion MapToSelectDto y devuelve el resultado correspondiente.
+    // Convierte la entidad del dominio al DTO que se entrega a la capa web.
     private static ProveedorSelectDto MapToSelectDto(Proveedor proveedor)
     {
         return new ProveedorSelectDto

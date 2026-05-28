@@ -1,6 +1,6 @@
 ﻿namespace Persistence.Common;
 
-// Define la clase BaseEntity y agrupa su comportamiento principal.
+// Centraliza el identificador y el estado activo que usan las entidades para manejar soft delete.
 public abstract class BaseEntity
 {
     public int Id { get; set; }

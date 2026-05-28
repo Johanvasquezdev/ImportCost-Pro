@@ -7,7 +7,7 @@ using Persistence.Entities;
 
 namespace Application.Services;
 
-// Define la clase OrdenImportacionService y agrupa su comportamiento principal.
+// Implementa las reglas de aplicacion para gestionar OrdenImportacion y coordinar su persistencia.
 public class OrdenImportacionService : IOrdenImportacionService
 {
     private readonly AppDbContext _context;
@@ -17,7 +17,7 @@ public class OrdenImportacionService : IOrdenImportacionService
         _context = context;
     }
 
-    // Ejecuta la operacion CrearAsync y devuelve el resultado correspondiente.
+    // Crea un nuevo registro despues de validar duplicados y reglas del negocio.
     public async Task<ServiceResult<OrdenImportacionSelectDto>> CrearAsync(OrdenImportacionCreateDto dto)
     {
         var numeroOrden = dto.NumeroOrden.Trim();
@@ -56,7 +56,7 @@ public class OrdenImportacionService : IOrdenImportacionService
         return ServiceResult<OrdenImportacionSelectDto>.Ok(MapToSelectDto(creada));
     }
 
-    // Ejecuta la operacion ActualizarAsync y devuelve el resultado correspondiente.
+    // Actualiza un registro existente cuidando las reglas que protegen datos historicos.
     public async Task<ServiceResult<OrdenImportacionSelectDto>> ActualizarAsync(OrdenImportacionEditDto dto)
     {
         var orden = await _context.OrdenesImportacion.FirstOrDefaultAsync(o => o.Id == dto.Id);
@@ -103,7 +103,7 @@ public class OrdenImportacionService : IOrdenImportacionService
         return ServiceResult<OrdenImportacionSelectDto>.Ok(MapToSelectDto(actualizada));
     }
 
-    // Ejecuta la operacion EliminarAsync y devuelve el resultado correspondiente.
+    // Desactiva el registro mediante soft delete cuando no tiene dependencias bloqueantes.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
         var orden = await _context.OrdenesImportacion.FirstOrDefaultAsync(o => o.Id == id);
@@ -124,7 +124,7 @@ public class OrdenImportacionService : IOrdenImportacionService
         return ServiceResult.Ok();
     }
 
-    // Ejecuta la operacion ObtenerPorIdAsync y devuelve el resultado correspondiente.
+    // Busca un registro por su identificador y lo devuelve como DTO para la capa web.
     public async Task<ServiceResult<OrdenImportacionSelectDto>> ObtenerPorIdAsync(int id)
     {
         var orden = await _context.OrdenesImportacion
@@ -143,7 +143,7 @@ public class OrdenImportacionService : IOrdenImportacionService
         return ServiceResult<OrdenImportacionSelectDto>.Ok(MapToSelectDto(orden));
     }
 
-    // Ejecuta la operacion ObtenerTodas y devuelve el resultado correspondiente.
+    // Devuelve todos los registros para consultas administrativas, incluyendo estados no activos cuando aplica.
     public async Task<ServiceResult<IEnumerable<OrdenImportacionSelectDto>>> ObtenerTodas()
     {
         var ordenes = await _context.OrdenesImportacion
@@ -171,7 +171,7 @@ public class OrdenImportacionService : IOrdenImportacionService
         return ServiceResult<IEnumerable<OrdenImportacionSelectDto>>.Ok(ordenes);
     }
 
-    // Ejecuta la operacion CancelarAsync y devuelve el resultado correspondiente.
+    // Cambia una orden abierta al estado cancelada cuando sus reglas lo permiten.
     public async Task<ServiceResult> CancelarAsync(int id)
     {
         var orden = await _context.OrdenesImportacion.FirstOrDefaultAsync(o => o.Id == id);
@@ -193,7 +193,7 @@ public class OrdenImportacionService : IOrdenImportacionService
         return ServiceResult.Ok();
     }
 
-    // Ejecuta la operacion CerrarAsync y devuelve el resultado correspondiente.
+    // Cierra una orden calculada cuando ya existe un landed cost oficial valido.
     public async Task<ServiceResult> CerrarAsync(int id)
     {
         var orden = await _context.OrdenesImportacion
@@ -234,7 +234,7 @@ public class OrdenImportacionService : IOrdenImportacionService
         return ServiceResult.Ok();
     }
 
-    // Ejecuta la operacion MapToSelectDto y devuelve el resultado correspondiente.
+    // Convierte la entidad del dominio al DTO que se entrega a la capa web.
     private static OrdenImportacionSelectDto MapToSelectDto(OrdenImportacion orden)
     {
         return new OrdenImportacionSelectDto

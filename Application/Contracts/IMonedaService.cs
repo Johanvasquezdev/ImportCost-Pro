@@ -3,7 +3,7 @@ using Application.DTOs.Monedas;
 
 namespace Application.contracts;
 
-// Define el contrato IMonedaService para exponer operaciones de esta capa.
+// Define las operaciones de aplicacion para gestionar Moneda desde la capa web.
 public interface IMonedaService
 {
     Task<ServiceResult<MonedaSelectDto>> CrearAsync(MonedaCreateDto dto);

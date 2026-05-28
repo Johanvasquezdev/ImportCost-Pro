@@ -3,7 +3,7 @@ using Application.DTOs.DetalleProductos;
 
 namespace Application.contracts;
 
-// Define el contrato IDetalleProductoService para exponer operaciones de esta capa.
+// Define las operaciones de aplicacion para gestionar DetalleProducto desde la capa web.
 public interface IDetalleProductoService
 {
     Task<ServiceResult<DetalleProductoSelectDto>> AgregarAsync(int ordenId, DetalleProductoCreateDto dto);

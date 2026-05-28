@@ -3,7 +3,7 @@ using Application.DTOs.TasasCambio;
 
 namespace Application.contracts;
 
-// Define el contrato ITasaCambioService para exponer operaciones de esta capa.
+// Define las operaciones de aplicacion para gestionar TasaCambio desde la capa web.
 public interface ITasaCambioService
 {
     Task<ServiceResult<TasaCambioSelectDto>> CrearAsync(TasaCambioCreateDto dto);

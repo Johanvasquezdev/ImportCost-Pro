@@ -2,7 +2,7 @@
 
 namespace Persistence.Entities;
 
-// Define la clase TasaCambio y agrupa su comportamiento principal.
+// Representa una tasa de conversion entre dos monedas vigente para calculos de importacion.
 public class TasaCambio : BaseEntity
 {
     public int MonedaOrigenId { get; set; }

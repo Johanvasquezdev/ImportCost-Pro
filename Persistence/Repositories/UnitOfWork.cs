@@ -6,7 +6,7 @@ using Persistence.Interfaces;
 
 namespace Persistence.Repositories;
 
-// Define la clase UnitOfWork y agrupa su comportamiento principal.
+// Agrupa repositorios y transacciones para confirmar cambios de persistencia de forma consistente.
 public class UnitOfWork : IUnitOfWork
 {
     private readonly AppDbContext _context;
@@ -43,26 +43,26 @@ public class UnitOfWork : IUnitOfWork
         return (IGenericRepository<T>)_repositories[entityType];
     }
 
-    // Ejecuta la operacion SaveChangesAsync y devuelve el resultado correspondiente.
+    // Confirma en la base de datos los cambios acumulados en la unidad de trabajo.
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         return _context.SaveChangesAsync(cancellationToken);
     }
 
-    // Ejecuta la operacion BeginTransactionAsync y devuelve el resultado correspondiente.
+    // Inicia una transaccion para agrupar cambios que deben confirmarse juntos.
     public Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default)
     {
         return _context.Database.BeginTransactionAsync(cancellationToken);
     }
 
-    // Ejecuta la operacion Dispose y devuelve el resultado correspondiente.
+    // Libera los recursos usados por el contexto y la unidad de trabajo.
     public void Dispose()
     {
         _context.Dispose();
         GC.SuppressFinalize(this);
     }
 
-    // Ejecuta la operacion DisposeAsync y devuelve el resultado correspondiente.
+    // Libera de forma asincronica los recursos usados por el contexto.
     public async ValueTask DisposeAsync()
     {
         await _context.DisposeAsync();

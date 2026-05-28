@@ -1,6 +1,6 @@
 ﻿namespace ImportCost_Pro.Models
 {
-    // Define la clase ErrorViewModel y agrupa su comportamiento principal.
+    // Transporta la informacion de error que se muestra en la vista de errores de MVC.
     public class ErrorViewModel
     {
         public string? RequestId { get; set; }

@@ -3,7 +3,7 @@ using Application.DTOs.Proveedores;
 
 namespace Application.contracts;
 
-// Define el contrato IProveedorService para exponer operaciones de esta capa.
+// Define las operaciones de aplicacion para gestionar Proveedor desde la capa web.
 public interface IProveedorService
 {
     Task<ServiceResult<ProveedorSelectDto>> CrearAsync(ProveedorCreateDto dto);

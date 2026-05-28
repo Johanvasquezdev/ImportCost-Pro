@@ -7,7 +7,7 @@ using Persistence.Entities;
 
 namespace Application.Services;
 
-// Define la clase ProductoService y agrupa su comportamiento principal.
+// Implementa las reglas de aplicacion para gestionar Producto y coordinar su persistencia.
 public class ProductoService : IProductoService
 {
     private readonly AppDbContext _context;
@@ -17,7 +17,7 @@ public class ProductoService : IProductoService
         _context = context;
     }
 
-    // Ejecuta la operacion CrearAsync y devuelve el resultado correspondiente.
+    // Crea un nuevo registro despues de validar duplicados y reglas del negocio.
     public async Task<ServiceResult<ProductoSelectDto>> CrearAsync(ProductoCreateDto dto)
     {
         var codigo = dto.Codigo.Trim();
@@ -48,7 +48,7 @@ public class ProductoService : IProductoService
         return ServiceResult<ProductoSelectDto>.Ok(MapToSelectDto(producto));
     }
 
-    // Ejecuta la operacion ActualizarAsync y devuelve el resultado correspondiente.
+    // Actualiza un registro existente cuidando las reglas que protegen datos historicos.
     public async Task<ServiceResult<ProductoSelectDto>> ActualizarAsync(ProductoEditDto dto)
     {
         var producto = await _context.Productos.FirstOrDefaultAsync(p => p.Id == dto.Id);
@@ -81,7 +81,7 @@ public class ProductoService : IProductoService
         return ServiceResult<ProductoSelectDto>.Ok(MapToSelectDto(producto));
     }
 
-    // Ejecuta la operacion EliminarAsync y devuelve el resultado correspondiente.
+    // Desactiva el registro mediante soft delete cuando no tiene dependencias bloqueantes.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
         var producto = await _context.Productos.FirstOrDefaultAsync(p => p.Id == id);
@@ -102,7 +102,7 @@ public class ProductoService : IProductoService
         return ServiceResult.Ok();
     }
 
-    // Ejecuta la operacion ObtenerPorIdAsync y devuelve el resultado correspondiente.
+    // Busca un registro por su identificador y lo devuelve como DTO para la capa web.
     public async Task<ServiceResult<ProductoSelectDto>> ObtenerPorIdAsync(int id)
     {
         var producto = await _context.Productos
@@ -117,7 +117,7 @@ public class ProductoService : IProductoService
         return ServiceResult<ProductoSelectDto>.Ok(MapToSelectDto(producto));
     }
 
-    // Ejecuta la operacion ObtenerActivosAsync y devuelve el resultado correspondiente.
+    // Devuelve solo los registros activos que pueden usarse en nuevas operaciones.
     public async Task<ServiceResult<IEnumerable<ProductoSelectDto>>> ObtenerActivosAsync()
     {
         var productos = await _context.Productos
@@ -139,7 +139,7 @@ public class ProductoService : IProductoService
         return ServiceResult<IEnumerable<ProductoSelectDto>>.Ok(productos);
     }
 
-    // Ejecuta la operacion ObtenerTodosAsync y devuelve el resultado correspondiente.
+    // Devuelve todos los registros para consultas administrativas, incluyendo estados no activos cuando aplica.
     public async Task<ServiceResult<IEnumerable<ProductoSelectDto>>> ObtenerTodosAsync()
     {
         var productos = await _context.Productos
@@ -161,7 +161,7 @@ public class ProductoService : IProductoService
         return ServiceResult<IEnumerable<ProductoSelectDto>>.Ok(productos);
     }
 
-    // Ejecuta la operacion MapToSelectDto y devuelve el resultado correspondiente.
+    // Convierte la entidad del dominio al DTO que se entrega a la capa web.
     private static ProductoSelectDto MapToSelectDto(Producto producto)
     {
         return new ProductoSelectDto

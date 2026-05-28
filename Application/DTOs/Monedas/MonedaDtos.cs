@@ -2,7 +2,7 @@
 
 namespace Application.DTOs.Monedas;
 
-// Define la clase MonedaSelectDto y agrupa su comportamiento principal.
+// Transporta los datos de consulta de Moneda hacia las vistas y servicios consumidores.
 public class MonedaSelectDto
 {
     [Required(ErrorMessage = "El identificador de la moneda es requerido.")]
@@ -30,7 +30,7 @@ public class MonedaSelectDto
     public string EsLocalTexto => EsMonedaLocal ? "Sí" : "No";
 }
 
-// Define la clase MonedaCreateDto y agrupa su comportamiento principal.
+// Recibe los datos necesarios para crear un registro de Moneda desde la capa web.
 public class MonedaCreateDto
 {
     [Required(ErrorMessage = "El nombre de la moneda es requerido.")]
@@ -55,7 +55,7 @@ public class MonedaCreateDto
     public bool Activa { get; set; } = true;
 }
 
-// Define la clase MonedaEditDto y agrupa su comportamiento principal.
+// Recibe los datos necesarios para actualizar un registro existente de Moneda.
 public class MonedaEditDto
 {
     public int Id { get; set; }

@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Application.DTOs.LandedCost;
 
-// Define la clase LandedCostResumenDto y agrupa su comportamiento principal.
+// Transporta el resumen del calculo de landed cost de una orden de importacion.
 public class LandedCostResumenDto
 {
     [Required(ErrorMessage = "El identificador de la orden es requerido.")]
@@ -44,7 +44,7 @@ public class LandedCostResumenDto
     public ICollection<LandedCostDetalleProductoDto> Productos { get; set; } = new List<LandedCostDetalleProductoDto>();
 }
 
-// Define la clase LandedCostDetalleProductoDto y agrupa su comportamiento principal.
+// Transporta el detalle del costo calculado para cada producto incluido en el landed cost.
 public class LandedCostDetalleProductoDto
 {
     [Required(ErrorMessage = "El producto es requerido.")]

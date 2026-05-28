@@ -7,7 +7,7 @@ using Persistence.Entities;
 
 namespace Application.Services;
 
-// Define la clase ConfiguracionImpuestosService y agrupa su comportamiento principal.
+// Implementa las reglas de aplicacion para gestionar ConfiguracionImpuestos y coordinar su persistencia.
 public class ConfiguracionImpuestosService : IConfiguracionImpuestosService
 {
     private readonly AppDbContext _context;
@@ -17,7 +17,7 @@ public class ConfiguracionImpuestosService : IConfiguracionImpuestosService
         _context = context;
     }
 
-    // Ejecuta la operacion ObtenerAsync y devuelve el resultado correspondiente.
+    // Obtiene la configuracion fiscal vigente usada por los calculos del sistema.
     public async Task<ServiceResult<ConfiguracionImpuestosSelectDto>> ObtenerAsync()
     {
         var configuraciones = await _context.ConfiguracionesImpuestos
@@ -41,7 +41,7 @@ public class ConfiguracionImpuestosService : IConfiguracionImpuestosService
         return ServiceResult<ConfiguracionImpuestosSelectDto>.Ok(MapToSelectDto(config));
     }
 
-    // Ejecuta la operacion GuardarAsync y devuelve el resultado correspondiente.
+    // Guarda o actualiza la configuracion fiscal que alimenta los calculos de importacion.
     public async Task<ServiceResult<ConfiguracionImpuestosSelectDto>> GuardarAsync(ConfiguracionImpuestosCreateDto dto)
     {
         var configuraciones = await _context.ConfiguracionesImpuestos
@@ -78,7 +78,7 @@ public class ConfiguracionImpuestosService : IConfiguracionImpuestosService
         return ServiceResult<ConfiguracionImpuestosSelectDto>.Ok(MapToSelectDto(config));
     }
 
-    // Ejecuta la operacion MapToSelectDto y devuelve el resultado correspondiente.
+    // Convierte la entidad del dominio al DTO que se entrega a la capa web.
     private static ConfiguracionImpuestosSelectDto MapToSelectDto(ConfiguracionImpuestos config)
     {
         return new ConfiguracionImpuestosSelectDto

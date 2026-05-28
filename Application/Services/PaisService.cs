@@ -7,7 +7,7 @@ using Persistence.Entities;
 
 namespace Application.Services;
 
-// Define la clase PaisService y agrupa su comportamiento principal.
+// Implementa las reglas de aplicacion para gestionar Pais y coordinar su persistencia.
 public class PaisService : IPaisService
 {
     private readonly AppDbContext _context;
@@ -17,7 +17,7 @@ public class PaisService : IPaisService
         _context = context;
     }
 
-    // Ejecuta la operacion CrearAsync y devuelve el resultado correspondiente.
+    // Crea un nuevo registro despues de validar duplicados y reglas del negocio.
     public async Task<ServiceResult<PaisSelectDto>> CrearAsync(PaisCreateDto dto)
     {
         var codigoISO = dto.CodigoISO.Trim().ToUpper();
@@ -41,7 +41,7 @@ public class PaisService : IPaisService
         return ServiceResult<PaisSelectDto>.Ok(MapToSelectDto(pais));
     }
 
-    // Ejecuta la operacion ActualizarAsync y devuelve el resultado correspondiente.
+    // Actualiza un registro existente cuidando las reglas que protegen datos historicos.
     public async Task<ServiceResult<PaisSelectDto>> ActualizarAsync(PaisEditDto dto)
     {
         var pais = await _context.Paises.FirstOrDefaultAsync(p => p.Id == dto.Id);
@@ -66,7 +66,7 @@ public class PaisService : IPaisService
         return ServiceResult<PaisSelectDto>.Ok(MapToSelectDto(pais));
     }
 
-    // Ejecuta la operacion EliminarAsync y devuelve el resultado correspondiente.
+    // Desactiva el registro mediante soft delete cuando no tiene dependencias bloqueantes.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
         var pais = await _context.Paises.FirstOrDefaultAsync(p => p.Id == id);
@@ -99,7 +99,7 @@ public class PaisService : IPaisService
         return ServiceResult.Ok();
     }
 
-    // Ejecuta la operacion ObtenerPorIdAsync y devuelve el resultado correspondiente.
+    // Busca un registro por su identificador y lo devuelve como DTO para la capa web.
     public async Task<ServiceResult<PaisSelectDto>> ObtenerPorIdAsync(int id)
     {
         var pais = await _context.Paises.FirstOrDefaultAsync(p => p.Id == id);
@@ -111,7 +111,7 @@ public class PaisService : IPaisService
         return ServiceResult<PaisSelectDto>.Ok(MapToSelectDto(pais));
     }
 
-    // Ejecuta la operacion ObtenerActivosAsync y devuelve el resultado correspondiente.
+    // Devuelve solo los registros activos que pueden usarse en nuevas operaciones.
     public async Task<ServiceResult<IEnumerable<PaisSelectDto>>> ObtenerActivosAsync()
     {
         var paises = await _context.Paises
@@ -129,7 +129,7 @@ public class PaisService : IPaisService
         return ServiceResult<IEnumerable<PaisSelectDto>>.Ok(paises);
     }
 
-    // Ejecuta la operacion ObtenerTodosAsync y devuelve el resultado correspondiente.
+    // Devuelve todos los registros para consultas administrativas, incluyendo estados no activos cuando aplica.
     public async Task<ServiceResult<IEnumerable<PaisSelectDto>>> ObtenerTodosAsync()
     {
         var paises = await _context.Paises
@@ -146,7 +146,7 @@ public class PaisService : IPaisService
         return ServiceResult<IEnumerable<PaisSelectDto>>.Ok(paises);
     }
 
-    // Ejecuta la operacion MapToSelectDto y devuelve el resultado correspondiente.
+    // Convierte la entidad del dominio al DTO que se entrega a la capa web.
     private static PaisSelectDto MapToSelectDto(Pais pais)
     {
         return new PaisSelectDto

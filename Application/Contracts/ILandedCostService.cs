@@ -3,7 +3,7 @@ using Application.DTOs.LandedCost;
 
 namespace Application.contracts;
 
-// Define el contrato ILandedCostService para exponer operaciones de esta capa.
+// Define las operaciones de aplicacion para gestionar LandedCost desde la capa web.
 public interface ILandedCostService
 {
     Task<ServiceResult<LandedCostResumenDto>> CalcularAsync(int ordenId);

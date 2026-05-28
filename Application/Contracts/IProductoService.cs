@@ -3,7 +3,7 @@ using Application.DTOs.Productos;
 
 namespace Application.contracts;
 
-// Define el contrato IProductoService para exponer operaciones de esta capa.
+// Define las operaciones de aplicacion para gestionar Producto desde la capa web.
 public interface IProductoService
 {
     Task<ServiceResult<ProductoSelectDto>> CrearAsync(ProductoCreateDto dto);

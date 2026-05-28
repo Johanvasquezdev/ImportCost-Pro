@@ -1,6 +1,6 @@
 ﻿namespace Persistence.Common;
 
-// Enumera los valores permitidos para EstadoOrden dentro del dominio.
+// Enumera los estados permitidos para controlar el ciclo de vida de una orden de importacion.
 public enum EstadoOrden
 {
     Abierta = 1,
@@ -9,7 +9,7 @@ public enum EstadoOrden
     Cancelada = 4
 }
 
-// Enumera los valores permitidos para TipoGasto dentro del dominio.
+// Enumera los tipos de gastos que pueden afectar el costo total de una importacion.
 public enum TipoGasto
 {
     FleteInternacional = 1,
@@ -22,7 +22,7 @@ public enum TipoGasto
     OtrosGastos = 8
 }
 
-// Enumera los valores permitidos para MetodoDistribucion dentro del dominio.
+// Enumera los metodos usados para distribuir gastos entre productos de una orden.
 public enum MetodoDistribucion
 {
     PorValorFOB = 1,
@@ -31,7 +31,7 @@ public enum MetodoDistribucion
     PorCantidad = 4
 }
 
-// Enumera los valores permitidos para UnidadMedida dentro del dominio.
+// Enumera las unidades de medida permitidas para productos importados.
 public enum UnidadMedida
 {
     Unidad = 1,

@@ -2,7 +2,7 @@
 
 namespace Application.DTOs.CategoriasArancelarias;
 
-// Define la clase CategoriaArancelariaSelectDto y agrupa su comportamiento principal.
+// Transporta los datos de consulta de CategoriaArancelaria hacia las vistas y servicios consumidores.
 public class CategoriaArancelariaSelectDto
 {
     [Required(ErrorMessage = "El identificador de la categoría es requerido.")]
@@ -33,7 +33,7 @@ public class CategoriaArancelariaSelectDto
     public decimal PorcentajeImpuestoSelectivo { get; set; }
 }
 
-// Define la clase CategoriaArancelariaCreateDto y agrupa su comportamiento principal.
+// Recibe los datos necesarios para crear un registro de CategoriaArancelaria desde la capa web.
 public class CategoriaArancelariaCreateDto
 {
     [Required(ErrorMessage = "El nombre es requerido.")]
@@ -69,7 +69,7 @@ public class CategoriaArancelariaCreateDto
     public bool Activa { get; set; } = true;
 }
 
-// Define la clase CategoriaArancelariaEditDto y agrupa su comportamiento principal.
+// Recibe los datos necesarios para actualizar un registro existente de CategoriaArancelaria.
 public class CategoriaArancelariaEditDto
 {
     public int Id { get; set; }

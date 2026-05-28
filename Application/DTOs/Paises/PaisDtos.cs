@@ -2,7 +2,7 @@
 
 namespace Application.DTOs.Paises;
 
-// Define la clase PaisSelectDto y agrupa su comportamiento principal.
+// Transporta los datos de consulta de Pais hacia las vistas y servicios consumidores.
 public class PaisSelectDto
 {
     [Required(ErrorMessage = "El identificador del país es requerido.")]
@@ -22,7 +22,7 @@ public class PaisSelectDto
     public string EstadoTexto => Activo ? "Activo" : "Inactivo";
 }
 
-// Define la clase PaisCreateDto y agrupa su comportamiento principal.
+// Recibe los datos necesarios para crear un registro de Pais desde la capa web.
 public class PaisCreateDto
 {
     [Required(ErrorMessage = "El nombre del país es requerido.")]
@@ -40,7 +40,7 @@ public class PaisCreateDto
     public bool Activo { get; set; } = true;
 }
 
-// Define la clase PaisEditDto y agrupa su comportamiento principal.
+// Recibe los datos necesarios para actualizar un registro existente de Pais.
 public class PaisEditDto
 {
     public int Id { get; set; }

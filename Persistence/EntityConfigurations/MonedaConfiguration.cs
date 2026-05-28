@@ -4,10 +4,10 @@ using Persistence.Entities;
 
 namespace Persistence.EntityConfigurations;
 
-// Define la clase MonedaConfiguration y agrupa su comportamiento principal.
+// Configura el mapeo EF Core de Moneda, incluyendo tabla, columnas, indices y relaciones.
 public class MonedaConfiguration : IEntityTypeConfiguration<Moneda>
 {
-    // Ejecuta la operacion Configure y devuelve el resultado correspondiente.
+    // Aplica las reglas de mapeo, restricciones y relaciones de la entidad en EF Core.
     public void Configure(EntityTypeBuilder<Moneda> builder)
     {
         builder.ToTable("Monedas");

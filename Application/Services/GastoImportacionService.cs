@@ -7,7 +7,7 @@ using Persistence.Entities;
 
 namespace Application.Services;
 
-// Define la clase GastoImportacionService y agrupa su comportamiento principal.
+// Implementa las reglas de aplicacion para gestionar GastoImportacion y coordinar su persistencia.
 public class GastoImportacionService : IGastoImportacionService
 {
     private readonly AppDbContext _context;
@@ -17,7 +17,7 @@ public class GastoImportacionService : IGastoImportacionService
         _context = context;
     }
 
-    // Ejecuta la operacion AgregarAsync y devuelve el resultado correspondiente.
+    // Agrega una linea o gasto a la orden validando que la orden permita modificaciones.
     public async Task<ServiceResult<GastoImportacionSelectDto>> AgregarAsync(int ordenId, GastoImportacionCreateDto dto)
     {
         var orden = await _context.OrdenesImportacion.FirstOrDefaultAsync(o => o.Id == ordenId);
@@ -73,7 +73,7 @@ public class GastoImportacionService : IGastoImportacionService
         return ServiceResult<GastoImportacionSelectDto>.Ok(MapToSelectDto(gastoCreado));
     }
 
-    // Ejecuta la operacion ActualizarAsync y devuelve el resultado correspondiente.
+    // Actualiza un registro existente cuidando las reglas que protegen datos historicos.
     public async Task<ServiceResult<GastoImportacionSelectDto>> ActualizarAsync(GastoImportacionEditDto dto)
     {
         var gasto = await _context.GastosImportacion
@@ -104,7 +104,7 @@ public class GastoImportacionService : IGastoImportacionService
         return ServiceResult<GastoImportacionSelectDto>.Ok(MapToSelectDto(gasto));
     }
 
-    // Ejecuta la operacion EliminarAsync y devuelve el resultado correspondiente.
+    // Desactiva el registro mediante soft delete cuando no tiene dependencias bloqueantes.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
         var gasto = await _context.GastosImportacion
@@ -127,7 +127,7 @@ public class GastoImportacionService : IGastoImportacionService
         return ServiceResult.Ok();
     }
 
-    // Ejecuta la operacion ObtenerPorOrdenAsync y devuelve el resultado correspondiente.
+    // Devuelve los registros asociados a una orden de importacion especifica.
     public async Task<ServiceResult<IEnumerable<GastoImportacionSelectDto>>> ObtenerPorOrdenAsync(int ordenId)
     {
         var gastos = await _context.GastosImportacion
@@ -147,7 +147,7 @@ public class GastoImportacionService : IGastoImportacionService
         return ServiceResult<IEnumerable<GastoImportacionSelectDto>>.Ok(gastos);
     }
 
-    // Ejecuta la operacion MapToSelectDto y devuelve el resultado correspondiente.
+    // Convierte la entidad del dominio al DTO que se entrega a la capa web.
     private static GastoImportacionSelectDto MapToSelectDto(GastoImportacion gasto)
     {
         return new GastoImportacionSelectDto
@@ -160,7 +160,7 @@ public class GastoImportacionService : IGastoImportacionService
         };
     }
 
-    // Ejecuta la operacion AsignarFechaObligatoria y devuelve el resultado correspondiente.
+    // Asegura que el gasto tenga la fecha necesaria para calculos y conversiones.
     private bool AsignarFechaObligatoria(GastoImportacion gasto, DateTime fecha)
     {
         var tieneFecha = _context.Model.FindEntityType(typeof(GastoImportacion))?.FindProperty("Fecha") is not null;

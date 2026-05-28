@@ -2,7 +2,7 @@
 
 namespace Application.DTOs.ConfiguracionImpuestos;
 
-// Define la clase ConfiguracionImpuestosSelectDto y agrupa su comportamiento principal.
+// Transporta los datos de consulta de ConfiguracionImpuestos hacia las vistas y servicios consumidores.
 public class ConfiguracionImpuestosSelectDto
 {
     [Required(ErrorMessage = "El identificador de la configuracion es requerido.")]
@@ -19,7 +19,7 @@ public class ConfiguracionImpuestosSelectDto
     public decimal PorcentajeArancelDefecto { get; set; }
 }
 
-// Define la clase ConfiguracionImpuestosCreateDto y agrupa su comportamiento principal.
+// Recibe los datos necesarios para crear un registro de ConfiguracionImpuestos desde la capa web.
 public class ConfiguracionImpuestosCreateDto
 {
     [Required(ErrorMessage = "El porcentaje de tasa de servicio aduanal es requerido.")]

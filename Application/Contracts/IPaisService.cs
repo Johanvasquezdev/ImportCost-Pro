@@ -3,7 +3,7 @@ using Application.DTOs.Paises;
 
 namespace Application.contracts;
 
-// Define el contrato IPaisService para exponer operaciones de esta capa.
+// Define las operaciones de aplicacion para gestionar Pais desde la capa web.
 public interface IPaisService
 {
     Task<ServiceResult<PaisSelectDto>> CrearAsync(PaisCreateDto dto);

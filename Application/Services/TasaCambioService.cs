@@ -7,7 +7,7 @@ using Persistence.Entities;
 
 namespace Application.Services;
 
-// Define la clase TasaCambioService y agrupa su comportamiento principal.
+// Implementa las reglas de aplicacion para gestionar TasaCambio y coordinar su persistencia.
 public class TasaCambioService : ITasaCambioService
 {
     private readonly AppDbContext _context;
@@ -17,7 +17,7 @@ public class TasaCambioService : ITasaCambioService
         _context = context;
     }
 
-    // Ejecuta la operacion CrearAsync y devuelve el resultado correspondiente.
+    // Crea un nuevo registro despues de validar duplicados y reglas del negocio.
     public async Task<ServiceResult<TasaCambioSelectDto>> CrearAsync(TasaCambioCreateDto dto)
     {
         if (dto.MonedaOrigenId == dto.MonedaDestinoId)
@@ -50,7 +50,7 @@ public class TasaCambioService : ITasaCambioService
         return ServiceResult<TasaCambioSelectDto>.Ok(MapToSelectDto(creada));
     }
 
-    // Ejecuta la operacion ActualizarAsync y devuelve el resultado correspondiente.
+    // Actualiza un registro existente cuidando las reglas que protegen datos historicos.
     public async Task<ServiceResult<TasaCambioSelectDto>> ActualizarAsync(TasaCambioEditDto dto)
     {
         var tasa = await _context.TasasCambio.FirstOrDefaultAsync(t => t.Id == dto.Id);
@@ -85,7 +85,7 @@ public class TasaCambioService : ITasaCambioService
         return ServiceResult<TasaCambioSelectDto>.Ok(MapToSelectDto(actualizada));
     }
 
-    // Ejecuta la operacion EliminarAsync y devuelve el resultado correspondiente.
+    // Desactiva el registro mediante soft delete cuando no tiene dependencias bloqueantes.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
         var tasa = await _context.TasasCambio.FirstOrDefaultAsync(t => t.Id == id);
@@ -113,7 +113,7 @@ public class TasaCambioService : ITasaCambioService
         return ServiceResult.Ok();
     }
 
-    // Ejecuta la operacion ObtenerPorIdAsync y devuelve el resultado correspondiente.
+    // Busca un registro por su identificador y lo devuelve como DTO para la capa web.
     public async Task<ServiceResult<TasaCambioSelectDto>> ObtenerPorIdAsync(int id)
     {
         var tasa = await _context.TasasCambio
@@ -129,7 +129,7 @@ public class TasaCambioService : ITasaCambioService
         return ServiceResult<TasaCambioSelectDto>.Ok(MapToSelectDto(tasa));
     }
 
-    // Ejecuta la operacion ObtenerActivas y devuelve el resultado correspondiente.
+    // Devuelve solo las tasas o entidades activas disponibles para operaciones vigentes.
     public async Task<ServiceResult<IEnumerable<TasaCambioSelectDto>>> ObtenerActivas()
     {
         var tasas = await _context.TasasCambio
@@ -153,7 +153,7 @@ public class TasaCambioService : ITasaCambioService
         return ServiceResult<IEnumerable<TasaCambioSelectDto>>.Ok(tasas);
     }
 
-    // Ejecuta la operacion ObtenerTasaVigenteAsync y devuelve el resultado correspondiente.
+    // Busca la tasa de cambio activa mas reciente para la moneda y fecha solicitadas.
     public async Task<ServiceResult<TasaCambioSelectDto>> ObtenerTasaVigenteAsync(int monedaOrigenId, int monedaDestinoId, DateTime fecha)
     {
         var tasa = await _context.TasasCambio
@@ -175,7 +175,7 @@ public class TasaCambioService : ITasaCambioService
         return ServiceResult<TasaCambioSelectDto>.Ok(MapToSelectDto(tasa));
     }
 
-    // Ejecuta la operacion MapToSelectDto y devuelve el resultado correspondiente.
+    // Convierte la entidad del dominio al DTO que se entrega a la capa web.
     private static TasaCambioSelectDto MapToSelectDto(TasaCambio tasa)
     {
         return new TasaCambioSelectDto

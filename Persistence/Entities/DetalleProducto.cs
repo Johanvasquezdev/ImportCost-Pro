@@ -2,7 +2,7 @@
 
 namespace Persistence.Entities;
 
-// Define la clase DetalleProducto y agrupa su comportamiento principal.
+// Representa la linea de producto dentro de una orden y calcula cantidades, costos FOB y prorrateos.
 public class DetalleProducto : BaseEntity
 {
     public int OrdenImportacionId { get; set; }

@@ -4,7 +4,7 @@ using Persistence.Entities;
 
 namespace Persistence.Interfaces;
 
-// Define el contrato IUnitOfWork para exponer operaciones de esta capa.
+// Define el contrato para coordinar repositorios, guardado de cambios y transacciones.
 public interface IUnitOfWork : IDisposable, IAsyncDisposable
 {
     IGenericRepository<Pais> Paises { get; }

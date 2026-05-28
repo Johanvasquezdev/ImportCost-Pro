@@ -2,7 +2,7 @@
 
 namespace Persistence.Entities;
 
-// Define la clase OrdenImportacion y agrupa su comportamiento principal.
+// Representa una orden de importacion que agrupa proveedor, importador, productos, gastos y estado operativo.
 public class OrdenImportacion : BaseEntity
 {
     public string NumeroOrden { get; set; } = string.Empty;

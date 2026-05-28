@@ -4,10 +4,10 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Application;
 
-// Define la clase ServiceExtensions y agrupa su comportamiento principal.
+// Registra en el contenedor de dependencias los servicios de aplicacion que usa la capa web.
 public static class ServiceExtensions
 {
-    // Ejecuta la operacion AddApplicationServices y devuelve el resultado correspondiente.
+    // Agrega al contenedor de dependencias todos los servicios de aplicacion del sistema.
     public static IServiceCollection AddApplicationServices(this IServiceCollection services)
     {
         services.AddScoped<IPaisService, PaisService>();
