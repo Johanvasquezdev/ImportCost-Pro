@@ -1,12 +1,12 @@
-using ImportCost_Pro.Extensions;
+using Application;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Configura los servicios MVC que usara la aplicacion web.
 builder.Services.AddControllersWithViews();
 
-// Registra las dependencias principales de Application y Persistence.
-builder.Services.AddImportCostProDependencies(builder.Configuration);
+// Registra la capa Application, que internamente conecta las dependencias de persistencia.
+builder.Services.AddApplicationServices(builder.Configuration);
 
 var app = builder.Build();
 
