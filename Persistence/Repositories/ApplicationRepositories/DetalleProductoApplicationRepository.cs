@@ -2,25 +2,25 @@ using Application.Common;
 using Persistence.Common;
 using Application.DTOs.DetalleProductos;
 using Microsoft.EntityFrameworkCore;
-using Persistence.Interfaces;
 using Persistence.Entities;
+using Persistence.Context;
 
 namespace Persistence.Repositories.ApplicationRepositories;
 
 // Implementa las reglas de aplicacion para gestionar DetalleProducto y coordinar su persistencia.
 public class DetalleProductoApplicationRepository : Application.Contracts.Persistence.IDetalleProductoRepository
 {
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly AppDbContext _context;
 
-    public DetalleProductoApplicationRepository(IUnitOfWork unitOfWork)
+    public DetalleProductoApplicationRepository(AppDbContext context)
     {
-        _unitOfWork = unitOfWork;
+        _context = context;
     }
 
     // Agrega una linea o gasto a la orden validando que la orden permita modificaciones.
     public async Task<ServiceResult<DetalleProductoSelectDto>> AgregarAsync(int ordenId, DetalleProductoCreateDto dto)
     {
-        var orden = await _unitOfWork.OrdenesImportacion.Query(true).FirstOrDefaultAsync(o => o.Id == ordenId);
+        var orden = await _context.OrdenesImportacion.FirstOrDefaultAsync(o => o.Id == ordenId);
         if (orden is null)
         {
             return ServiceResult<DetalleProductoSelectDto>.Fail("Orden no encontrada.");
@@ -31,13 +31,13 @@ public class DetalleProductoApplicationRepository : Application.Contracts.Persis
             return ServiceResult<DetalleProductoSelectDto>.Fail("No se pueden agregar productos a una orden que no está en estado Abierta.");
         }
 
-        var producto = await _unitOfWork.Productos.Query(true).FirstOrDefaultAsync(p => p.Id == dto.ProductoId);
+        var producto = await _context.Productos.FirstOrDefaultAsync(p => p.Id == dto.ProductoId);
         if (producto is null || !producto.Activo)
         {
             return ServiceResult<DetalleProductoSelectDto>.Fail("El producto seleccionado no existe o no está activo.");
         }
 
-        var existeEnOrden = await _unitOfWork.DetallesProducto.Query(true).AnyAsync(d => d.OrdenImportacionId == ordenId && d.ProductoId == dto.ProductoId);
+        var existeEnOrden = await _context.DetallesProducto.AnyAsync(d => d.OrdenImportacionId == ordenId && d.ProductoId == dto.ProductoId);
         if (existeEnOrden)
         {
             return ServiceResult<DetalleProductoSelectDto>.Fail("Este producto ya fue agregado a la orden. Si desea modificar la cantidad, precio o margen, debe editar el producto ya agregado.");
@@ -53,13 +53,13 @@ public class DetalleProductoApplicationRepository : Application.Contracts.Persis
             FOBSubtotal = dto.Cantidad * dto.PrecioUnitarioFOB
         };
 
-        await _unitOfWork.DetallesProducto.AddAsync(detalle);
-        await _unitOfWork.SaveChangesAsync();
+        await _context.DetallesProducto.AddAsync(detalle);
+        await _context.SaveChangesAsync();
 
         await RecalcularFOBOrdenAsync(ordenId);
-        await _unitOfWork.SaveChangesAsync();
+        await _context.SaveChangesAsync();
 
-        var detalleCreado = await _unitOfWork.DetallesProducto.Query(true)
+        var detalleCreado = await _context.DetallesProducto
             .Include(d => d.Producto)
             .FirstAsync(d => d.Id == detalle.Id);
 
@@ -69,7 +69,7 @@ public class DetalleProductoApplicationRepository : Application.Contracts.Persis
     // Actualiza un registro existente cuidando las reglas que protegen datos historicos.
     public async Task<ServiceResult<DetalleProductoSelectDto>> ActualizarAsync(DetalleProductoEditDto dto)
     {
-        var detalle = await _unitOfWork.DetallesProducto.Query(true)
+        var detalle = await _context.DetallesProducto
             .Include(d => d.OrdenImportacion)
             .Include(d => d.Producto)
             .FirstOrDefaultAsync(d => d.Id == dto.Id);
@@ -90,7 +90,7 @@ public class DetalleProductoApplicationRepository : Application.Contracts.Persis
         detalle.FOBSubtotal = dto.Cantidad * dto.PrecioUnitarioFOB;
 
         await RecalcularFOBOrdenAsync(detalle.OrdenImportacionId);
-        await _unitOfWork.SaveChangesAsync();
+        await _context.SaveChangesAsync();
 
         return ServiceResult<DetalleProductoSelectDto>.Ok(MapToSelectDto(detalle));
     }
@@ -98,7 +98,7 @@ public class DetalleProductoApplicationRepository : Application.Contracts.Persis
     // Desactiva el registro mediante soft delete cuando no tiene dependencias bloqueantes.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
-        var detalle = await _unitOfWork.DetallesProducto.Query(true)
+        var detalle = await _context.DetallesProducto
             .Include(d => d.OrdenImportacion)
             .FirstOrDefaultAsync(d => d.Id == id);
 
@@ -113,10 +113,10 @@ public class DetalleProductoApplicationRepository : Application.Contracts.Persis
         }
 
         var ordenId = detalle.OrdenImportacionId;
-        _unitOfWork.DetallesProducto.Remove(detalle);
+        _context.DetallesProducto.Remove(detalle);
 
         await RecalcularFOBOrdenAsync(ordenId);
-        await _unitOfWork.SaveChangesAsync();
+        await _context.SaveChangesAsync();
 
         return ServiceResult.Ok();
     }
@@ -124,7 +124,7 @@ public class DetalleProductoApplicationRepository : Application.Contracts.Persis
     // Devuelve los registros asociados a una orden de importacion especifica.
     public async Task<ServiceResult<IEnumerable<DetalleProductoSelectDto>>> ObtenerPorOrdenAsync(int ordenId)
     {
-        var detalles = await _unitOfWork.DetallesProducto.Query(true)
+        var detalles = await _context.DetallesProducto
             .Include(d => d.Producto)
             .Where(d => d.OrdenImportacionId == ordenId)
             .OrderBy(d => d.Id)
@@ -146,13 +146,13 @@ public class DetalleProductoApplicationRepository : Application.Contracts.Persis
     // Recalcula el valor FOB total de la orden a partir de sus productos.
     private async Task RecalcularFOBOrdenAsync(int ordenId)
     {
-        var orden = await _unitOfWork.OrdenesImportacion.Query(true).FirstOrDefaultAsync(o => o.Id == ordenId);
+        var orden = await _context.OrdenesImportacion.FirstOrDefaultAsync(o => o.Id == ordenId);
         if (orden is null)
         {
             return;
         }
 
-        var total = await _unitOfWork.DetallesProducto.Query(true)
+        var total = await _context.DetallesProducto
             .Where(d => d.OrdenImportacionId == ordenId)
             .Select(d => d.Cantidad * d.PrecioUnitarioFOB)
             .DefaultIfEmpty(0m)

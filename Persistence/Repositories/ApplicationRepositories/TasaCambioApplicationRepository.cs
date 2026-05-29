@@ -2,19 +2,19 @@ using Application.Common;
 using Persistence.Common;
 using Application.DTOs.TasasCambio;
 using Microsoft.EntityFrameworkCore;
-using Persistence.Interfaces;
 using Persistence.Entities;
+using Persistence.Context;
 
 namespace Persistence.Repositories.ApplicationRepositories;
 
 // Implementa las reglas de aplicacion para gestionar TasaCambio y coordinar su persistencia.
 public class TasaCambioApplicationRepository : Application.Contracts.Persistence.ITasaCambioRepository
 {
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly AppDbContext _context;
 
-    public TasaCambioApplicationRepository(IUnitOfWork unitOfWork)
+    public TasaCambioApplicationRepository(AppDbContext context)
     {
-        _unitOfWork = unitOfWork;
+        _context = context;
     }
 
     // Crea un nuevo registro despues de validar duplicados y reglas del negocio.
@@ -39,10 +39,10 @@ public class TasaCambioApplicationRepository : Application.Contracts.Persistence
             Activa = dto.Activa
         };
 
-        await _unitOfWork.TasasCambio.AddAsync(tasa);
-        await _unitOfWork.SaveChangesAsync();
+        await _context.TasasCambio.AddAsync(tasa);
+        await _context.SaveChangesAsync();
 
-        var creada = await _unitOfWork.TasasCambio.Query(true)
+        var creada = await _context.TasasCambio
             .Include(t => t.MonedaOrigen)
             .Include(t => t.MonedaDestino)
             .FirstAsync(t => t.Id == tasa.Id);
@@ -53,7 +53,7 @@ public class TasaCambioApplicationRepository : Application.Contracts.Persistence
     // Actualiza un registro existente cuidando las reglas que protegen datos historicos.
     public async Task<ServiceResult<TasaCambioSelectDto>> ActualizarAsync(TasaCambioEditDto dto)
     {
-        var tasa = await _unitOfWork.TasasCambio.Query(true).FirstOrDefaultAsync(t => t.Id == dto.Id);
+        var tasa = await _context.TasasCambio.FirstOrDefaultAsync(t => t.Id == dto.Id);
         if (tasa is null)
         {
             return ServiceResult<TasaCambioSelectDto>.Fail("Tasa de cambio no encontrada.");
@@ -75,9 +75,9 @@ public class TasaCambioApplicationRepository : Application.Contracts.Persistence
         tasa.FechaVigencia = dto.FechaVigencia;
         tasa.Activa = dto.Activa;
 
-        await _unitOfWork.SaveChangesAsync();
+        await _context.SaveChangesAsync();
 
-        var actualizada = await _unitOfWork.TasasCambio.Query(true)
+        var actualizada = await _context.TasasCambio
             .Include(t => t.MonedaOrigen)
             .Include(t => t.MonedaDestino)
             .FirstAsync(t => t.Id == tasa.Id);
@@ -88,7 +88,7 @@ public class TasaCambioApplicationRepository : Application.Contracts.Persistence
     // Desactiva el registro mediante soft delete cuando no tiene dependencias bloqueantes.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
-        var tasa = await _unitOfWork.TasasCambio.Query(true).FirstOrDefaultAsync(t => t.Id == id);
+        var tasa = await _context.TasasCambio.FirstOrDefaultAsync(t => t.Id == id);
         if (tasa is null)
         {
             return ServiceResult.Fail("Tasa de cambio no encontrada.");
@@ -96,7 +96,7 @@ public class TasaCambioApplicationRepository : Application.Contracts.Persistence
 
         try
         {
-            var enUso = await _unitOfWork.LandedCostResultados.Query(true).AnyAsync(l => EF.Property<int>(l, "TasaCambioId") == id);
+            var enUso = await _context.LandedCostResultados.AnyAsync(l => EF.Property<int>(l, "TasaCambioId") == id);
             if (enUso)
             {
                 return ServiceResult.Fail("No se puede eliminar esta tasa de cambio porque está siendo utilizada en un cálculo oficial.");
@@ -107,8 +107,8 @@ public class TasaCambioApplicationRepository : Application.Contracts.Persistence
             return ServiceResult.Fail("No se puede validar la relación de tasa de cambio con cálculos oficiales porque la propiedad TasaCambioId no está configurada en el modelo.");
         }
 
-        _unitOfWork.TasasCambio.Remove(tasa);
-        await _unitOfWork.SaveChangesAsync();
+        _context.TasasCambio.Remove(tasa);
+        await _context.SaveChangesAsync();
 
         return ServiceResult.Ok();
     }
@@ -116,7 +116,7 @@ public class TasaCambioApplicationRepository : Application.Contracts.Persistence
     // Busca un registro por su identificador y lo devuelve como DTO para la capa web.
     public async Task<ServiceResult<TasaCambioSelectDto>> ObtenerPorIdAsync(int id)
     {
-        var tasa = await _unitOfWork.TasasCambio.Query(true)
+        var tasa = await _context.TasasCambio
             .Include(t => t.MonedaOrigen)
             .Include(t => t.MonedaDestino)
             .FirstOrDefaultAsync(t => t.Id == id);
@@ -132,7 +132,7 @@ public class TasaCambioApplicationRepository : Application.Contracts.Persistence
     // Devuelve solo las tasas o entidades activas disponibles para operaciones vigentes.
     public async Task<ServiceResult<IEnumerable<TasaCambioSelectDto>>> ObtenerActivas()
     {
-        var tasas = await _unitOfWork.TasasCambio.Query(true)
+        var tasas = await _context.TasasCambio
             .Include(t => t.MonedaOrigen)
             .Include(t => t.MonedaDestino)
             .Where(t => t.Activa)
@@ -156,7 +156,7 @@ public class TasaCambioApplicationRepository : Application.Contracts.Persistence
     // Busca la tasa de cambio activa mas reciente para la moneda y fecha solicitadas.
     public async Task<ServiceResult<TasaCambioSelectDto>> ObtenerTasaVigenteAsync(int monedaOrigenId, int monedaDestinoId, DateTime fecha)
     {
-        var tasa = await _unitOfWork.TasasCambio.Query(true)
+        var tasa = await _context.TasasCambio
             .Include(t => t.MonedaOrigen)
             .Include(t => t.MonedaDestino)
             .Where(t =>

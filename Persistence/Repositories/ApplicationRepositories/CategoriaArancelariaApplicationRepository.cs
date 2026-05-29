@@ -2,19 +2,19 @@ using Application.Common;
 using Persistence.Common;
 using Application.DTOs.CategoriasArancelarias;
 using Microsoft.EntityFrameworkCore;
-using Persistence.Interfaces;
 using Persistence.Entities;
+using Persistence.Context;
 
 namespace Persistence.Repositories.ApplicationRepositories;
 
 // Implementa las reglas de aplicacion para gestionar CategoriaArancelaria y coordinar su persistencia.
 public class CategoriaArancelariaApplicationRepository : Application.Contracts.Persistence.ICategoriaArancelariaRepository
 {
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly AppDbContext _context;
 
-    public CategoriaArancelariaApplicationRepository(IUnitOfWork unitOfWork)
+    public CategoriaArancelariaApplicationRepository(AppDbContext context)
     {
-        _unitOfWork = unitOfWork;
+        _context = context;
     }
 
     // Crea un nuevo registro despues de validar duplicados y reglas del negocio.
@@ -32,8 +32,8 @@ public class CategoriaArancelariaApplicationRepository : Application.Contracts.P
             Activa = dto.Activa
         };
 
-        await _unitOfWork.CategoriasArancelarias.AddAsync(categoria);
-        await _unitOfWork.SaveChangesAsync();
+        await _context.CategoriasArancelarias.AddAsync(categoria);
+        await _context.SaveChangesAsync();
 
         return ServiceResult<CategoriaArancelariaSelectDto>.Ok(MapToSelectDto(categoria));
     }
@@ -41,13 +41,13 @@ public class CategoriaArancelariaApplicationRepository : Application.Contracts.P
     // Actualiza un registro existente cuidando las reglas que protegen datos historicos.
     public async Task<ServiceResult<CategoriaArancelariaSelectDto>> ActualizarAsync(CategoriaArancelariaEditDto dto)
     {
-        var categoria = await _unitOfWork.CategoriasArancelarias.Query(true).FirstOrDefaultAsync(c => c.Id == dto.Id);
+        var categoria = await _context.CategoriasArancelarias.FirstOrDefaultAsync(c => c.Id == dto.Id);
         if (categoria is null)
         {
             return ServiceResult<CategoriaArancelariaSelectDto>.Fail("Categoría arancelaria no encontrada.");
         }
 
-        var estaEnUso = await _unitOfWork.Productos.Query(true).AnyAsync(p => p.CategoriaArancelariaId == dto.Id);
+        var estaEnUso = await _context.Productos.AnyAsync(p => p.CategoriaArancelariaId == dto.Id);
 
         var cambioFiscal =
             categoria.PorcentajeArancel != dto.PorcentajeArancel ||
@@ -74,7 +74,7 @@ public class CategoriaArancelariaApplicationRepository : Application.Contracts.P
             categoria.PorcentajeImpuestoSelectivo = dto.PorcentajeImpuestoSelectivo;
         }
 
-        await _unitOfWork.SaveChangesAsync();
+        await _context.SaveChangesAsync();
 
         return ServiceResult<CategoriaArancelariaSelectDto>.Ok(MapToSelectDto(categoria));
     }
@@ -82,20 +82,20 @@ public class CategoriaArancelariaApplicationRepository : Application.Contracts.P
     // Desactiva el registro mediante soft delete cuando no tiene dependencias bloqueantes.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
-        var categoria = await _unitOfWork.CategoriasArancelarias.Query(true).FirstOrDefaultAsync(c => c.Id == id);
+        var categoria = await _context.CategoriasArancelarias.FirstOrDefaultAsync(c => c.Id == id);
         if (categoria is null)
         {
             return ServiceResult.Fail("Categoría arancelaria no encontrada.");
         }
 
-        var tieneProductos = await _unitOfWork.Productos.Query(true).AnyAsync(p => p.CategoriaArancelariaId == id);
+        var tieneProductos = await _context.Productos.AnyAsync(p => p.CategoriaArancelariaId == id);
         if (tieneProductos)
         {
             return ServiceResult.Fail("No se puede eliminar esta categoría porque está asociada a productos.");
         }
 
-        _unitOfWork.CategoriasArancelarias.Remove(categoria);
-        await _unitOfWork.SaveChangesAsync();
+        _context.CategoriasArancelarias.Remove(categoria);
+        await _context.SaveChangesAsync();
 
         return ServiceResult.Ok();
     }
@@ -103,7 +103,7 @@ public class CategoriaArancelariaApplicationRepository : Application.Contracts.P
     // Busca un registro por su identificador y lo devuelve como DTO para la capa web.
     public async Task<ServiceResult<CategoriaArancelariaSelectDto>> ObtenerPorIdAsync(int id)
     {
-        var categoria = await _unitOfWork.CategoriasArancelarias.Query(true).FirstOrDefaultAsync(c => c.Id == id);
+        var categoria = await _context.CategoriasArancelarias.FirstOrDefaultAsync(c => c.Id == id);
         if (categoria is null)
         {
             return ServiceResult<CategoriaArancelariaSelectDto>.Fail("Categoría arancelaria no encontrada.");
@@ -115,7 +115,7 @@ public class CategoriaArancelariaApplicationRepository : Application.Contracts.P
     // Devuelve las categorias arancelarias activas que pueden asignarse a productos importados.
     public async Task<ServiceResult<IEnumerable<CategoriaArancelariaSelectDto>>> ObtenerActivasAsync()
     {
-        var categorias = await _unitOfWork.CategoriasArancelarias.Query(true)
+        var categorias = await _context.CategoriasArancelarias
             .Where(c => c.Activa)
             .OrderBy(c => c.Nombre)
             .Select(c => new CategoriaArancelariaSelectDto
@@ -137,7 +137,7 @@ public class CategoriaArancelariaApplicationRepository : Application.Contracts.P
     // Devuelve todos los registros para consultas administrativas, incluyendo estados no activos cuando aplica.
     public async Task<ServiceResult<IEnumerable<CategoriaArancelariaSelectDto>>> ObtenerTodasAsync()
     {
-        var categorias = await _unitOfWork.CategoriasArancelarias.Query(true)
+        var categorias = await _context.CategoriasArancelarias
             .OrderBy(c => c.Nombre)
             .Select(c => new CategoriaArancelariaSelectDto
             {

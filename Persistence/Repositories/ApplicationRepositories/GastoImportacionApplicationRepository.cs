@@ -2,25 +2,25 @@ using Application.Common;
 using Persistence.Common;
 using Application.DTOs.GastosImportacion;
 using Microsoft.EntityFrameworkCore;
-using Persistence.Interfaces;
 using Persistence.Entities;
+using Persistence.Context;
 
 namespace Persistence.Repositories.ApplicationRepositories;
 
 // Implementa las reglas de aplicacion para gestionar GastoImportacion y coordinar su persistencia.
 public class GastoImportacionApplicationRepository : Application.Contracts.Persistence.IGastoImportacionRepository
 {
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly AppDbContext _context;
 
-    public GastoImportacionApplicationRepository(IUnitOfWork unitOfWork)
+    public GastoImportacionApplicationRepository(AppDbContext context)
     {
-        _unitOfWork = unitOfWork;
+        _context = context;
     }
 
     // Agrega una linea o gasto a la orden validando que la orden permita modificaciones.
     public async Task<ServiceResult<GastoImportacionSelectDto>> AgregarAsync(int ordenId, GastoImportacionCreateDto dto)
     {
-        var orden = await _unitOfWork.OrdenesImportacion.Query(true).FirstOrDefaultAsync(o => o.Id == ordenId);
+        var orden = await _context.OrdenesImportacion.FirstOrDefaultAsync(o => o.Id == ordenId);
         if (orden is null)
         {
             return ServiceResult<GastoImportacionSelectDto>.Fail("Orden no encontrada.");
@@ -33,7 +33,7 @@ public class GastoImportacionApplicationRepository : Application.Contracts.Persi
 
         if (dto.Tipo == TipoGasto.FleteInternacional)
         {
-            var yaExisteFlete = await _unitOfWork.GastosImportacion.Query(true).AnyAsync(g => g.OrdenImportacionId == ordenId && g.Tipo == TipoGasto.FleteInternacional);
+            var yaExisteFlete = await _context.GastosImportacion.AnyAsync(g => g.OrdenImportacionId == ordenId && g.Tipo == TipoGasto.FleteInternacional);
             if (yaExisteFlete)
             {
                 return ServiceResult<GastoImportacionSelectDto>.Fail("Ya existe un gasto de flete internacional registrado para esta orden.");
@@ -42,7 +42,7 @@ public class GastoImportacionApplicationRepository : Application.Contracts.Persi
 
         if (dto.Tipo == TipoGasto.SeguroInternacional)
         {
-            var yaExisteSeguro = await _unitOfWork.GastosImportacion.Query(true).AnyAsync(g => g.OrdenImportacionId == ordenId && g.Tipo == TipoGasto.SeguroInternacional);
+            var yaExisteSeguro = await _context.GastosImportacion.AnyAsync(g => g.OrdenImportacionId == ordenId && g.Tipo == TipoGasto.SeguroInternacional);
             if (yaExisteSeguro)
             {
                 return ServiceResult<GastoImportacionSelectDto>.Fail("Ya existe un gasto de seguro internacional registrado para esta orden.");
@@ -59,10 +59,10 @@ public class GastoImportacionApplicationRepository : Application.Contracts.Persi
             MetodoDistribucion = dto.MetodoDistribucion
         };
 
-        await _unitOfWork.GastosImportacion.AddAsync(gasto);
-        await _unitOfWork.SaveChangesAsync();
+        await _context.GastosImportacion.AddAsync(gasto);
+        await _context.SaveChangesAsync();
 
-        var gastoCreado = await _unitOfWork.GastosImportacion.Query(true)
+        var gastoCreado = await _context.GastosImportacion
             .Include(g => g.Moneda)
             .FirstAsync(g => g.Id == gasto.Id);
 
@@ -72,7 +72,7 @@ public class GastoImportacionApplicationRepository : Application.Contracts.Persi
     // Actualiza un registro existente cuidando las reglas que protegen datos historicos.
     public async Task<ServiceResult<GastoImportacionSelectDto>> ActualizarAsync(GastoImportacionEditDto dto)
     {
-        var gasto = await _unitOfWork.GastosImportacion.Query(true)
+        var gasto = await _context.GastosImportacion
             .Include(g => g.OrdenImportacion)
             .Include(g => g.Moneda)
             .FirstOrDefaultAsync(g => g.Id == dto.Id);
@@ -91,7 +91,7 @@ public class GastoImportacionApplicationRepository : Application.Contracts.Persi
         gasto.Fecha = dto.Fecha;
         gasto.MetodoDistribucion = dto.MetodoDistribucion;
 
-        await _unitOfWork.SaveChangesAsync();
+        await _context.SaveChangesAsync();
 
         return ServiceResult<GastoImportacionSelectDto>.Ok(MapToSelectDto(gasto));
     }
@@ -99,7 +99,7 @@ public class GastoImportacionApplicationRepository : Application.Contracts.Persi
     // Desactiva el registro mediante soft delete cuando no tiene dependencias bloqueantes.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
-        var gasto = await _unitOfWork.GastosImportacion.Query(true)
+        var gasto = await _context.GastosImportacion
             .Include(g => g.OrdenImportacion)
             .FirstOrDefaultAsync(g => g.Id == id);
 
@@ -113,8 +113,8 @@ public class GastoImportacionApplicationRepository : Application.Contracts.Persi
             return ServiceResult.Fail("No se pueden eliminar gastos de una orden que no está en estado Abierta.");
         }
 
-        _unitOfWork.GastosImportacion.Remove(gasto);
-        await _unitOfWork.SaveChangesAsync();
+        _context.GastosImportacion.Remove(gasto);
+        await _context.SaveChangesAsync();
 
         return ServiceResult.Ok();
     }
@@ -122,7 +122,7 @@ public class GastoImportacionApplicationRepository : Application.Contracts.Persi
     // Devuelve los registros asociados a una orden de importacion especifica.
     public async Task<ServiceResult<IEnumerable<GastoImportacionSelectDto>>> ObtenerPorOrdenAsync(int ordenId)
     {
-        var gastos = await _unitOfWork.GastosImportacion.Query(true)
+        var gastos = await _context.GastosImportacion
             .Include(g => g.Moneda)
             .Where(g => g.OrdenImportacionId == ordenId)
             .OrderBy(g => g.Id)

@@ -2,19 +2,19 @@ using Application.Common;
 using Persistence.Common;
 using Application.DTOs.OrdenesImportacion;
 using Microsoft.EntityFrameworkCore;
-using Persistence.Interfaces;
 using Persistence.Entities;
+using Persistence.Context;
 
 namespace Persistence.Repositories.ApplicationRepositories;
 
 // Implementa las reglas de aplicacion para gestionar OrdenImportacion y coordinar su persistencia.
 public class OrdenImportacionApplicationRepository : Application.Contracts.Persistence.IOrdenImportacionRepository
 {
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly AppDbContext _context;
 
-    public OrdenImportacionApplicationRepository(IUnitOfWork unitOfWork)
+    public OrdenImportacionApplicationRepository(AppDbContext context)
     {
-        _unitOfWork = unitOfWork;
+        _context = context;
     }
 
     // Crea un nuevo registro despues de validar duplicados y reglas del negocio.
@@ -22,7 +22,7 @@ public class OrdenImportacionApplicationRepository : Application.Contracts.Persi
     {
         var numeroOrden = dto.NumeroOrden.Trim();
 
-        var existe = await _unitOfWork.OrdenesImportacion.Query(true).AnyAsync(o => o.NumeroOrden == numeroOrden);
+        var existe = await _context.OrdenesImportacion.AnyAsync(o => o.NumeroOrden == numeroOrden);
         if (existe)
         {
             return ServiceResult<OrdenImportacionSelectDto>.Fail("Ya existe una orden con este número.");
@@ -43,10 +43,10 @@ public class OrdenImportacionApplicationRepository : Application.Contracts.Persi
             FechaCreacion = DateTime.UtcNow
         };
 
-        await _unitOfWork.OrdenesImportacion.AddAsync(orden);
-        await _unitOfWork.SaveChangesAsync();
+        await _context.OrdenesImportacion.AddAsync(orden);
+        await _context.SaveChangesAsync();
 
-        var creada = await _unitOfWork.OrdenesImportacion.Query(true)
+        var creada = await _context.OrdenesImportacion
             .Include(o => o.Importador)
             .Include(o => o.Proveedor)
             .Include(o => o.PaisOrigen)
@@ -59,7 +59,7 @@ public class OrdenImportacionApplicationRepository : Application.Contracts.Persi
     // Actualiza un registro existente cuidando las reglas que protegen datos historicos.
     public async Task<ServiceResult<OrdenImportacionSelectDto>> ActualizarAsync(OrdenImportacionEditDto dto)
     {
-        var orden = await _unitOfWork.OrdenesImportacion.Query(true).FirstOrDefaultAsync(o => o.Id == dto.Id);
+        var orden = await _context.OrdenesImportacion.FirstOrDefaultAsync(o => o.Id == dto.Id);
         if (orden is null)
         {
             return ServiceResult<OrdenImportacionSelectDto>.Fail("Orden no encontrada.");
@@ -76,7 +76,7 @@ public class OrdenImportacionApplicationRepository : Application.Contracts.Persi
         }
 
         var numeroOrden = dto.NumeroOrden.Trim();
-        var existe = await _unitOfWork.OrdenesImportacion.Query(true).AnyAsync(o => o.Id != dto.Id && o.NumeroOrden == numeroOrden);
+        var existe = await _context.OrdenesImportacion.AnyAsync(o => o.Id != dto.Id && o.NumeroOrden == numeroOrden);
         if (existe)
         {
             return ServiceResult<OrdenImportacionSelectDto>.Fail("Ya existe una orden con este número.");
@@ -91,9 +91,9 @@ public class OrdenImportacionApplicationRepository : Application.Contracts.Persi
         orden.Observaciones = dto.Observaciones;
         orden.FechaModificacion = DateTime.UtcNow;
 
-        await _unitOfWork.SaveChangesAsync();
+        await _context.SaveChangesAsync();
 
-        var actualizada = await _unitOfWork.OrdenesImportacion.Query(true)
+        var actualizada = await _context.OrdenesImportacion
             .Include(o => o.Importador)
             .Include(o => o.Proveedor)
             .Include(o => o.PaisOrigen)
@@ -106,20 +106,20 @@ public class OrdenImportacionApplicationRepository : Application.Contracts.Persi
     // Desactiva el registro mediante soft delete cuando no tiene dependencias bloqueantes.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
-        var orden = await _unitOfWork.OrdenesImportacion.Query(true).FirstOrDefaultAsync(o => o.Id == id);
+        var orden = await _context.OrdenesImportacion.FirstOrDefaultAsync(o => o.Id == id);
         if (orden is null)
         {
             return ServiceResult.Fail("Orden no encontrada.");
         }
 
-        var tieneCalculoOficial = await _unitOfWork.LandedCostResultados.Query(true).AnyAsync(l => l.OrdenImportacionId == id);
+        var tieneCalculoOficial = await _context.LandedCostResultados.AnyAsync(l => l.OrdenImportacionId == id);
         if (tieneCalculoOficial)
         {
             return ServiceResult.Fail("No se puede eliminar esta orden porque ya tiene un cálculo oficial de landed cost.");
         }
 
-        _unitOfWork.OrdenesImportacion.Remove(orden);
-        await _unitOfWork.SaveChangesAsync();
+        _context.OrdenesImportacion.Remove(orden);
+        await _context.SaveChangesAsync();
 
         return ServiceResult.Ok();
     }
@@ -127,7 +127,7 @@ public class OrdenImportacionApplicationRepository : Application.Contracts.Persi
     // Busca un registro por su identificador y lo devuelve como DTO para la capa web.
     public async Task<ServiceResult<OrdenImportacionSelectDto>> ObtenerPorIdAsync(int id)
     {
-        var orden = await _unitOfWork.OrdenesImportacion.Query(true)
+        var orden = await _context.OrdenesImportacion
             .Include(o => o.Importador)
             .Include(o => o.Proveedor)
             .Include(o => o.PaisOrigen)
@@ -146,7 +146,7 @@ public class OrdenImportacionApplicationRepository : Application.Contracts.Persi
     // Devuelve todos los registros para consultas administrativas, incluyendo estados no activos cuando aplica.
     public async Task<ServiceResult<IEnumerable<OrdenImportacionSelectDto>>> ObtenerTodas()
     {
-        var ordenes = await _unitOfWork.OrdenesImportacion.Query(true)
+        var ordenes = await _context.OrdenesImportacion
             .Include(o => o.Importador)
             .Include(o => o.Proveedor)
             .Include(o => o.PaisOrigen)
@@ -174,7 +174,7 @@ public class OrdenImportacionApplicationRepository : Application.Contracts.Persi
     // Cambia una orden abierta al estado cancelada cuando sus reglas lo permiten.
     public async Task<ServiceResult> CancelarAsync(int id)
     {
-        var orden = await _unitOfWork.OrdenesImportacion.Query(true).FirstOrDefaultAsync(o => o.Id == id);
+        var orden = await _context.OrdenesImportacion.FirstOrDefaultAsync(o => o.Id == id);
         if (orden is null)
         {
             return ServiceResult.Fail("Orden no encontrada.");
@@ -188,7 +188,7 @@ public class OrdenImportacionApplicationRepository : Application.Contracts.Persi
         orden.Estado = EstadoOrden.Cancelada;
         orden.FechaModificacion = DateTime.UtcNow;
 
-        await _unitOfWork.SaveChangesAsync();
+        await _context.SaveChangesAsync();
 
         return ServiceResult.Ok();
     }
@@ -196,7 +196,7 @@ public class OrdenImportacionApplicationRepository : Application.Contracts.Persi
     // Cierra una orden calculada cuando ya existe un landed cost oficial valido.
     public async Task<ServiceResult> CerrarAsync(int id)
     {
-        var orden = await _unitOfWork.OrdenesImportacion.Query(true)
+        var orden = await _context.OrdenesImportacion
             .Include(o => o.DetallesProducto)
             .FirstOrDefaultAsync(o => o.Id == id);
 
@@ -210,7 +210,7 @@ public class OrdenImportacionApplicationRepository : Application.Contracts.Persi
             return ServiceResult.Fail("Solo se pueden cerrar órdenes en estado Calculada.");
         }
 
-        var landedCost = await _unitOfWork.LandedCostResultados.Query(true).FirstOrDefaultAsync(l => l.OrdenImportacionId == id);
+        var landedCost = await _context.LandedCostResultados.FirstOrDefaultAsync(l => l.OrdenImportacionId == id);
         if (landedCost is null)
         {
             return ServiceResult.Fail("No se puede cerrar esta orden porque no tiene un cálculo oficial guardado.");
@@ -229,7 +229,7 @@ public class OrdenImportacionApplicationRepository : Application.Contracts.Persi
         orden.Estado = EstadoOrden.Cerrada;
         orden.FechaModificacion = DateTime.UtcNow;
 
-        await _unitOfWork.SaveChangesAsync();
+        await _context.SaveChangesAsync();
 
         return ServiceResult.Ok();
     }

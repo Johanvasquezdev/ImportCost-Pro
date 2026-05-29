@@ -2,19 +2,19 @@ using Application.Common;
 using Persistence.Common;
 using Application.DTOs.Importadores;
 using Microsoft.EntityFrameworkCore;
-using Persistence.Interfaces;
 using Persistence.Entities;
+using Persistence.Context;
 
 namespace Persistence.Repositories.ApplicationRepositories;
 
 // Implementa las reglas de aplicacion para gestionar Importador y coordinar su persistencia.
 public class ImportadorApplicationRepository : Application.Contracts.Persistence.IImportadorRepository
 {
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly AppDbContext _context;
 
-    public ImportadorApplicationRepository(IUnitOfWork unitOfWork)
+    public ImportadorApplicationRepository(AppDbContext context)
     {
-        _unitOfWork = unitOfWork;
+        _context = context;
     }
 
     // Crea un nuevo registro despues de validar duplicados y reglas del negocio.
@@ -22,7 +22,7 @@ public class ImportadorApplicationRepository : Application.Contracts.Persistence
     {
         var rnc = dto.RNC.Trim();
 
-        var existe = await _unitOfWork.Importadores.Query(true).AnyAsync(i => i.RNC == rnc);
+        var existe = await _context.Importadores.AnyAsync(i => i.RNC == rnc);
         if (existe)
         {
             return ServiceResult<ImportadorSelectDto>.Fail("Ya existe un importador registrado con este RNC o identificación fiscal.");
@@ -38,8 +38,8 @@ public class ImportadorApplicationRepository : Application.Contracts.Persistence
             Activo = dto.Activo
         };
 
-        await _unitOfWork.Importadores.AddAsync(importador);
-        await _unitOfWork.SaveChangesAsync();
+        await _context.Importadores.AddAsync(importador);
+        await _context.SaveChangesAsync();
 
         return ServiceResult<ImportadorSelectDto>.Ok(MapToSelectDto(importador));
     }
@@ -47,14 +47,14 @@ public class ImportadorApplicationRepository : Application.Contracts.Persistence
     // Actualiza un registro existente cuidando las reglas que protegen datos historicos.
     public async Task<ServiceResult<ImportadorSelectDto>> ActualizarAsync(ImportadorEditDto dto)
     {
-        var importador = await _unitOfWork.Importadores.Query(true).FirstOrDefaultAsync(i => i.Id == dto.Id);
+        var importador = await _context.Importadores.FirstOrDefaultAsync(i => i.Id == dto.Id);
         if (importador is null)
         {
             return ServiceResult<ImportadorSelectDto>.Fail("Importador no encontrado.");
         }
 
         var rnc = dto.RNC.Trim();
-        var existe = await _unitOfWork.Importadores.Query(true).AnyAsync(i => i.Id != dto.Id && i.RNC == rnc);
+        var existe = await _context.Importadores.AnyAsync(i => i.Id != dto.Id && i.RNC == rnc);
         if (existe)
         {
             return ServiceResult<ImportadorSelectDto>.Fail("Ya existe un importador registrado con este RNC o identificación fiscal.");
@@ -67,7 +67,7 @@ public class ImportadorApplicationRepository : Application.Contracts.Persistence
         importador.Direccion = dto.Direccion;
         importador.Activo = dto.Activo;
 
-        await _unitOfWork.SaveChangesAsync();
+        await _context.SaveChangesAsync();
 
         return ServiceResult<ImportadorSelectDto>.Ok(MapToSelectDto(importador));
     }
@@ -75,20 +75,20 @@ public class ImportadorApplicationRepository : Application.Contracts.Persistence
     // Desactiva el registro mediante soft delete cuando no tiene dependencias bloqueantes.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
-        var importador = await _unitOfWork.Importadores.Query(true).FirstOrDefaultAsync(i => i.Id == id);
+        var importador = await _context.Importadores.FirstOrDefaultAsync(i => i.Id == id);
         if (importador is null)
         {
             return ServiceResult.Fail("Importador no encontrado.");
         }
 
-        var tieneOrdenes = await _unitOfWork.OrdenesImportacion.Query(true).AnyAsync(o => o.ImportadorId == id);
+        var tieneOrdenes = await _context.OrdenesImportacion.AnyAsync(o => o.ImportadorId == id);
         if (tieneOrdenes)
         {
             return ServiceResult.Fail("No se puede eliminar este importador porque tiene órdenes de importación asociadas.");
         }
 
-        _unitOfWork.Importadores.Remove(importador);
-        await _unitOfWork.SaveChangesAsync();
+        _context.Importadores.Remove(importador);
+        await _context.SaveChangesAsync();
 
         return ServiceResult.Ok();
     }
@@ -96,7 +96,7 @@ public class ImportadorApplicationRepository : Application.Contracts.Persistence
     // Busca un registro por su identificador y lo devuelve como DTO para la capa web.
     public async Task<ServiceResult<ImportadorSelectDto>> ObtenerPorIdAsync(int id)
     {
-        var importador = await _unitOfWork.Importadores.Query(true).FirstOrDefaultAsync(i => i.Id == id);
+        var importador = await _context.Importadores.FirstOrDefaultAsync(i => i.Id == id);
         if (importador is null)
         {
             return ServiceResult<ImportadorSelectDto>.Fail("Importador no encontrado.");
@@ -108,7 +108,7 @@ public class ImportadorApplicationRepository : Application.Contracts.Persistence
     // Devuelve solo los registros activos que pueden usarse en nuevas operaciones.
     public async Task<ServiceResult<IEnumerable<ImportadorSelectDto>>> ObtenerActivosAsync()
     {
-        var importadores = await _unitOfWork.Importadores.Query(true)
+        var importadores = await _context.Importadores
             .Where(i => i.Activo)
             .OrderBy(i => i.Nombre)
             .Select(i => new ImportadorSelectDto
@@ -125,7 +125,7 @@ public class ImportadorApplicationRepository : Application.Contracts.Persistence
     // Devuelve todos los registros para consultas administrativas, incluyendo estados no activos cuando aplica.
     public async Task<ServiceResult<IEnumerable<ImportadorSelectDto>>> ObtenerTodosAsync()
     {
-        var importadores = await _unitOfWork.Importadores.Query(true)
+        var importadores = await _context.Importadores
             .OrderBy(i => i.Nombre)
             .Select(i => new ImportadorSelectDto
             {

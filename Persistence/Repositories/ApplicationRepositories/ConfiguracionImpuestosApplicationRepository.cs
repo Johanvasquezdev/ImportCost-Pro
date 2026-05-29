@@ -2,33 +2,33 @@ using Application.Common;
 using Persistence.Common;
 using Application.DTOs.ConfiguracionImpuestos;
 using Microsoft.EntityFrameworkCore;
-using Persistence.Interfaces;
 using Persistence.Entities;
+using Persistence.Context;
 
 namespace Persistence.Repositories.ApplicationRepositories;
 
 // Implementa las reglas de aplicacion para gestionar ConfiguracionImpuestos y coordinar su persistencia.
 public class ConfiguracionImpuestosApplicationRepository : Application.Contracts.Persistence.IConfiguracionImpuestosRepository
 {
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly AppDbContext _context;
 
-    public ConfiguracionImpuestosApplicationRepository(IUnitOfWork unitOfWork)
+    public ConfiguracionImpuestosApplicationRepository(AppDbContext context)
     {
-        _unitOfWork = unitOfWork;
+        _context = context;
     }
 
     // Obtiene la configuracion fiscal vigente usada por los calculos del sistema.
     public async Task<ServiceResult<ConfiguracionImpuestosSelectDto>> ObtenerAsync()
     {
-        var configuraciones = await _unitOfWork.ConfiguracionesImpuestos.Query(true)
+        var configuraciones = await _context.ConfiguracionesImpuestos
             .OrderBy(c => c.Id)
             .ToListAsync();
 
         if (configuraciones.Count > 1)
         {
             var principal = configuraciones[0];
-            _unitOfWork.ConfiguracionesImpuestos.RemoveRange(configuraciones.Skip(1));
-            await _unitOfWork.SaveChangesAsync();
+            _context.ConfiguracionesImpuestos.RemoveRange(configuraciones.Skip(1));
+            await _context.SaveChangesAsync();
             return ServiceResult<ConfiguracionImpuestosSelectDto>.Ok(MapToSelectDto(principal));
         }
 
@@ -44,7 +44,7 @@ public class ConfiguracionImpuestosApplicationRepository : Application.Contracts
     // Guarda o actualiza la configuracion fiscal que alimenta los calculos de importacion.
     public async Task<ServiceResult<ConfiguracionImpuestosSelectDto>> GuardarAsync(ConfiguracionImpuestosCreateDto dto)
     {
-        var configuraciones = await _unitOfWork.ConfiguracionesImpuestos.Query(true)
+        var configuraciones = await _context.ConfiguracionesImpuestos
             .OrderBy(c => c.Id)
             .ToListAsync();
 
@@ -52,7 +52,7 @@ public class ConfiguracionImpuestosApplicationRepository : Application.Contracts
 
         if (configuraciones.Count > 1 && config is not null)
         {
-            _unitOfWork.ConfiguracionesImpuestos.RemoveRange(configuraciones.Skip(1));
+            _context.ConfiguracionesImpuestos.RemoveRange(configuraciones.Skip(1));
         }
 
         if (config is null)
@@ -64,7 +64,7 @@ public class ConfiguracionImpuestosApplicationRepository : Application.Contracts
                 PorcentajeArancelDefecto = dto.PorcentajeArancelDefecto
             };
 
-            await _unitOfWork.ConfiguracionesImpuestos.AddAsync(config);
+            await _context.ConfiguracionesImpuestos.AddAsync(config);
         }
         else
         {
@@ -73,7 +73,7 @@ public class ConfiguracionImpuestosApplicationRepository : Application.Contracts
             config.PorcentajeArancelDefecto = dto.PorcentajeArancelDefecto;
         }
 
-        await _unitOfWork.SaveChangesAsync();
+        await _context.SaveChangesAsync();
 
         return ServiceResult<ConfiguracionImpuestosSelectDto>.Ok(MapToSelectDto(config));
     }

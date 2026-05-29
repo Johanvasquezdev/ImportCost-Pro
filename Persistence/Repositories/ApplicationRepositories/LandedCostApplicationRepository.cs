@@ -2,27 +2,27 @@ using Application.Common;
 using Persistence.Common;
 using Application.DTOs.LandedCost;
 using Microsoft.EntityFrameworkCore;
-using Persistence.Interfaces;
 using Persistence.Entities;
+using Persistence.Context;
 
 namespace Persistence.Repositories.ApplicationRepositories;
 
 // Implementa las reglas de aplicacion para gestionar LandedCost y coordinar su persistencia.
 public class LandedCostApplicationRepository : Application.Contracts.Persistence.ILandedCostRepository
 {
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly AppDbContext _context;
     private readonly Application.Contracts.Persistence.ITasaCambioRepository _tasaCambioRepository;
 
-    public LandedCostApplicationRepository(IUnitOfWork unitOfWork, Application.Contracts.Persistence.ITasaCambioRepository tasaCambioRepository)
+    public LandedCostApplicationRepository(AppDbContext context, Application.Contracts.Persistence.ITasaCambioRepository tasaCambioRepository)
     {
-        _unitOfWork = unitOfWork;
+        _context = context;
         _tasaCambioRepository = tasaCambioRepository;
     }
 
     // Calcula el landed cost de una orden distribuyendo gastos, aranceles e impuestos por producto.
     public async Task<ServiceResult<LandedCostResumenDto>> CalcularAsync(int ordenId)
     {
-        var orden = await _unitOfWork.OrdenesImportacion.Query(true)
+        var orden = await _context.OrdenesImportacion
             .Include(o => o.Moneda)
             .Include(o => o.DetallesProducto)
                 .ThenInclude(d => d.Producto)
@@ -63,13 +63,13 @@ public class LandedCostApplicationRepository : Application.Contracts.Persistence
             return ServiceResult<LandedCostResumenDto>.Fail("No se puede calcular la orden porque no tiene registrado el gasto de seguro internacional.");
         }
 
-        var config = await _unitOfWork.ConfiguracionesImpuestos.Query(true).FirstOrDefaultAsync(c => c.Activo);
+        var config = await _context.ConfiguracionesImpuestos.FirstOrDefaultAsync(c => c.Activo);
         if (config is null)
         {
             return ServiceResult<LandedCostResumenDto>.Fail("No se puede calcular la orden porque no existe una configuracion de impuestos activa.");
         }
 
-        var monedaLocal = await _unitOfWork.Monedas.Query(true).FirstOrDefaultAsync(m => m.EsMonedaLocal && m.Activa);
+        var monedaLocal = await _context.Monedas.FirstOrDefaultAsync(m => m.EsMonedaLocal && m.Activa);
         if (monedaLocal is null)
         {
             return ServiceResult<LandedCostResumenDto>.Fail("No se puede calcular la orden porque no existe una moneda local configurada.");
@@ -305,7 +305,7 @@ public class LandedCostApplicationRepository : Application.Contracts.Persistence
     // Guarda el calculo oficial de landed cost y evita recalculos sobre una orden cerrada.
     public async Task<ServiceResult> GuardarCalculoOficialAsync(int ordenId)
     {
-        var yaExiste = await _unitOfWork.LandedCostResultados.Query(true).AnyAsync(l => l.OrdenImportacionId == ordenId);
+        var yaExiste = await _context.LandedCostResultados.AnyAsync(l => l.OrdenImportacionId == ordenId);
         if (yaExiste)
         {
             return ServiceResult.Fail("Esta orden ya tiene un cálculo oficial guardado. No se puede recalcular.");
@@ -317,7 +317,7 @@ public class LandedCostApplicationRepository : Application.Contracts.Persistence
             return ServiceResult.Fail(calculo.ErrorMessage ?? "No fue posible calcular el landed cost.");
         }
 
-        var monedaLocal = await _unitOfWork.Monedas.Query(true).FirstOrDefaultAsync(m => m.EsMonedaLocal && m.Activa);
+        var monedaLocal = await _context.Monedas.FirstOrDefaultAsync(m => m.EsMonedaLocal && m.Activa);
         if (monedaLocal is null)
         {
             return ServiceResult.Fail("No se puede calcular la orden porque no existe una moneda local configurada.");
@@ -343,8 +343,8 @@ public class LandedCostApplicationRepository : Application.Contracts.Persistence
             FechaCalculo = DateTime.Now
         };
 
-        await _unitOfWork.LandedCostResultados.AddAsync(resultado);
-        await _unitOfWork.SaveChangesAsync();
+        await _context.LandedCostResultados.AddAsync(resultado);
+        await _context.SaveChangesAsync();
 
         var detalles = calculo.Data.Productos.Select(p => new LandedCostDetalle
         {
@@ -371,9 +371,9 @@ public class LandedCostApplicationRepository : Application.Contracts.Persistence
             PorcentajeTasaServicioAduanalAplicado = p.PorcentajeTasaServicioAduanalAplicado
         });
 
-        await _unitOfWork.LandedCostDetalles.AddRangeAsync(detalles);
+        await _context.LandedCostDetalles.AddRangeAsync(detalles);
 
-        var orden = await _unitOfWork.OrdenesImportacion.Query(true).FirstOrDefaultAsync(o => o.Id == ordenId);
+        var orden = await _context.OrdenesImportacion.FirstOrDefaultAsync(o => o.Id == ordenId);
         if (orden is not null)
         {
             orden.Estado = EstadoOrden.Calculada;
@@ -381,7 +381,7 @@ public class LandedCostApplicationRepository : Application.Contracts.Persistence
             orden.FechaModificacion = DateTime.UtcNow;
         }
 
-        await _unitOfWork.SaveChangesAsync();
+        await _context.SaveChangesAsync();
 
         return ServiceResult.Ok();
     }
@@ -389,7 +389,7 @@ public class LandedCostApplicationRepository : Application.Contracts.Persistence
     // Recupera el calculo oficial guardado para consultar el resultado historico de la orden.
     public async Task<ServiceResult<LandedCostResumenDto>> ObtenerCalculoOficialAsync(int ordenId)
     {
-        var resultado = await _unitOfWork.LandedCostResultados.Query(true)
+        var resultado = await _context.LandedCostResultados
             .Include(r => r.Detalles)
                 .ThenInclude(d => d.Producto)
             .Include(r => r.MonedaLocal)

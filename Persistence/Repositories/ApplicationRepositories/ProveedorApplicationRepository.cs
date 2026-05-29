@@ -2,31 +2,31 @@ using Application.Common;
 using Persistence.Common;
 using Application.DTOs.Proveedores;
 using Microsoft.EntityFrameworkCore;
-using Persistence.Interfaces;
 using Persistence.Entities;
+using Persistence.Context;
 
 namespace Persistence.Repositories.ApplicationRepositories;
 
 // Implementa las reglas de aplicacion para gestionar Proveedor y coordinar su persistencia.
 public class ProveedorApplicationRepository : Application.Contracts.Persistence.IProveedorRepository
 {
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly AppDbContext _context;
 
-    public ProveedorApplicationRepository(IUnitOfWork unitOfWork)
+    public ProveedorApplicationRepository(AppDbContext context)
     {
-        _unitOfWork = unitOfWork;
+        _context = context;
     }
 
     // Crea un nuevo registro despues de validar duplicados y reglas del negocio.
     public async Task<ServiceResult<ProveedorSelectDto>> CrearAsync(ProveedorCreateDto dto)
     {
-        var pais = await _unitOfWork.Paises.Query(true).FirstOrDefaultAsync(p => p.Id == dto.PaisId);
+        var pais = await _context.Paises.FirstOrDefaultAsync(p => p.Id == dto.PaisId);
         if (pais is null || !pais.Activo)
         {
             return ServiceResult<ProveedorSelectDto>.Fail("El país de origen seleccionado no está activo.");
         }
 
-        var moneda = await _unitOfWork.Monedas.Query(true).FirstOrDefaultAsync(m => m.Id == dto.MonedaId);
+        var moneda = await _context.Monedas.FirstOrDefaultAsync(m => m.Id == dto.MonedaId);
         if (moneda is null || !moneda.Activa)
         {
             return ServiceResult<ProveedorSelectDto>.Fail("La moneda principal seleccionada no está activa.");
@@ -43,10 +43,10 @@ public class ProveedorApplicationRepository : Application.Contracts.Persistence.
             Activo = dto.Activo
         };
 
-        await _unitOfWork.Proveedores.AddAsync(proveedor);
-        await _unitOfWork.SaveChangesAsync();
+        await _context.Proveedores.AddAsync(proveedor);
+        await _context.SaveChangesAsync();
 
-        var proveedorConPais = await _unitOfWork.Proveedores.Query(true)
+        var proveedorConPais = await _context.Proveedores
             .Include(p => p.Pais)
             .FirstAsync(p => p.Id == proveedor.Id);
 
@@ -56,13 +56,13 @@ public class ProveedorApplicationRepository : Application.Contracts.Persistence.
     // Actualiza un registro existente cuidando las reglas que protegen datos historicos.
     public async Task<ServiceResult<ProveedorSelectDto>> ActualizarAsync(ProveedorEditDto dto)
     {
-        var proveedor = await _unitOfWork.Proveedores.Query(true).FirstOrDefaultAsync(p => p.Id == dto.Id);
+        var proveedor = await _context.Proveedores.FirstOrDefaultAsync(p => p.Id == dto.Id);
         if (proveedor is null)
         {
             return ServiceResult<ProveedorSelectDto>.Fail("Proveedor no encontrado.");
         }
 
-        var tieneOrdenes = await _unitOfWork.OrdenesImportacion.Query(true).AnyAsync(o => o.ProveedorId == dto.Id);
+        var tieneOrdenes = await _context.OrdenesImportacion.AnyAsync(o => o.ProveedorId == dto.Id);
 
         if (tieneOrdenes && dto.PaisId != proveedor.PaisId)
         {
@@ -76,13 +76,13 @@ public class ProveedorApplicationRepository : Application.Contracts.Persistence.
 
         if (!tieneOrdenes)
         {
-            var pais = await _unitOfWork.Paises.Query(true).FirstOrDefaultAsync(p => p.Id == dto.PaisId);
+            var pais = await _context.Paises.FirstOrDefaultAsync(p => p.Id == dto.PaisId);
             if (pais is null || !pais.Activo)
             {
                 return ServiceResult<ProveedorSelectDto>.Fail("El país de origen seleccionado no está activo.");
             }
 
-            var moneda = await _unitOfWork.Monedas.Query(true).FirstOrDefaultAsync(m => m.Id == dto.MonedaId);
+            var moneda = await _context.Monedas.FirstOrDefaultAsync(m => m.Id == dto.MonedaId);
             if (moneda is null || !moneda.Activa)
             {
                 return ServiceResult<ProveedorSelectDto>.Fail("La moneda principal seleccionada no está activa.");
@@ -97,9 +97,9 @@ public class ProveedorApplicationRepository : Application.Contracts.Persistence.
         proveedor.Telefono = dto.Telefono;
         proveedor.Activo = dto.Activo;
 
-        await _unitOfWork.SaveChangesAsync();
+        await _context.SaveChangesAsync();
 
-        var proveedorConPais = await _unitOfWork.Proveedores.Query(true)
+        var proveedorConPais = await _context.Proveedores
             .Include(p => p.Pais)
             .FirstAsync(p => p.Id == proveedor.Id);
 
@@ -109,20 +109,20 @@ public class ProveedorApplicationRepository : Application.Contracts.Persistence.
     // Desactiva el registro mediante soft delete cuando no tiene dependencias bloqueantes.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
-        var proveedor = await _unitOfWork.Proveedores.Query(true).FirstOrDefaultAsync(p => p.Id == id);
+        var proveedor = await _context.Proveedores.FirstOrDefaultAsync(p => p.Id == id);
         if (proveedor is null)
         {
             return ServiceResult.Fail("Proveedor no encontrado.");
         }
 
-        var tieneOrdenes = await _unitOfWork.OrdenesImportacion.Query(true).AnyAsync(o => o.ProveedorId == id);
+        var tieneOrdenes = await _context.OrdenesImportacion.AnyAsync(o => o.ProveedorId == id);
         if (tieneOrdenes)
         {
             return ServiceResult.Fail("No se puede eliminar este proveedor porque tiene órdenes de importación asociadas.");
         }
 
-        _unitOfWork.Proveedores.Remove(proveedor);
-        await _unitOfWork.SaveChangesAsync();
+        _context.Proveedores.Remove(proveedor);
+        await _context.SaveChangesAsync();
 
         return ServiceResult.Ok();
     }
@@ -130,7 +130,7 @@ public class ProveedorApplicationRepository : Application.Contracts.Persistence.
     // Busca un registro por su identificador y lo devuelve como DTO para la capa web.
     public async Task<ServiceResult<ProveedorSelectDto>> ObtenerPorIdAsync(int id)
     {
-        var proveedor = await _unitOfWork.Proveedores.Query(true)
+        var proveedor = await _context.Proveedores
             .Include(p => p.Pais)
             .Include(p => p.Moneda)
             .FirstOrDefaultAsync(p => p.Id == id);
@@ -146,7 +146,7 @@ public class ProveedorApplicationRepository : Application.Contracts.Persistence.
     // Devuelve solo los registros activos que pueden usarse en nuevas operaciones.
     public async Task<ServiceResult<IEnumerable<ProveedorSelectDto>>> ObtenerActivosAsync()
     {
-        var proveedores = await _unitOfWork.Proveedores.Query(true)
+        var proveedores = await _context.Proveedores
             .Where(p => p.Activo)
             .OrderBy(p => p.Nombre)
             .Select(p => new ProveedorSelectDto
@@ -163,7 +163,7 @@ public class ProveedorApplicationRepository : Application.Contracts.Persistence.
     // Devuelve todos los registros para consultas administrativas, incluyendo estados no activos cuando aplica.
     public async Task<ServiceResult<IEnumerable<ProveedorSelectDto>>> ObtenerTodosAsync()
     {
-        var proveedores = await _unitOfWork.Proveedores.Query(true)
+        var proveedores = await _context.Proveedores
             .Include(p => p.Pais)
             .Include(p => p.Moneda)
             .OrderBy(p => p.Nombre)
