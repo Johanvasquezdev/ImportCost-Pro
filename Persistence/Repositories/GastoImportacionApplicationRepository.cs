@@ -8,7 +8,7 @@ using Persistence.Context;
 namespace Persistence.Repositories;
 
 // Implementa las reglas de aplicacion para gestionar GastoImportacion y coordinar su persistencia.
-public class GastoImportacionApplicationRepository : Application.Contracts.Persistence.IGastoImportacionRepository
+public class GastoImportacionApplicationRepository : Application.Interfaces.IGastoImportacionRepository
 {
     private readonly AppDbContext _context;
 

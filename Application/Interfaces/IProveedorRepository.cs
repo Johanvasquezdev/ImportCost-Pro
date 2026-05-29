@@ -1,7 +1,7 @@
 using Application.Common;
 using Application.DTOs.Proveedores;
 
-namespace Application.Contracts.Persistence;
+namespace Application.Interfaces;
 
 // Define las operaciones de persistencia requeridas para gestionar Proveedor desde la capa web.
 public interface IProveedorRepository

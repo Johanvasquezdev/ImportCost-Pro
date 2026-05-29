@@ -8,7 +8,7 @@ using Persistence.Context;
 namespace Persistence.Repositories;
 
 // Implementa las reglas de aplicacion para gestionar Pais y coordinar su persistencia.
-public class PaisApplicationRepository : Application.Contracts.Persistence.IPaisRepository
+public class PaisApplicationRepository : Application.Interfaces.IPaisRepository
 {
     private readonly AppDbContext _context;
 

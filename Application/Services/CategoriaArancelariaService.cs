@@ -1,5 +1,5 @@
 using Application.DTOs.CategoriasArancelarias;
-using Application.Contracts.Persistence;
+using Application.Interfaces;
 using Application.contracts;
 
 namespace Application.Services;

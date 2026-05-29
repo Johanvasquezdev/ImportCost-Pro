@@ -8,7 +8,7 @@ using Persistence.Context;
 namespace Persistence.Repositories;
 
 // Implementa las reglas de aplicacion para gestionar OrdenImportacion y coordinar su persistencia.
-public class OrdenImportacionApplicationRepository : Application.Contracts.Persistence.IOrdenImportacionRepository
+public class OrdenImportacionApplicationRepository : Application.Interfaces.IOrdenImportacionRepository
 {
     private readonly AppDbContext _context;
 

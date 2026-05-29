@@ -1,7 +1,7 @@
 using Application.Common;
 using Application.DTOs.OrdenesImportacion;
 
-namespace Application.Contracts.Persistence;
+namespace Application.Interfaces;
 
 // Define las operaciones de persistencia requeridas para gestionar OrdenImportacion desde la capa web.
 public interface IOrdenImportacionRepository

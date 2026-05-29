@@ -1,7 +1,7 @@
 using Application.Common;
 using Application.DTOs.Productos;
 
-namespace Application.Contracts.Persistence;
+namespace Application.Interfaces;
 
 // Define las operaciones de persistencia requeridas para gestionar Producto desde la capa web.
 public interface IProductoRepository

@@ -1,7 +1,7 @@
 using Application.Common;
 using Application.DTOs.LandedCost;
 
-namespace Application.Contracts.Persistence;
+namespace Application.Interfaces;
 
 // Define las operaciones de persistencia requeridas para gestionar LandedCost desde la capa web.
 public interface ILandedCostRepository

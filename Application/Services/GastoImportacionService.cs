@@ -1,5 +1,5 @@
 using Application.DTOs.GastosImportacion;
-using Application.Contracts.Persistence;
+using Application.Interfaces;
 using Application.contracts;
 
 namespace Application.Services;

@@ -1,7 +1,7 @@
 using Application.Common;
 using Application.DTOs.Paises;
 
-namespace Application.Contracts.Persistence;
+namespace Application.Interfaces;
 
 // Define las operaciones de persistencia requeridas para gestionar Pais desde la capa web.
 public interface IPaisRepository

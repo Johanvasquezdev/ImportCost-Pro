@@ -1,7 +1,7 @@
 using Application.Common;
 using Application.DTOs.TasasCambio;
 
-namespace Application.Contracts.Persistence;
+namespace Application.Interfaces;
 
 // Define las operaciones de persistencia requeridas para gestionar TasaCambio desde la capa web.
 public interface ITasaCambioRepository

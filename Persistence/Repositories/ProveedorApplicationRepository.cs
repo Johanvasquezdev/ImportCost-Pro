@@ -8,7 +8,7 @@ using Persistence.Context;
 namespace Persistence.Repositories;
 
 // Implementa las reglas de aplicacion para gestionar Proveedor y coordinar su persistencia.
-public class ProveedorApplicationRepository : Application.Contracts.Persistence.IProveedorRepository
+public class ProveedorApplicationRepository : Application.Interfaces.IProveedorRepository
 {
     private readonly AppDbContext _context;
 

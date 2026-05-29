@@ -8,7 +8,7 @@ using Persistence.Context;
 namespace Persistence.Repositories;
 
 // Implementa las reglas de aplicacion para gestionar DetalleProducto y coordinar su persistencia.
-public class DetalleProductoApplicationRepository : Application.Contracts.Persistence.IDetalleProductoRepository
+public class DetalleProductoApplicationRepository : Application.Interfaces.IDetalleProductoRepository
 {
     private readonly AppDbContext _context;
 

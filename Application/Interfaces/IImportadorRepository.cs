@@ -1,7 +1,7 @@
 using Application.Common;
 using Application.DTOs.Importadores;
 
-namespace Application.Contracts.Persistence;
+namespace Application.Interfaces;
 
 // Define las operaciones de persistencia requeridas para gestionar Importador desde la capa web.
 public interface IImportadorRepository

@@ -8,7 +8,7 @@ using Persistence.Context;
 namespace Persistence.Repositories;
 
 // Implementa las reglas de aplicacion para gestionar CategoriaArancelaria y coordinar su persistencia.
-public class CategoriaArancelariaApplicationRepository : Application.Contracts.Persistence.ICategoriaArancelariaRepository
+public class CategoriaArancelariaApplicationRepository : Application.Interfaces.ICategoriaArancelariaRepository
 {
     private readonly AppDbContext _context;
 
