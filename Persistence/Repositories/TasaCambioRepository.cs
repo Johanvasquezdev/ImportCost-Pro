@@ -8,11 +8,11 @@ using Persistence.Context;
 namespace Persistence.Repositories;
 
 // Implementa las reglas de aplicacion para gestionar TasaCambio y coordinar su persistencia.
-public class TasaCambioApplicationRepository : Application.Interfaces.ITasaCambioRepository
+public class TasaCambioRepository : Application.Interfaces.ITasaCambioRepository
 {
     private readonly AppDbContext _context;
 
-    public TasaCambioApplicationRepository(AppDbContext context)
+    public TasaCambioRepository(AppDbContext context)
     {
         _context = context;
     }

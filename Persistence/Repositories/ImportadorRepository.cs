@@ -8,11 +8,11 @@ using Persistence.Context;
 namespace Persistence.Repositories;
 
 // Implementa las reglas de aplicacion para gestionar Importador y coordinar su persistencia.
-public class ImportadorApplicationRepository : Application.Interfaces.IImportadorRepository
+public class ImportadorRepository : Application.Interfaces.IImportadorRepository
 {
     private readonly AppDbContext _context;
 
-    public ImportadorApplicationRepository(AppDbContext context)
+    public ImportadorRepository(AppDbContext context)
     {
         _context = context;
     }

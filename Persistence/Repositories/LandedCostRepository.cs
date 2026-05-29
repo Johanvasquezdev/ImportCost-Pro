@@ -8,12 +8,12 @@ using Persistence.Context;
 namespace Persistence.Repositories;
 
 // Implementa las reglas de aplicacion para gestionar LandedCost y coordinar su persistencia.
-public class LandedCostApplicationRepository : Application.Interfaces.ILandedCostRepository
+public class LandedCostRepository : Application.Interfaces.ILandedCostRepository
 {
     private readonly AppDbContext _context;
     private readonly Application.Interfaces.ITasaCambioRepository _tasaCambioRepository;
 
-    public LandedCostApplicationRepository(AppDbContext context, Application.Interfaces.ITasaCambioRepository tasaCambioRepository)
+    public LandedCostRepository(AppDbContext context, Application.Interfaces.ITasaCambioRepository tasaCambioRepository)
     {
         _context = context;
         _tasaCambioRepository = tasaCambioRepository;

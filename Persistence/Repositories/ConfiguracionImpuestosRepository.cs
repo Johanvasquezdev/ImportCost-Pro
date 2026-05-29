@@ -8,11 +8,11 @@ using Persistence.Context;
 namespace Persistence.Repositories;
 
 // Implementa las reglas de aplicacion para gestionar ConfiguracionImpuestos y coordinar su persistencia.
-public class ConfiguracionImpuestosApplicationRepository : Application.Interfaces.IConfiguracionImpuestosRepository
+public class ConfiguracionImpuestosRepository : Application.Interfaces.IConfiguracionImpuestosRepository
 {
     private readonly AppDbContext _context;
 
-    public ConfiguracionImpuestosApplicationRepository(AppDbContext context)
+    public ConfiguracionImpuestosRepository(AppDbContext context)
     {
         _context = context;
     }

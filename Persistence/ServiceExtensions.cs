@@ -29,18 +29,18 @@ public static class ServiceExtensions
         services.AddDbContext<AppDbContext>(options =>
             options.UseSqlServer(connectionString));
 
-        services.AddScoped<AppPaisRepository, PaisApplicationRepository>();
-        services.AddScoped<AppMonedaRepository, MonedaApplicationRepository>();
-        services.AddScoped<AppImportadorRepository, ImportadorApplicationRepository>();
-        services.AddScoped<AppProveedorRepository, ProveedorApplicationRepository>();
-        services.AddScoped<AppProductoRepository, ProductoApplicationRepository>();
-        services.AddScoped<AppCategoriaArancelariaRepository, CategoriaArancelariaApplicationRepository>();
-        services.AddScoped<AppTasaCambioRepository, TasaCambioApplicationRepository>();
-        services.AddScoped<AppOrdenImportacionRepository, OrdenImportacionApplicationRepository>();
-        services.AddScoped<AppDetalleProductoRepository, DetalleProductoApplicationRepository>();
-        services.AddScoped<AppGastoImportacionRepository, GastoImportacionApplicationRepository>();
-        services.AddScoped<AppConfiguracionImpuestosRepository, ConfiguracionImpuestosApplicationRepository>();
-        services.AddScoped<AppLandedCostRepository, LandedCostApplicationRepository>();
+        services.AddScoped<AppPaisRepository, PaisRepository>();
+        services.AddScoped<AppMonedaRepository, MonedaRepository>();
+        services.AddScoped<AppImportadorRepository, ImportadorRepository>();
+        services.AddScoped<AppProveedorRepository, ProveedorRepository>();
+        services.AddScoped<AppProductoRepository, ProductoRepository>();
+        services.AddScoped<AppCategoriaArancelariaRepository, CategoriaArancelariaRepository>();
+        services.AddScoped<AppTasaCambioRepository, TasaCambioRepository>();
+        services.AddScoped<AppOrdenImportacionRepository, OrdenImportacionRepository>();
+        services.AddScoped<AppDetalleProductoRepository, DetalleProductoRepository>();
+        services.AddScoped<AppGastoImportacionRepository, GastoImportacionRepository>();
+        services.AddScoped<AppConfiguracionImpuestosRepository, ConfiguracionImpuestosRepository>();
+        services.AddScoped<AppLandedCostRepository, LandedCostRepository>();
 
         return services;
     }

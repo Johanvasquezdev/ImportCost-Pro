@@ -8,11 +8,11 @@ using Persistence.Context;
 namespace Persistence.Repositories;
 
 // Implementa las reglas de aplicacion para gestionar Moneda y coordinar su persistencia.
-public class MonedaApplicationRepository : Application.Interfaces.IMonedaRepository
+public class MonedaRepository : Application.Interfaces.IMonedaRepository
 {
     private readonly AppDbContext _context;
 
-    public MonedaApplicationRepository(AppDbContext context)
+    public MonedaRepository(AppDbContext context)
     {
         _context = context;
     }
