@@ -1,3 +1,2 @@
-﻿global using Application.Common;
-global using Persistence.Common;
+global using Application.Common;
 

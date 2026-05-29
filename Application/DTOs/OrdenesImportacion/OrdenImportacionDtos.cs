@@ -1,5 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
-using Persistence.Common;
+using System.ComponentModel.DataAnnotations;
+using Application.Common;
 
 namespace Application.DTOs.OrdenesImportacion;
 
