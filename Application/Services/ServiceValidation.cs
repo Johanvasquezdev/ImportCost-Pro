@@ -1,46 +1,24 @@
-using System.ComponentModel.DataAnnotations;
+using System.Net.Mail;
 
 namespace Application.Services;
 
 // Centraliza validaciones comunes para que los servicios de aplicacion no deleguen datos invalidos a persistencia.
 internal static class ServiceValidation
 {
-    // Valida un DTO usando DataAnnotations y devuelve el primer error encontrado.
+    // Valida que el objeto de entrada exista antes de revisar sus reglas especificas.
     public static ServiceResult<T>? ValidateDto<T>(object? dto)
     {
-        if (dto is null)
-        {
-            return ServiceResult<T>.Fail("Los datos recibidos son requeridos.");
-        }
-
-        var context = new ValidationContext(dto);
-        var results = new List<ValidationResult>();
-        if (Validator.TryValidateObject(dto, context, results, validateAllProperties: true))
-        {
-            return null;
-        }
-
-        var message = results.FirstOrDefault()?.ErrorMessage ?? "Los datos recibidos no son validos.";
-        return ServiceResult<T>.Fail(message);
+        return dto is null
+            ? ServiceResult<T>.Fail("Los datos recibidos son requeridos.")
+            : null;
     }
 
-    // Valida un DTO sin resultado generico usando DataAnnotations.
+    // Valida que el objeto de entrada exista en operaciones sin resultado generico.
     public static ServiceResult? ValidateDto(object? dto)
     {
-        if (dto is null)
-        {
-            return ServiceResult.Fail("Los datos recibidos son requeridos.");
-        }
-
-        var context = new ValidationContext(dto);
-        var results = new List<ValidationResult>();
-        if (Validator.TryValidateObject(dto, context, results, validateAllProperties: true))
-        {
-            return null;
-        }
-
-        var message = results.FirstOrDefault()?.ErrorMessage ?? "Los datos recibidos no son validos.";
-        return ServiceResult.Fail(message);
+        return dto is null
+            ? ServiceResult.Fail("Los datos recibidos son requeridos.")
+            : null;
     }
 
     // Valida que un identificador recibido por un caso de uso sea positivo.
@@ -57,6 +35,71 @@ internal static class ServiceValidation
         return id > 0
             ? null
             : ServiceResult.Fail($"El identificador de {entityName} debe ser mayor que 0.");
+    }
+
+    // Valida que un texto requerido tenga contenido visible.
+    public static ServiceResult<T>? ValidateRequiredString<T>(string? value, string fieldName)
+    {
+        return string.IsNullOrWhiteSpace(value)
+            ? ServiceResult<T>.Fail($"{fieldName} es requerido.")
+            : null;
+    }
+
+    // Valida que un texto no exceda la longitud maxima permitida.
+    public static ServiceResult<T>? ValidateMaxLength<T>(string? value, int maxLength, string fieldName)
+    {
+        return string.IsNullOrEmpty(value) || value.Length <= maxLength
+            ? null
+            : ServiceResult<T>.Fail($"{fieldName} no puede superar {maxLength} caracteres.");
+    }
+
+    // Valida que un texto tenga una longitud visible dentro del rango esperado.
+    public static ServiceResult<T>? ValidateLengthBetween<T>(string? value, int minLength, int maxLength, string fieldName)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return null;
+        }
+
+        var length = value.Trim().Length;
+        return length >= minLength && length <= maxLength
+            ? null
+            : ServiceResult<T>.Fail($"{fieldName} debe tener entre {minLength} y {maxLength} caracteres.");
+    }
+
+    // Valida que un texto tenga exactamente la longitud esperada.
+    public static ServiceResult<T>? ValidateExactLength<T>(string? value, int length, string fieldName)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return null;
+        }
+
+        return value.Trim().Length == length
+            ? null
+            : ServiceResult<T>.Fail($"{fieldName} debe tener exactamente {length} caracteres.");
+    }
+
+    // Valida que un correo opcional tenga un formato aceptable cuando viene informado.
+    public static ServiceResult<T>? ValidateEmail<T>(string? value, string fieldName)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return null;
+        }
+
+        try
+        {
+            var email = value.Trim();
+            var address = new MailAddress(email);
+            return address.Address.Equals(email, StringComparison.OrdinalIgnoreCase)
+                ? null
+                : ServiceResult<T>.Fail($"{fieldName} no tiene un formato valido.");
+        }
+        catch (FormatException)
+        {
+            return ServiceResult<T>.Fail($"{fieldName} no tiene un formato valido.");
+        }
     }
 
     // Valida que un valor decimal sea mayor que cero.

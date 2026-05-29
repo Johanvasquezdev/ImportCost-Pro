@@ -18,6 +18,12 @@ public class PaisService : IPaisService
     public Task<ServiceResult<PaisSelectDto>> CrearAsync(PaisCreateDto dto)
     {
         var validation = ServiceValidation.ValidateDto<PaisSelectDto>(dto);
+        if (validation is not null)
+        {
+            return Task.FromResult(validation);
+        }
+
+        validation = ValidatePais(dto.Nombre, dto.CodigoISO);
         return validation is not null ? Task.FromResult(validation) : _repository.CrearAsync(dto);
     }
 
@@ -29,7 +35,14 @@ public class PaisService : IPaisService
             return Task.FromResult(ServiceResult<PaisSelectDto>.Fail("Los datos recibidos son requeridos."));
         }
 
-        var validation = ServiceValidation.ValidateId<PaisSelectDto>(dto.Id, "pais") ?? ServiceValidation.ValidateDto<PaisSelectDto>(dto);
+        var validation = ServiceValidation.ValidateId<PaisSelectDto>(dto.Id, "pais") ??
+            ServiceValidation.ValidateDto<PaisSelectDto>(dto);
+        if (validation is not null)
+        {
+            return Task.FromResult(validation);
+        }
+
+        validation = ValidatePais(dto.Nombre, dto.CodigoISO);
         return validation is not null ? Task.FromResult(validation) : _repository.ActualizarAsync(dto);
     }
 
@@ -49,4 +62,13 @@ public class PaisService : IPaisService
 
     public Task<ServiceResult<IEnumerable<PaisSelectDto>>> ObtenerActivosAsync() => _repository.ObtenerActivosAsync();
     public Task<ServiceResult<IEnumerable<PaisSelectDto>>> ObtenerTodosAsync() => _repository.ObtenerTodosAsync();
+
+    // Valida nombre y codigo ISO requeridos para mantener el catalogo de paises.
+    private static ServiceResult<PaisSelectDto>? ValidatePais(string nombre, string codigoIso)
+    {
+        return ServiceValidation.ValidateRequiredString<PaisSelectDto>(nombre, "El nombre del pais") ??
+            ServiceValidation.ValidateMaxLength<PaisSelectDto>(nombre, 100, "El nombre del pais") ??
+            ServiceValidation.ValidateRequiredString<PaisSelectDto>(codigoIso, "El codigo ISO") ??
+            ServiceValidation.ValidateLengthBetween<PaisSelectDto>(codigoIso, 2, 3, "El codigo ISO");
+    }
 }

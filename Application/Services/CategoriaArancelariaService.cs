@@ -23,7 +23,7 @@ public class CategoriaArancelariaService : ICategoriaArancelariaService
             return Task.FromResult(validation);
         }
 
-        validation = ValidatePercentages(dto.PorcentajeArancel, dto.PorcentajeITBIS, dto.PorcentajeImpuestoSelectivo);
+        validation = ValidateCategoria(dto.Nombre, dto.Codigo, dto.PorcentajeArancel, dto.PorcentajeITBIS, dto.PorcentajeImpuestoSelectivo);
         return validation is not null ? Task.FromResult(validation) : _repository.CrearAsync(dto);
     }
 
@@ -37,7 +37,7 @@ public class CategoriaArancelariaService : ICategoriaArancelariaService
 
         var validation = ServiceValidation.ValidateId<CategoriaArancelariaSelectDto>(dto.Id, "categoria arancelaria") ??
             ServiceValidation.ValidateDto<CategoriaArancelariaSelectDto>(dto);
-        validation ??= ValidatePercentages(dto.PorcentajeArancel, dto.PorcentajeITBIS, dto.PorcentajeImpuestoSelectivo);
+        validation ??= ValidateCategoria(dto.Nombre, dto.Codigo, dto.PorcentajeArancel, dto.PorcentajeITBIS, dto.PorcentajeImpuestoSelectivo);
 
         return validation is not null ? Task.FromResult(validation) : _repository.ActualizarAsync(dto);
     }
@@ -59,10 +59,14 @@ public class CategoriaArancelariaService : ICategoriaArancelariaService
     public Task<ServiceResult<IEnumerable<CategoriaArancelariaSelectDto>>> ObtenerActivasAsync() => _repository.ObtenerActivasAsync();
     public Task<ServiceResult<IEnumerable<CategoriaArancelariaSelectDto>>> ObtenerTodasAsync() => _repository.ObtenerTodasAsync();
 
-    // Valida los porcentajes fiscales visibles antes de enviarlos a persistencia.
-    private static ServiceResult<CategoriaArancelariaSelectDto>? ValidatePercentages(decimal arancel, decimal itbis, decimal selectivo)
+    // Valida descripcion, codigo y porcentajes fiscales visibles antes de enviarlos a persistencia.
+    private static ServiceResult<CategoriaArancelariaSelectDto>? ValidateCategoria(string nombre, string codigo, decimal arancel, decimal itbis, decimal selectivo)
     {
-        return ServiceValidation.ValidatePercentage<CategoriaArancelariaSelectDto>(arancel, "El porcentaje de arancel") ??
+        return ServiceValidation.ValidateRequiredString<CategoriaArancelariaSelectDto>(nombre, "El nombre") ??
+            ServiceValidation.ValidateMaxLength<CategoriaArancelariaSelectDto>(nombre, 150, "El nombre") ??
+            ServiceValidation.ValidateRequiredString<CategoriaArancelariaSelectDto>(codigo, "El codigo") ??
+            ServiceValidation.ValidateMaxLength<CategoriaArancelariaSelectDto>(codigo, 30, "El codigo") ??
+            ServiceValidation.ValidatePercentage<CategoriaArancelariaSelectDto>(arancel, "El porcentaje de arancel") ??
             ServiceValidation.ValidatePercentage<CategoriaArancelariaSelectDto>(itbis, "El porcentaje de ITBIS") ??
             ServiceValidation.ValidatePercentage<CategoriaArancelariaSelectDto>(selectivo, "El porcentaje de impuesto selectivo");
     }

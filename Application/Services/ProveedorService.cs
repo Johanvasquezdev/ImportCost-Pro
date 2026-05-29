@@ -23,7 +23,7 @@ public class ProveedorService : IProveedorService
             return Task.FromResult(validation);
         }
 
-        validation = ValidateRelaciones(dto.PaisId, dto.MonedaId);
+        validation = ValidateProveedor(dto.Nombre, dto.PaisId, dto.MonedaId, dto.Contacto, dto.Email, dto.Telefono);
         return validation is not null ? Task.FromResult(validation) : _repository.CrearAsync(dto);
     }
 
@@ -42,7 +42,7 @@ public class ProveedorService : IProveedorService
             return Task.FromResult(validation);
         }
 
-        validation = ValidateRelaciones(dto.PaisId, dto.MonedaId);
+        validation = ValidateProveedor(dto.Nombre, dto.PaisId, dto.MonedaId, dto.Contacto, dto.Email, dto.Telefono);
         return validation is not null ? Task.FromResult(validation) : _repository.ActualizarAsync(dto);
     }
 
@@ -63,10 +63,16 @@ public class ProveedorService : IProveedorService
     public Task<ServiceResult<IEnumerable<ProveedorSelectDto>>> ObtenerActivosAsync() => _repository.ObtenerActivosAsync();
     public Task<ServiceResult<IEnumerable<ProveedorSelectDto>>> ObtenerTodosAsync() => _repository.ObtenerTodosAsync();
 
-    // Valida las relaciones requeridas para crear o actualizar proveedores.
-    private static ServiceResult<ProveedorSelectDto>? ValidateRelaciones(int paisId, int monedaId)
+    // Valida datos comerciales, relaciones y contacto del proveedor antes de persistirlo.
+    private static ServiceResult<ProveedorSelectDto>? ValidateProveedor(string nombre, int paisId, int monedaId, string? contacto, string? email, string? telefono)
     {
-        return ServiceValidation.ValidateId<ProveedorSelectDto>(paisId, "pais de origen") ??
-            ServiceValidation.ValidateId<ProveedorSelectDto>(monedaId, "moneda principal");
+        return ServiceValidation.ValidateRequiredString<ProveedorSelectDto>(nombre, "El nombre del proveedor") ??
+            ServiceValidation.ValidateMaxLength<ProveedorSelectDto>(nombre, 150, "El nombre del proveedor") ??
+            ServiceValidation.ValidateId<ProveedorSelectDto>(paisId, "pais de origen") ??
+            ServiceValidation.ValidateId<ProveedorSelectDto>(monedaId, "moneda principal") ??
+            ServiceValidation.ValidateMaxLength<ProveedorSelectDto>(contacto, 100, "El contacto") ??
+            ServiceValidation.ValidateMaxLength<ProveedorSelectDto>(email, 150, "El email") ??
+            ServiceValidation.ValidateEmail<ProveedorSelectDto>(email, "El email") ??
+            ServiceValidation.ValidateMaxLength<ProveedorSelectDto>(telefono, 20, "El telefono");
     }
 }

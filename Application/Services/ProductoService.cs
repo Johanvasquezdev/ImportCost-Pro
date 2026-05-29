@@ -23,7 +23,7 @@ public class ProductoService : IProductoService
             return Task.FromResult(validation);
         }
 
-        validation = ValidateProducto(dto.CategoriaArancelariaId, dto.Peso, dto.Largo, dto.Ancho, dto.Alto, dto.UnidadMedida);
+        validation = ValidateProducto(dto.Nombre, dto.Codigo, dto.Descripcion, dto.CategoriaArancelariaId, dto.Peso, dto.Largo, dto.Ancho, dto.Alto, dto.UnidadMedida);
         return validation is not null ? Task.FromResult(validation) : _repository.CrearAsync(dto);
     }
 
@@ -42,7 +42,7 @@ public class ProductoService : IProductoService
             return Task.FromResult(validation);
         }
 
-        validation = ValidateProducto(dto.CategoriaArancelariaId, dto.Peso, dto.Largo, dto.Ancho, dto.Alto, dto.UnidadMedida);
+        validation = ValidateProducto(dto.Nombre, dto.Codigo, dto.Descripcion, dto.CategoriaArancelariaId, dto.Peso, dto.Largo, dto.Ancho, dto.Alto, dto.UnidadMedida);
         return validation is not null ? Task.FromResult(validation) : _repository.ActualizarAsync(dto);
     }
 
@@ -63,15 +63,20 @@ public class ProductoService : IProductoService
     public Task<ServiceResult<IEnumerable<ProductoSelectDto>>> ObtenerActivosAsync() => _repository.ObtenerActivosAsync();
     public Task<ServiceResult<IEnumerable<ProductoSelectDto>>> ObtenerTodosAsync() => _repository.ObtenerTodosAsync();
 
-    // Valida categoria, dimensiones y unidad de medida antes de persistir el producto.
-    private static ServiceResult<ProductoSelectDto>? ValidateProducto(int categoriaArancelariaId, decimal peso, decimal? largo, decimal? ancho, decimal? alto, UnidadMedida unidadMedida)
+    // Valida datos de catalogo, categoria, dimensiones y unidad de medida antes de persistir el producto.
+    private static ServiceResult<ProductoSelectDto>? ValidateProducto(string nombre, string codigo, string? descripcion, int categoriaArancelariaId, decimal peso, decimal? largo, decimal? ancho, decimal? alto, UnidadMedida unidadMedida)
     {
         if (!Enum.IsDefined(unidadMedida))
         {
             return ServiceResult<ProductoSelectDto>.Fail("La unidad de medida seleccionada no es valida.");
         }
 
-        return ServiceValidation.ValidateId<ProductoSelectDto>(categoriaArancelariaId, "categoria arancelaria") ??
+        return ServiceValidation.ValidateRequiredString<ProductoSelectDto>(nombre, "El nombre del producto") ??
+            ServiceValidation.ValidateMaxLength<ProductoSelectDto>(nombre, 200, "El nombre del producto") ??
+            ServiceValidation.ValidateRequiredString<ProductoSelectDto>(codigo, "El codigo o referencia") ??
+            ServiceValidation.ValidateMaxLength<ProductoSelectDto>(codigo, 50, "El codigo o referencia") ??
+            ServiceValidation.ValidateMaxLength<ProductoSelectDto>(descripcion, 500, "La descripcion") ??
+            ServiceValidation.ValidateId<ProductoSelectDto>(categoriaArancelariaId, "categoria arancelaria") ??
             ServiceValidation.ValidateNonNegative<ProductoSelectDto>(peso, "El peso") ??
             ServiceValidation.ValidateNonNegative<ProductoSelectDto>(largo, "El largo") ??
             ServiceValidation.ValidateNonNegative<ProductoSelectDto>(ancho, "El ancho") ??

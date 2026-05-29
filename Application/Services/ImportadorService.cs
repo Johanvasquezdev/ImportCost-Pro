@@ -18,6 +18,12 @@ public class ImportadorService : IImportadorService
     public Task<ServiceResult<ImportadorSelectDto>> CrearAsync(ImportadorCreateDto dto)
     {
         var validation = ServiceValidation.ValidateDto<ImportadorSelectDto>(dto);
+        if (validation is not null)
+        {
+            return Task.FromResult(validation);
+        }
+
+        validation = ValidateImportador(dto.Nombre, dto.RNC, dto.Telefono, dto.Email, dto.Direccion);
         return validation is not null ? Task.FromResult(validation) : _repository.CrearAsync(dto);
     }
 
@@ -31,6 +37,12 @@ public class ImportadorService : IImportadorService
 
         var validation = ServiceValidation.ValidateId<ImportadorSelectDto>(dto.Id, "importador") ??
             ServiceValidation.ValidateDto<ImportadorSelectDto>(dto);
+        if (validation is not null)
+        {
+            return Task.FromResult(validation);
+        }
+
+        validation = ValidateImportador(dto.Nombre, dto.RNC, dto.Telefono, dto.Email, dto.Direccion);
 
         return validation is not null ? Task.FromResult(validation) : _repository.ActualizarAsync(dto);
     }
@@ -51,4 +63,17 @@ public class ImportadorService : IImportadorService
 
     public Task<ServiceResult<IEnumerable<ImportadorSelectDto>>> ObtenerActivosAsync() => _repository.ObtenerActivosAsync();
     public Task<ServiceResult<IEnumerable<ImportadorSelectDto>>> ObtenerTodosAsync() => _repository.ObtenerTodosAsync();
+
+    // Valida los campos fiscales y de contacto del importador antes de persistirlos.
+    private static ServiceResult<ImportadorSelectDto>? ValidateImportador(string nombre, string rnc, string? telefono, string? email, string? direccion)
+    {
+        return ServiceValidation.ValidateRequiredString<ImportadorSelectDto>(nombre, "El nombre del importador") ??
+            ServiceValidation.ValidateMaxLength<ImportadorSelectDto>(nombre, 150, "El nombre del importador") ??
+            ServiceValidation.ValidateRequiredString<ImportadorSelectDto>(rnc, "El RNC o identificacion fiscal") ??
+            ServiceValidation.ValidateMaxLength<ImportadorSelectDto>(rnc, 20, "El RNC o identificacion fiscal") ??
+            ServiceValidation.ValidateMaxLength<ImportadorSelectDto>(telefono, 20, "El telefono") ??
+            ServiceValidation.ValidateMaxLength<ImportadorSelectDto>(email, 150, "El email") ??
+            ServiceValidation.ValidateEmail<ImportadorSelectDto>(email, "El email") ??
+            ServiceValidation.ValidateMaxLength<ImportadorSelectDto>(direccion, 200, "La direccion");
+    }
 }

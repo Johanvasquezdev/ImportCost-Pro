@@ -17,7 +17,13 @@ public class MonedaService : IMonedaService
     // Valida los datos de entrada y normaliza el codigo ISO antes de crear la moneda.
     public Task<ServiceResult<MonedaSelectDto>> CrearAsync(MonedaCreateDto dto)
     {
-        var validation = ServiceValidation.ValidateDto<MonedaSelectDto>(dto) ?? ValidateCodigoIso(dto.CodigoISO);
+        var validation = ServiceValidation.ValidateDto<MonedaSelectDto>(dto);
+        if (validation is not null)
+        {
+            return Task.FromResult(validation);
+        }
+
+        validation = ValidateMoneda(dto.Nombre, dto.CodigoISO, dto.Simbolo);
         return validation is not null ? Task.FromResult(validation) : _repository.CrearAsync(dto);
     }
 
@@ -30,8 +36,13 @@ public class MonedaService : IMonedaService
         }
 
         var validation = ServiceValidation.ValidateId<MonedaSelectDto>(dto.Id, "moneda") ??
-            ServiceValidation.ValidateDto<MonedaSelectDto>(dto) ??
-            ValidateCodigoIso(dto.CodigoISO);
+            ServiceValidation.ValidateDto<MonedaSelectDto>(dto);
+        if (validation is not null)
+        {
+            return Task.FromResult(validation);
+        }
+
+        validation = ValidateMoneda(dto.Nombre, dto.CodigoISO, dto.Simbolo);
 
         return validation is not null ? Task.FromResult(validation) : _repository.ActualizarAsync(dto);
     }
@@ -54,11 +65,14 @@ public class MonedaService : IMonedaService
     public Task<ServiceResult<IEnumerable<MonedaSelectDto>>> ObtenerTodas() => _repository.ObtenerTodas();
     public Task<ServiceResult<MonedaSelectDto>> ObtenerMonedaLocalAsync() => _repository.ObtenerMonedaLocalAsync();
 
-    // Garantiza la regla ISO de exactamente tres caracteres visibles.
-    private static ServiceResult<MonedaSelectDto>? ValidateCodigoIso(string codigoIso)
+    // Valida nombre, simbolo y regla ISO de exactamente tres caracteres visibles.
+    private static ServiceResult<MonedaSelectDto>? ValidateMoneda(string nombre, string codigoIso, string simbolo)
     {
-        return codigoIso.Trim().Length == 3
-            ? null
-            : ServiceResult<MonedaSelectDto>.Fail("El codigo ISO de la moneda debe tener exactamente 3 caracteres.");
+        return ServiceValidation.ValidateRequiredString<MonedaSelectDto>(nombre, "El nombre de la moneda") ??
+            ServiceValidation.ValidateMaxLength<MonedaSelectDto>(nombre, 100, "El nombre de la moneda") ??
+            ServiceValidation.ValidateRequiredString<MonedaSelectDto>(codigoIso, "El codigo ISO de la moneda") ??
+            ServiceValidation.ValidateExactLength<MonedaSelectDto>(codigoIso, 3, "El codigo ISO de la moneda") ??
+            ServiceValidation.ValidateRequiredString<MonedaSelectDto>(simbolo, "El simbolo") ??
+            ServiceValidation.ValidateMaxLength<MonedaSelectDto>(simbolo, 10, "El simbolo");
     }
 }
