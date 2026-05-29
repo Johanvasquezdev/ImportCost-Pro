@@ -7,7 +7,6 @@ namespace Application.DTOs.OrdenesImportacion;
 public class OrdenImportacionSelectDto
 {
     [Required(ErrorMessage = "El identificador de la orden es requerido.")]
-    [Range(1, int.MaxValue, ErrorMessage = "El identificador de la orden debe ser mayor que 0.")]
     public int Id { get; set; }
 
     [Required(ErrorMessage = "El número de orden es requerido.")]
@@ -33,7 +32,6 @@ public class OrdenImportacionSelectDto
     [Required(ErrorMessage = "La fecha de la orden es requerida.")]
     public DateTime FechaOrden { get; set; }
 
-    [Range(0, double.MaxValue, ErrorMessage = "El total FOB debe ser mayor o igual que 0.")]
     public decimal FOBTotal { get; set; }
 
     [Required(ErrorMessage = "El estado de la orden es requerido.")]

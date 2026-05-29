@@ -7,7 +7,6 @@ namespace Application.DTOs.Productos;
 public class ProductoSelectDto
 {
     [Required(ErrorMessage = "El identificador del producto es requerido.")]
-    [Range(1, int.MaxValue, ErrorMessage = "El identificador del producto debe ser mayor que 0.")]
     public int Id { get; set; }
 
     [Required(ErrorMessage = "El nombre del producto es requerido.")]
@@ -18,16 +17,12 @@ public class ProductoSelectDto
     [StringLength(50, ErrorMessage = "El código no puede superar 50 caracteres.")]
     public string Codigo { get; set; } = string.Empty;
 
-    [Range(0, double.MaxValue, ErrorMessage = "El peso debe ser mayor o igual que 0.")]
     public decimal Peso { get; set; }
 
-    [Range(0, double.MaxValue, ErrorMessage = "El largo debe ser mayor o igual que 0.")]
     public decimal? Largo { get; set; }
 
-    [Range(0, double.MaxValue, ErrorMessage = "El ancho debe ser mayor o igual que 0.")]
     public decimal? Ancho { get; set; }
 
-    [Range(0, double.MaxValue, ErrorMessage = "El alto debe ser mayor o igual que 0.")]
     public decimal? Alto { get; set; }
 
     [Required(ErrorMessage = "La unidad de medida es requerida.")]
@@ -59,19 +54,15 @@ public class ProductoCreateDto
     [Display(Name = "Unidad de medida")]
     public UnidadMedida UnidadMedida { get; set; }
 
-    [Range(0, double.MaxValue, ErrorMessage = "El peso debe ser mayor o igual que 0.")]
     [Display(Name = "Peso (kg)")]
     public decimal Peso { get; set; }
 
-    [Range(0, double.MaxValue, ErrorMessage = "El largo debe ser mayor o igual que 0.")]
     [Display(Name = "Largo (cm)")]
     public decimal? Largo { get; set; }
 
-    [Range(0, double.MaxValue, ErrorMessage = "El ancho debe ser mayor o igual que 0.")]
     [Display(Name = "Ancho (cm)")]
     public decimal? Ancho { get; set; }
 
-    [Range(0, double.MaxValue, ErrorMessage = "El alto debe ser mayor o igual que 0.")]
     [Display(Name = "Alto (cm)")]
     public decimal? Alto { get; set; }
 
@@ -106,19 +97,15 @@ public class ProductoEditDto
     [Display(Name = "Unidad de medida")]
     public UnidadMedida UnidadMedida { get; set; }
 
-    [Range(0, double.MaxValue)]
     [Display(Name = "Peso (kg)")]
     public decimal Peso { get; set; }
 
-    [Range(0, double.MaxValue)]
     [Display(Name = "Largo (cm)")]
     public decimal? Largo { get; set; }
 
-    [Range(0, double.MaxValue)]
     [Display(Name = "Ancho (cm)")]
     public decimal? Ancho { get; set; }
 
-    [Range(0, double.MaxValue)]
     [Display(Name = "Alto (cm)")]
     public decimal? Alto { get; set; }
 

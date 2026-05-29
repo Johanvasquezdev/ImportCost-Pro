@@ -20,6 +20,15 @@ public class ConfiguracionImpuestosService : IConfiguracionImpuestosService
     public Task<ServiceResult<ConfiguracionImpuestosSelectDto>> GuardarAsync(ConfiguracionImpuestosCreateDto dto)
     {
         var validation = ServiceValidation.ValidateDto<ConfiguracionImpuestosSelectDto>(dto);
+        if (validation is not null)
+        {
+            return Task.FromResult(validation);
+        }
+
+        validation = ServiceValidation.ValidatePercentage<ConfiguracionImpuestosSelectDto>(dto.PorcentajeTasaServicioAduanal, "El porcentaje de tasa de servicio aduanal") ??
+            ServiceValidation.ValidatePercentage<ConfiguracionImpuestosSelectDto>(dto.PorcentajeITBISDefecto, "El porcentaje de ITBIS por defecto") ??
+            ServiceValidation.ValidatePercentage<ConfiguracionImpuestosSelectDto>(dto.PorcentajeArancelDefecto, "El porcentaje de arancel por defecto");
+
         return validation is not null ? Task.FromResult(validation) : _repository.GuardarAsync(dto);
     }
 }

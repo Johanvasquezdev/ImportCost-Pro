@@ -7,7 +7,6 @@ namespace Application.DTOs.GastosImportacion;
 public class GastoImportacionSelectDto
 {
     [Required(ErrorMessage = "El identificador del gasto es requerido.")]
-    [Range(1, int.MaxValue, ErrorMessage = "El identificador del gasto debe ser mayor que 0.")]
     public int Id { get; set; }
 
     [Required(ErrorMessage = "El tipo de gasto es requerido.")]
@@ -18,7 +17,6 @@ public class GastoImportacionSelectDto
     [StringLength(100, ErrorMessage = "El nombre de la moneda no puede superar 100 caracteres.")]
     public string MonedaNombre { get; set; } = string.Empty;
 
-    [Range(0.01, double.MaxValue, ErrorMessage = "El monto debe ser mayor que 0.")]
     public decimal Monto { get; set; }
 
     [Required(ErrorMessage = "La fecha es requerida.")]
@@ -43,7 +41,6 @@ public class GastoImportacionCreateDto
     public int MonedaId { get; set; }
 
     [Required(ErrorMessage = "El monto es requerido.")]
-    [Range(0.01, double.MaxValue, ErrorMessage = "El monto debe ser mayor que 0.")]
     [Display(Name = "Monto")]
     public decimal Monto { get; set; }
 
@@ -63,7 +60,6 @@ public class GastoImportacionEditDto
     public int Id { get; set; }
 
     [Required(ErrorMessage = "El monto es requerido.")]
-    [Range(0.01, double.MaxValue, ErrorMessage = "El monto debe ser mayor que 0.")]
     [Display(Name = "Monto")]
     public decimal Monto { get; set; }
 

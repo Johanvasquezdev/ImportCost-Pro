@@ -18,6 +18,12 @@ public class CategoriaArancelariaService : ICategoriaArancelariaService
     public Task<ServiceResult<CategoriaArancelariaSelectDto>> CrearAsync(CategoriaArancelariaCreateDto dto)
     {
         var validation = ServiceValidation.ValidateDto<CategoriaArancelariaSelectDto>(dto);
+        if (validation is not null)
+        {
+            return Task.FromResult(validation);
+        }
+
+        validation = ValidatePercentages(dto.PorcentajeArancel, dto.PorcentajeITBIS, dto.PorcentajeImpuestoSelectivo);
         return validation is not null ? Task.FromResult(validation) : _repository.CrearAsync(dto);
     }
 
@@ -31,6 +37,7 @@ public class CategoriaArancelariaService : ICategoriaArancelariaService
 
         var validation = ServiceValidation.ValidateId<CategoriaArancelariaSelectDto>(dto.Id, "categoria arancelaria") ??
             ServiceValidation.ValidateDto<CategoriaArancelariaSelectDto>(dto);
+        validation ??= ValidatePercentages(dto.PorcentajeArancel, dto.PorcentajeITBIS, dto.PorcentajeImpuestoSelectivo);
 
         return validation is not null ? Task.FromResult(validation) : _repository.ActualizarAsync(dto);
     }
@@ -51,4 +58,12 @@ public class CategoriaArancelariaService : ICategoriaArancelariaService
 
     public Task<ServiceResult<IEnumerable<CategoriaArancelariaSelectDto>>> ObtenerActivasAsync() => _repository.ObtenerActivasAsync();
     public Task<ServiceResult<IEnumerable<CategoriaArancelariaSelectDto>>> ObtenerTodasAsync() => _repository.ObtenerTodasAsync();
+
+    // Valida los porcentajes fiscales visibles antes de enviarlos a persistencia.
+    private static ServiceResult<CategoriaArancelariaSelectDto>? ValidatePercentages(decimal arancel, decimal itbis, decimal selectivo)
+    {
+        return ServiceValidation.ValidatePercentage<CategoriaArancelariaSelectDto>(arancel, "El porcentaje de arancel") ??
+            ServiceValidation.ValidatePercentage<CategoriaArancelariaSelectDto>(itbis, "El porcentaje de ITBIS") ??
+            ServiceValidation.ValidatePercentage<CategoriaArancelariaSelectDto>(selectivo, "El porcentaje de impuesto selectivo");
+    }
 }

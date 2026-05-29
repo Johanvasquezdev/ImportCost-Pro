@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace Application.DTOs.Paises;
 
@@ -6,7 +6,6 @@ namespace Application.DTOs.Paises;
 public class PaisSelectDto
 {
     [Required(ErrorMessage = "El identificador del país es requerido.")]
-    [Range(1, int.MaxValue, ErrorMessage = "El identificador del país debe ser mayor que 0.")]
     public int Id { get; set; }
 
     [Required(ErrorMessage = "El nombre del país es requerido.")]

@@ -19,7 +19,12 @@ public class DetalleProductoService : IDetalleProductoService
     {
         var validation = ServiceValidation.ValidateId<DetalleProductoSelectDto>(ordenId, "orden") ??
             ServiceValidation.ValidateDto<DetalleProductoSelectDto>(dto);
+        if (validation is not null)
+        {
+            return Task.FromResult(validation);
+        }
 
+        validation = ValidateDetalle(dto.ProductoId, dto.Cantidad, dto.PrecioUnitarioFOB, dto.MargenDeseado);
         return validation is not null ? Task.FromResult(validation) : _repository.AgregarAsync(ordenId, dto);
     }
 
@@ -33,7 +38,12 @@ public class DetalleProductoService : IDetalleProductoService
 
         var validation = ServiceValidation.ValidateId<DetalleProductoSelectDto>(dto.Id, "detalle de producto") ??
             ServiceValidation.ValidateDto<DetalleProductoSelectDto>(dto);
+        if (validation is not null)
+        {
+            return Task.FromResult(validation);
+        }
 
+        validation = ValidateDetalle(null, dto.Cantidad, dto.PrecioUnitarioFOB, dto.MargenDeseado);
         return validation is not null ? Task.FromResult(validation) : _repository.ActualizarAsync(dto);
     }
 
@@ -49,5 +59,18 @@ public class DetalleProductoService : IDetalleProductoService
     {
         var validation = ServiceValidation.ValidateId<IEnumerable<DetalleProductoSelectDto>>(ordenId, "orden");
         return validation is not null ? Task.FromResult(validation) : _repository.ObtenerPorOrdenAsync(ordenId);
+    }
+
+    // Valida producto, cantidad, precio FOB y margen deseado segun las reglas de negocio.
+    private static ServiceResult<DetalleProductoSelectDto>? ValidateDetalle(int? productoId, decimal cantidad, decimal precioUnitarioFob, decimal margenDeseado)
+    {
+        var validation = productoId.HasValue
+            ? ServiceValidation.ValidateId<DetalleProductoSelectDto>(productoId.Value, "producto")
+            : null;
+
+        return validation ??
+            ServiceValidation.ValidatePositive<DetalleProductoSelectDto>(cantidad, "La cantidad") ??
+            ServiceValidation.ValidatePositive<DetalleProductoSelectDto>(precioUnitarioFob, "El precio unitario FOB") ??
+            ServiceValidation.ValidateMargin<DetalleProductoSelectDto>(margenDeseado, "El margen deseado");
     }
 }

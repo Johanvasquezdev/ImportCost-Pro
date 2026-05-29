@@ -58,4 +58,44 @@ internal static class ServiceValidation
             ? null
             : ServiceResult.Fail($"El identificador de {entityName} debe ser mayor que 0.");
     }
+
+    // Valida que un valor decimal sea mayor que cero.
+    public static ServiceResult<T>? ValidatePositive<T>(decimal value, string fieldName)
+    {
+        return value > 0
+            ? null
+            : ServiceResult<T>.Fail($"{fieldName} debe ser mayor que 0.");
+    }
+
+    // Valida que un valor decimal sea mayor o igual que cero.
+    public static ServiceResult<T>? ValidateNonNegative<T>(decimal? value, string fieldName)
+    {
+        return !value.HasValue || value.Value >= 0
+            ? null
+            : ServiceResult<T>.Fail($"{fieldName} debe ser mayor o igual que 0.");
+    }
+
+    // Valida porcentajes visibles capturados entre 0 y 100.
+    public static ServiceResult<T>? ValidatePercentage<T>(decimal value, string fieldName)
+    {
+        return value is >= 0 and <= 100
+            ? null
+            : ServiceResult<T>.Fail($"{fieldName} debe estar entre 0 y 100.");
+    }
+
+    // Valida margen de ganancia evitando el 100% por division invalida.
+    public static ServiceResult<T>? ValidateMargin<T>(decimal value, string fieldName)
+    {
+        return value is >= 0 and < 100
+            ? null
+            : ServiceResult<T>.Fail($"{fieldName} debe ser mayor o igual que 0 y menor que 100.");
+    }
+
+    // Valida que una fecha requerida no llegue con el valor por defecto.
+    public static ServiceResult<T>? ValidateDate<T>(DateTime value, string fieldName)
+    {
+        return value == default
+            ? ServiceResult<T>.Fail($"{fieldName} es requerida.")
+            : null;
+    }
 }

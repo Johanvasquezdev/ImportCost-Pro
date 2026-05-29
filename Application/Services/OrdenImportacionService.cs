@@ -18,6 +18,12 @@ public class OrdenImportacionService : IOrdenImportacionService
     public Task<ServiceResult<OrdenImportacionSelectDto>> CrearAsync(OrdenImportacionCreateDto dto)
     {
         var validation = ServiceValidation.ValidateDto<OrdenImportacionSelectDto>(dto);
+        if (validation is not null)
+        {
+            return Task.FromResult(validation);
+        }
+
+        validation = ValidateOrden(dto.ImportadorId, dto.ProveedorId, dto.PaisOrigenId, dto.MonedaId, dto.FechaOrden);
         return validation is not null ? Task.FromResult(validation) : _repository.CrearAsync(dto);
     }
 
@@ -31,7 +37,12 @@ public class OrdenImportacionService : IOrdenImportacionService
 
         var validation = ServiceValidation.ValidateId<OrdenImportacionSelectDto>(dto.Id, "orden") ??
             ServiceValidation.ValidateDto<OrdenImportacionSelectDto>(dto);
+        if (validation is not null)
+        {
+            return Task.FromResult(validation);
+        }
 
+        validation = ValidateOrden(dto.ImportadorId, dto.ProveedorId, dto.PaisOrigenId, dto.MonedaId, dto.FechaOrden);
         return validation is not null ? Task.FromResult(validation) : _repository.ActualizarAsync(dto);
     }
 
@@ -63,5 +74,15 @@ public class OrdenImportacionService : IOrdenImportacionService
     {
         var validation = ServiceValidation.ValidateId(id, "orden");
         return validation is not null ? Task.FromResult(validation) : _repository.CerrarAsync(id);
+    }
+
+    // Valida las relaciones principales y la fecha de la cabecera de orden.
+    private static ServiceResult<OrdenImportacionSelectDto>? ValidateOrden(int importadorId, int proveedorId, int paisOrigenId, int monedaId, DateTime fechaOrden)
+    {
+        return ServiceValidation.ValidateId<OrdenImportacionSelectDto>(importadorId, "importador") ??
+            ServiceValidation.ValidateId<OrdenImportacionSelectDto>(proveedorId, "proveedor") ??
+            ServiceValidation.ValidateId<OrdenImportacionSelectDto>(paisOrigenId, "pais de origen") ??
+            ServiceValidation.ValidateId<OrdenImportacionSelectDto>(monedaId, "moneda") ??
+            ServiceValidation.ValidateDate<OrdenImportacionSelectDto>(fechaOrden, "La fecha de orden");
     }
 }

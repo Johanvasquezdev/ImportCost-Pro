@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace Application.DTOs.Importadores;
 
@@ -6,7 +6,6 @@ namespace Application.DTOs.Importadores;
 public class ImportadorSelectDto
 {
     [Required(ErrorMessage = "El identificador del importador es requerido.")]
-    [Range(1, int.MaxValue, ErrorMessage = "El identificador del importador debe ser mayor que 0.")]
     public int Id { get; set; }
 
     [Required(ErrorMessage = "El nombre del importador es requerido.")]

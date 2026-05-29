@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace Application.DTOs.Proveedores;
 
@@ -6,7 +6,6 @@ namespace Application.DTOs.Proveedores;
 public class ProveedorSelectDto
 {
     [Required(ErrorMessage = "El identificador del proveedor es requerido.")]
-    [Range(1, int.MaxValue, ErrorMessage = "El identificador del proveedor debe ser mayor que 0.")]
     public int Id { get; set; }
 
     [Required(ErrorMessage = "El nombre del proveedor es requerido.")]

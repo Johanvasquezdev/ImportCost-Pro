@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace Application.DTOs.Monedas;
 
@@ -6,7 +6,6 @@ namespace Application.DTOs.Monedas;
 public class MonedaSelectDto
 {
     [Required(ErrorMessage = "El identificador de la moneda es requerido.")]
-    [Range(1, int.MaxValue, ErrorMessage = "El identificador de la moneda debe ser mayor que 0.")]
     public int Id { get; set; }
 
     [Required(ErrorMessage = "El nombre de la moneda es requerido.")]

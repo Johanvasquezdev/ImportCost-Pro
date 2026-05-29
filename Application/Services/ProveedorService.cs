@@ -18,6 +18,12 @@ public class ProveedorService : IProveedorService
     public Task<ServiceResult<ProveedorSelectDto>> CrearAsync(ProveedorCreateDto dto)
     {
         var validation = ServiceValidation.ValidateDto<ProveedorSelectDto>(dto);
+        if (validation is not null)
+        {
+            return Task.FromResult(validation);
+        }
+
+        validation = ValidateRelaciones(dto.PaisId, dto.MonedaId);
         return validation is not null ? Task.FromResult(validation) : _repository.CrearAsync(dto);
     }
 
@@ -31,7 +37,12 @@ public class ProveedorService : IProveedorService
 
         var validation = ServiceValidation.ValidateId<ProveedorSelectDto>(dto.Id, "proveedor") ??
             ServiceValidation.ValidateDto<ProveedorSelectDto>(dto);
+        if (validation is not null)
+        {
+            return Task.FromResult(validation);
+        }
 
+        validation = ValidateRelaciones(dto.PaisId, dto.MonedaId);
         return validation is not null ? Task.FromResult(validation) : _repository.ActualizarAsync(dto);
     }
 
@@ -51,4 +62,11 @@ public class ProveedorService : IProveedorService
 
     public Task<ServiceResult<IEnumerable<ProveedorSelectDto>>> ObtenerActivosAsync() => _repository.ObtenerActivosAsync();
     public Task<ServiceResult<IEnumerable<ProveedorSelectDto>>> ObtenerTodosAsync() => _repository.ObtenerTodosAsync();
+
+    // Valida las relaciones requeridas para crear o actualizar proveedores.
+    private static ServiceResult<ProveedorSelectDto>? ValidateRelaciones(int paisId, int monedaId)
+    {
+        return ServiceValidation.ValidateId<ProveedorSelectDto>(paisId, "pais de origen") ??
+            ServiceValidation.ValidateId<ProveedorSelectDto>(monedaId, "moneda principal");
+    }
 }

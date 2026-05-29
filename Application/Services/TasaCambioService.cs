@@ -17,7 +17,13 @@ public class TasaCambioService : ITasaCambioService
     // Valida monedas distintas, tasa positiva y fecha antes de crear la tasa.
     public Task<ServiceResult<TasaCambioSelectDto>> CrearAsync(TasaCambioCreateDto dto)
     {
-        var validation = ServiceValidation.ValidateDto<TasaCambioSelectDto>(dto) ?? ValidateCurrencyPair(dto.MonedaOrigenId, dto.MonedaDestinoId);
+        var validation = ServiceValidation.ValidateDto<TasaCambioSelectDto>(dto);
+        if (validation is not null)
+        {
+            return Task.FromResult(validation);
+        }
+
+        validation = ValidateTasa(dto.MonedaOrigenId, dto.MonedaDestinoId, dto.Tasa, dto.FechaVigencia);
         return validation is not null ? Task.FromResult(validation) : _repository.CrearAsync(dto);
     }
 
@@ -30,8 +36,13 @@ public class TasaCambioService : ITasaCambioService
         }
 
         var validation = ServiceValidation.ValidateId<TasaCambioSelectDto>(dto.Id, "tasa de cambio") ??
-            ServiceValidation.ValidateDto<TasaCambioSelectDto>(dto) ??
-            ValidateCurrencyPair(dto.MonedaOrigenId, dto.MonedaDestinoId);
+            ServiceValidation.ValidateDto<TasaCambioSelectDto>(dto);
+        if (validation is not null)
+        {
+            return Task.FromResult(validation);
+        }
+
+        validation = ValidateTasa(dto.MonedaOrigenId, dto.MonedaDestinoId, dto.Tasa, dto.FechaVigencia);
 
         return validation is not null ? Task.FromResult(validation) : _repository.ActualizarAsync(dto);
     }
@@ -80,5 +91,13 @@ public class TasaCambioService : ITasaCambioService
         return monedaOrigenId == monedaDestinoId
             ? ServiceResult<TasaCambioSelectDto>.Fail("La moneda de origen y destino no pueden ser la misma.")
             : null;
+    }
+
+    // Valida las monedas, tasa y fecha de vigencia requeridas para una tasa de cambio.
+    private static ServiceResult<TasaCambioSelectDto>? ValidateTasa(int monedaOrigenId, int monedaDestinoId, decimal tasa, DateTime fechaVigencia)
+    {
+        return ValidateCurrencyPair(monedaOrigenId, monedaDestinoId) ??
+            ServiceValidation.ValidatePositive<TasaCambioSelectDto>(tasa, "La tasa") ??
+            ServiceValidation.ValidateDate<TasaCambioSelectDto>(fechaVigencia, "La fecha de vigencia");
     }
 }

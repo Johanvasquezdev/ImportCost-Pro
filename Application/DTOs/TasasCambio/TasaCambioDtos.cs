@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace Application.DTOs.TasasCambio;
 
@@ -6,7 +6,6 @@ namespace Application.DTOs.TasasCambio;
 public class TasaCambioSelectDto
 {
     [Required(ErrorMessage = "El identificador de la tasa es requerido.")]
-    [Range(1, int.MaxValue, ErrorMessage = "El identificador de la tasa debe ser mayor que 0.")]
     public int Id { get; set; }
 
     [Required(ErrorMessage = "La moneda de origen es requerida.")]
@@ -25,7 +24,6 @@ public class TasaCambioSelectDto
     [StringLength(3, MinimumLength = 3, ErrorMessage = "El código ISO debe tener exactamente 3 caracteres.")]
     public string MonedaDestinoCodigo { get; set; } = string.Empty;
 
-    [Range(0.000001, double.MaxValue, ErrorMessage = "La tasa debe ser mayor que 0.")]
     public decimal Tasa { get; set; }
 
     [Required(ErrorMessage = "La fecha de vigencia es requerida.")]
@@ -48,7 +46,6 @@ public class TasaCambioCreateDto
     public int MonedaDestinoId { get; set; }
 
     [Required(ErrorMessage = "La tasa es requerida.")]
-    [Range(0.000001, double.MaxValue, ErrorMessage = "La tasa debe ser mayor que 0.")]
     [Display(Name = "Tasa")]
     public decimal Tasa { get; set; }
 
@@ -75,7 +72,6 @@ public class TasaCambioEditDto
     public int MonedaDestinoId { get; set; }
 
     [Required(ErrorMessage = "La tasa es requerida.")]
-    [Range(0.000001, double.MaxValue, ErrorMessage = "La tasa debe ser mayor que 0.")]
     [Display(Name = "Tasa")]
     public decimal Tasa { get; set; }
 
