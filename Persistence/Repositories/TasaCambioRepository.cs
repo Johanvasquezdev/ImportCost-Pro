@@ -7,7 +7,7 @@ using Persistence.Context;
 
 namespace Persistence.Repositories;
 
-// Implementa las reglas de aplicacion para gestionar TasaCambio y coordinar su persistencia.
+// Implementa el acceso a datos para gestionar TasaCambio desde la capa de persistencia.
 public class TasaCambioRepository : Application.Interfaces.ITasaCambioRepository
 {
     private readonly AppDbContext _context;
@@ -17,7 +17,7 @@ public class TasaCambioRepository : Application.Interfaces.ITasaCambioRepository
         _context = context;
     }
 
-    // Crea un nuevo registro despues de validar duplicados y reglas del negocio.
+    // Crea un nuevo registro aplicando las restricciones de persistencia necesarias.
     public async Task<ServiceResult<TasaCambioSelectDto>> CrearAsync(TasaCambioCreateDto dto)
     {
         if (dto.MonedaOrigenId == dto.MonedaDestinoId)
@@ -50,7 +50,7 @@ public class TasaCambioRepository : Application.Interfaces.ITasaCambioRepository
         return ServiceResult<TasaCambioSelectDto>.Ok(MapToSelectDto(creada));
     }
 
-    // Actualiza un registro existente cuidando las reglas que protegen datos historicos.
+    // Actualiza un registro existente manteniendo consistencia de datos historicos.
     public async Task<ServiceResult<TasaCambioSelectDto>> ActualizarAsync(TasaCambioEditDto dto)
     {
         var tasa = await _context.TasasCambio.FirstOrDefaultAsync(t => t.Id == dto.Id);
@@ -85,7 +85,7 @@ public class TasaCambioRepository : Application.Interfaces.ITasaCambioRepository
         return ServiceResult<TasaCambioSelectDto>.Ok(MapToSelectDto(actualizada));
     }
 
-    // Desactiva el registro mediante soft delete cuando no tiene dependencias bloqueantes.
+    // Elimina el registro cuando no tiene dependencias bloqueantes en la base de datos.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
         var tasa = await _context.TasasCambio.FirstOrDefaultAsync(t => t.Id == id);

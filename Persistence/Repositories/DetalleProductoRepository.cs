@@ -7,7 +7,7 @@ using Persistence.Context;
 
 namespace Persistence.Repositories;
 
-// Implementa las reglas de aplicacion para gestionar DetalleProducto y coordinar su persistencia.
+// Implementa el acceso a datos para gestionar DetalleProducto desde la capa de persistencia.
 public class DetalleProductoRepository : Application.Interfaces.IDetalleProductoRepository
 {
     private readonly AppDbContext _context;
@@ -66,7 +66,7 @@ public class DetalleProductoRepository : Application.Interfaces.IDetalleProducto
         return ServiceResult<DetalleProductoSelectDto>.Ok(MapToSelectDto(detalleCreado));
     }
 
-    // Actualiza un registro existente cuidando las reglas que protegen datos historicos.
+    // Actualiza un registro existente manteniendo consistencia de datos historicos.
     public async Task<ServiceResult<DetalleProductoSelectDto>> ActualizarAsync(DetalleProductoEditDto dto)
     {
         var detalle = await _context.DetallesProducto
@@ -95,7 +95,7 @@ public class DetalleProductoRepository : Application.Interfaces.IDetalleProducto
         return ServiceResult<DetalleProductoSelectDto>.Ok(MapToSelectDto(detalle));
     }
 
-    // Desactiva el registro mediante soft delete cuando no tiene dependencias bloqueantes.
+    // Elimina el registro cuando no tiene dependencias bloqueantes en la base de datos.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
         var detalle = await _context.DetallesProducto

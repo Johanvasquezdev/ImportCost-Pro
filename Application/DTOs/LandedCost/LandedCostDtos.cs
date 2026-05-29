@@ -17,6 +17,7 @@ public class LandedCostResumenDto
     [Required(ErrorMessage = "La moneda local es requerida.")]
     [StringLength(100, ErrorMessage = "El nombre de la moneda no puede superar 100 caracteres.")]
     public string MonedaLocal { get; set; } = string.Empty;
+    public int MonedaLocalId { get; set; }
 
     [Required(ErrorMessage = "La bandera de oficialidad es requerida.")]
     public bool EsOficial { get; set; }

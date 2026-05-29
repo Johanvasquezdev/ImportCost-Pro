@@ -7,7 +7,7 @@ using Persistence.Context;
 
 namespace Persistence.Repositories;
 
-// Implementa las reglas de aplicacion para gestionar OrdenImportacion y coordinar su persistencia.
+// Implementa el acceso a datos para gestionar OrdenImportacion desde la capa de persistencia.
 public class OrdenImportacionRepository : Application.Interfaces.IOrdenImportacionRepository
 {
     private readonly AppDbContext _context;
@@ -17,7 +17,7 @@ public class OrdenImportacionRepository : Application.Interfaces.IOrdenImportaci
         _context = context;
     }
 
-    // Crea un nuevo registro despues de validar duplicados y reglas del negocio.
+    // Crea un nuevo registro aplicando las restricciones de persistencia necesarias.
     public async Task<ServiceResult<OrdenImportacionSelectDto>> CrearAsync(OrdenImportacionCreateDto dto)
     {
         var numeroOrden = dto.NumeroOrden.Trim();
@@ -56,7 +56,7 @@ public class OrdenImportacionRepository : Application.Interfaces.IOrdenImportaci
         return ServiceResult<OrdenImportacionSelectDto>.Ok(MapToSelectDto(creada));
     }
 
-    // Actualiza un registro existente cuidando las reglas que protegen datos historicos.
+    // Actualiza un registro existente manteniendo consistencia de datos historicos.
     public async Task<ServiceResult<OrdenImportacionSelectDto>> ActualizarAsync(OrdenImportacionEditDto dto)
     {
         var orden = await _context.OrdenesImportacion.FirstOrDefaultAsync(o => o.Id == dto.Id);
@@ -103,7 +103,7 @@ public class OrdenImportacionRepository : Application.Interfaces.IOrdenImportaci
         return ServiceResult<OrdenImportacionSelectDto>.Ok(MapToSelectDto(actualizada));
     }
 
-    // Desactiva el registro mediante soft delete cuando no tiene dependencias bloqueantes.
+    // Elimina el registro cuando no tiene dependencias bloqueantes en la base de datos.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
         var orden = await _context.OrdenesImportacion.FirstOrDefaultAsync(o => o.Id == id);

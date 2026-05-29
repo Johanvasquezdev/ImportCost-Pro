@@ -7,7 +7,7 @@ using Persistence.Context;
 
 namespace Persistence.Repositories;
 
-// Implementa las reglas de aplicacion para gestionar CategoriaArancelaria y coordinar su persistencia.
+// Implementa el acceso a datos para gestionar CategoriaArancelaria desde la capa de persistencia.
 public class CategoriaArancelariaRepository : Application.Interfaces.ICategoriaArancelariaRepository
 {
     private readonly AppDbContext _context;
@@ -17,7 +17,7 @@ public class CategoriaArancelariaRepository : Application.Interfaces.ICategoriaA
         _context = context;
     }
 
-    // Crea un nuevo registro despues de validar duplicados y reglas del negocio.
+    // Crea un nuevo registro aplicando las restricciones de persistencia necesarias.
     public async Task<ServiceResult<CategoriaArancelariaSelectDto>> CrearAsync(CategoriaArancelariaCreateDto dto)
     {
         var categoria = new CategoriaArancelaria
@@ -38,7 +38,7 @@ public class CategoriaArancelariaRepository : Application.Interfaces.ICategoriaA
         return ServiceResult<CategoriaArancelariaSelectDto>.Ok(MapToSelectDto(categoria));
     }
 
-    // Actualiza un registro existente cuidando las reglas que protegen datos historicos.
+    // Actualiza un registro existente manteniendo consistencia de datos historicos.
     public async Task<ServiceResult<CategoriaArancelariaSelectDto>> ActualizarAsync(CategoriaArancelariaEditDto dto)
     {
         var categoria = await _context.CategoriasArancelarias.FirstOrDefaultAsync(c => c.Id == dto.Id);
@@ -79,7 +79,7 @@ public class CategoriaArancelariaRepository : Application.Interfaces.ICategoriaA
         return ServiceResult<CategoriaArancelariaSelectDto>.Ok(MapToSelectDto(categoria));
     }
 
-    // Desactiva el registro mediante soft delete cuando no tiene dependencias bloqueantes.
+    // Elimina el registro cuando no tiene dependencias bloqueantes en la base de datos.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
         var categoria = await _context.CategoriasArancelarias.FirstOrDefaultAsync(c => c.Id == id);

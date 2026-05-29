@@ -1,10 +1,10 @@
 using Application.DTOs.OrdenesImportacion;
 using Application.Interfaces;
-using Application.contracts;
+using Application.Contracts;
 
 namespace Application.Services;
 
-// Coordina la entrada de la capa de aplicacion para OrdenImportacion y delega la persistencia a contratos internos.
+// Coordina las validaciones de aplicacion para OrdenImportacion antes de delegar la persistencia.
 public class OrdenImportacionService : IOrdenImportacionService
 {
     private readonly IOrdenImportacionRepository _repository;
@@ -14,11 +14,54 @@ public class OrdenImportacionService : IOrdenImportacionService
         _repository = repository;
     }
 
-    public Task<ServiceResult<OrdenImportacionSelectDto>> CrearAsync(OrdenImportacionCreateDto dto) => _repository.CrearAsync(dto);
-    public Task<ServiceResult<OrdenImportacionSelectDto>> ActualizarAsync(OrdenImportacionEditDto dto) => _repository.ActualizarAsync(dto);
-    public Task<ServiceResult> EliminarAsync(int id) => _repository.EliminarAsync(id);
-    public Task<ServiceResult<OrdenImportacionSelectDto>> ObtenerPorIdAsync(int id) => _repository.ObtenerPorIdAsync(id);
+    // Valida cabecera, importador, proveedor, pais, moneda y fecha antes de crear la orden.
+    public Task<ServiceResult<OrdenImportacionSelectDto>> CrearAsync(OrdenImportacionCreateDto dto)
+    {
+        var validation = ServiceValidation.ValidateDto<OrdenImportacionSelectDto>(dto);
+        return validation is not null ? Task.FromResult(validation) : _repository.CrearAsync(dto);
+    }
+
+    // Valida el identificador y cabecera de la orden antes de actualizarla.
+    public Task<ServiceResult<OrdenImportacionSelectDto>> ActualizarAsync(OrdenImportacionEditDto dto)
+    {
+        if (dto is null)
+        {
+            return Task.FromResult(ServiceResult<OrdenImportacionSelectDto>.Fail("Los datos recibidos son requeridos."));
+        }
+
+        var validation = ServiceValidation.ValidateId<OrdenImportacionSelectDto>(dto.Id, "orden") ??
+            ServiceValidation.ValidateDto<OrdenImportacionSelectDto>(dto);
+
+        return validation is not null ? Task.FromResult(validation) : _repository.ActualizarAsync(dto);
+    }
+
+    // Valida que la orden solicitada sea valida antes de eliminarla.
+    public Task<ServiceResult> EliminarAsync(int id)
+    {
+        var validation = ServiceValidation.ValidateId(id, "orden");
+        return validation is not null ? Task.FromResult(validation) : _repository.EliminarAsync(id);
+    }
+
+    // Valida que la orden solicitada sea valida antes de consultarla.
+    public Task<ServiceResult<OrdenImportacionSelectDto>> ObtenerPorIdAsync(int id)
+    {
+        var validation = ServiceValidation.ValidateId<OrdenImportacionSelectDto>(id, "orden");
+        return validation is not null ? Task.FromResult(validation) : _repository.ObtenerPorIdAsync(id);
+    }
+
     public Task<ServiceResult<IEnumerable<OrdenImportacionSelectDto>>> ObtenerTodas() => _repository.ObtenerTodas();
-    public Task<ServiceResult> CancelarAsync(int id) => _repository.CancelarAsync(id);
-    public Task<ServiceResult> CerrarAsync(int id) => _repository.CerrarAsync(id);
+
+    // Valida que la orden solicitada sea valida antes de cancelarla.
+    public Task<ServiceResult> CancelarAsync(int id)
+    {
+        var validation = ServiceValidation.ValidateId(id, "orden");
+        return validation is not null ? Task.FromResult(validation) : _repository.CancelarAsync(id);
+    }
+
+    // Valida que la orden solicitada sea valida antes de cerrarla.
+    public Task<ServiceResult> CerrarAsync(int id)
+    {
+        var validation = ServiceValidation.ValidateId(id, "orden");
+        return validation is not null ? Task.FromResult(validation) : _repository.CerrarAsync(id);
+    }
 }

@@ -1,7 +1,7 @@
-﻿using Application.Common;
+using Application.Common;
 using Application.DTOs.TasasCambio;
 
-namespace Application.contracts;
+namespace Application.Contracts;
 
 // Define las operaciones de aplicacion para gestionar TasaCambio desde la capa web.
 public interface ITasaCambioService

@@ -7,7 +7,7 @@ using Persistence.Context;
 
 namespace Persistence.Repositories;
 
-// Implementa las reglas de aplicacion para gestionar GastoImportacion y coordinar su persistencia.
+// Implementa el acceso a datos para gestionar GastoImportacion desde la capa de persistencia.
 public class GastoImportacionRepository : Application.Interfaces.IGastoImportacionRepository
 {
     private readonly AppDbContext _context;
@@ -69,7 +69,7 @@ public class GastoImportacionRepository : Application.Interfaces.IGastoImportaci
         return ServiceResult<GastoImportacionSelectDto>.Ok(MapToSelectDto(gastoCreado));
     }
 
-    // Actualiza un registro existente cuidando las reglas que protegen datos historicos.
+    // Actualiza un registro existente manteniendo consistencia de datos historicos.
     public async Task<ServiceResult<GastoImportacionSelectDto>> ActualizarAsync(GastoImportacionEditDto dto)
     {
         var gasto = await _context.GastosImportacion
@@ -96,7 +96,7 @@ public class GastoImportacionRepository : Application.Interfaces.IGastoImportaci
         return ServiceResult<GastoImportacionSelectDto>.Ok(MapToSelectDto(gasto));
     }
 
-    // Desactiva el registro mediante soft delete cuando no tiene dependencias bloqueantes.
+    // Elimina el registro cuando no tiene dependencias bloqueantes en la base de datos.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
         var gasto = await _context.GastosImportacion

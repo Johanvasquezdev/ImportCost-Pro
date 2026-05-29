@@ -7,7 +7,7 @@ using Persistence.Context;
 
 namespace Persistence.Repositories;
 
-// Implementa las reglas de aplicacion para gestionar Pais y coordinar su persistencia.
+// Implementa el acceso a datos para gestionar Pais desde la capa de persistencia.
 public class PaisRepository : Application.Interfaces.IPaisRepository
 {
     private readonly AppDbContext _context;
@@ -17,7 +17,7 @@ public class PaisRepository : Application.Interfaces.IPaisRepository
         _context = context;
     }
 
-    // Crea un nuevo registro despues de validar duplicados y reglas del negocio.
+    // Crea un nuevo registro aplicando las restricciones de persistencia necesarias.
     public async Task<ServiceResult<PaisSelectDto>> CrearAsync(PaisCreateDto dto)
     {
         var codigoISO = dto.CodigoISO.Trim().ToUpper();
@@ -41,7 +41,7 @@ public class PaisRepository : Application.Interfaces.IPaisRepository
         return ServiceResult<PaisSelectDto>.Ok(MapToSelectDto(pais));
     }
 
-    // Actualiza un registro existente cuidando las reglas que protegen datos historicos.
+    // Actualiza un registro existente manteniendo consistencia de datos historicos.
     public async Task<ServiceResult<PaisSelectDto>> ActualizarAsync(PaisEditDto dto)
     {
         var pais = await _context.Paises.FirstOrDefaultAsync(p => p.Id == dto.Id);
@@ -66,7 +66,7 @@ public class PaisRepository : Application.Interfaces.IPaisRepository
         return ServiceResult<PaisSelectDto>.Ok(MapToSelectDto(pais));
     }
 
-    // Desactiva el registro mediante soft delete cuando no tiene dependencias bloqueantes.
+    // Elimina el registro cuando no tiene dependencias bloqueantes en la base de datos.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
         var pais = await _context.Paises.FirstOrDefaultAsync(p => p.Id == id);

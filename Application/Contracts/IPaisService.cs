@@ -1,7 +1,7 @@
-﻿using Application.Common;
+using Application.Common;
 using Application.DTOs.Paises;
 
-namespace Application.contracts;
+namespace Application.Contracts;
 
 // Define las operaciones de aplicacion para gestionar Pais desde la capa web.
 public interface IPaisService

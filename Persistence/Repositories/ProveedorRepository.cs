@@ -7,7 +7,7 @@ using Persistence.Context;
 
 namespace Persistence.Repositories;
 
-// Implementa las reglas de aplicacion para gestionar Proveedor y coordinar su persistencia.
+// Implementa el acceso a datos para gestionar Proveedor desde la capa de persistencia.
 public class ProveedorRepository : Application.Interfaces.IProveedorRepository
 {
     private readonly AppDbContext _context;
@@ -17,7 +17,7 @@ public class ProveedorRepository : Application.Interfaces.IProveedorRepository
         _context = context;
     }
 
-    // Crea un nuevo registro despues de validar duplicados y reglas del negocio.
+    // Crea un nuevo registro aplicando las restricciones de persistencia necesarias.
     public async Task<ServiceResult<ProveedorSelectDto>> CrearAsync(ProveedorCreateDto dto)
     {
         var pais = await _context.Paises.FirstOrDefaultAsync(p => p.Id == dto.PaisId);
@@ -53,7 +53,7 @@ public class ProveedorRepository : Application.Interfaces.IProveedorRepository
         return ServiceResult<ProveedorSelectDto>.Ok(MapToSelectDto(proveedorConPais));
     }
 
-    // Actualiza un registro existente cuidando las reglas que protegen datos historicos.
+    // Actualiza un registro existente manteniendo consistencia de datos historicos.
     public async Task<ServiceResult<ProveedorSelectDto>> ActualizarAsync(ProveedorEditDto dto)
     {
         var proveedor = await _context.Proveedores.FirstOrDefaultAsync(p => p.Id == dto.Id);
@@ -106,7 +106,7 @@ public class ProveedorRepository : Application.Interfaces.IProveedorRepository
         return ServiceResult<ProveedorSelectDto>.Ok(MapToSelectDto(proveedorConPais));
     }
 
-    // Desactiva el registro mediante soft delete cuando no tiene dependencias bloqueantes.
+    // Elimina el registro cuando no tiene dependencias bloqueantes en la base de datos.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
         var proveedor = await _context.Proveedores.FirstOrDefaultAsync(p => p.Id == id);

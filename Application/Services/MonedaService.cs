@@ -1,10 +1,10 @@
 using Application.DTOs.Monedas;
 using Application.Interfaces;
-using Application.contracts;
+using Application.Contracts;
 
 namespace Application.Services;
 
-// Coordina la entrada de la capa de aplicacion para Moneda y delega la persistencia a contratos internos.
+// Coordina las validaciones de aplicacion para Moneda antes de delegar la persistencia.
 public class MonedaService : IMonedaService
 {
     private readonly IMonedaRepository _repository;
@@ -14,11 +14,51 @@ public class MonedaService : IMonedaService
         _repository = repository;
     }
 
-    public Task<ServiceResult<MonedaSelectDto>> CrearAsync(MonedaCreateDto dto) => _repository.CrearAsync(dto);
-    public Task<ServiceResult<MonedaSelectDto>> ActualizarAsync(MonedaEditDto dto) => _repository.ActualizarAsync(dto);
-    public Task<ServiceResult> EliminarAsync(int id) => _repository.EliminarAsync(id);
-    public Task<ServiceResult<MonedaSelectDto>> ObtenerPorIdAsync(int id) => _repository.ObtenerPorIdAsync(id);
+    // Valida los datos de entrada y normaliza el codigo ISO antes de crear la moneda.
+    public Task<ServiceResult<MonedaSelectDto>> CrearAsync(MonedaCreateDto dto)
+    {
+        var validation = ServiceValidation.ValidateDto<MonedaSelectDto>(dto) ?? ValidateCodigoIso(dto.CodigoISO);
+        return validation is not null ? Task.FromResult(validation) : _repository.CrearAsync(dto);
+    }
+
+    // Valida el identificador, datos y codigo ISO antes de actualizar la moneda.
+    public Task<ServiceResult<MonedaSelectDto>> ActualizarAsync(MonedaEditDto dto)
+    {
+        if (dto is null)
+        {
+            return Task.FromResult(ServiceResult<MonedaSelectDto>.Fail("Los datos recibidos son requeridos."));
+        }
+
+        var validation = ServiceValidation.ValidateId<MonedaSelectDto>(dto.Id, "moneda") ??
+            ServiceValidation.ValidateDto<MonedaSelectDto>(dto) ??
+            ValidateCodigoIso(dto.CodigoISO);
+
+        return validation is not null ? Task.FromResult(validation) : _repository.ActualizarAsync(dto);
+    }
+
+    // Valida que la moneda solicitada sea valida antes de eliminarla.
+    public Task<ServiceResult> EliminarAsync(int id)
+    {
+        var validation = ServiceValidation.ValidateId(id, "moneda");
+        return validation is not null ? Task.FromResult(validation) : _repository.EliminarAsync(id);
+    }
+
+    // Valida que la moneda solicitada sea valida antes de consultarla.
+    public Task<ServiceResult<MonedaSelectDto>> ObtenerPorIdAsync(int id)
+    {
+        var validation = ServiceValidation.ValidateId<MonedaSelectDto>(id, "moneda");
+        return validation is not null ? Task.FromResult(validation) : _repository.ObtenerPorIdAsync(id);
+    }
+
     public Task<ServiceResult<IEnumerable<MonedaSelectDto>>> ObtenerActivas() => _repository.ObtenerActivas();
     public Task<ServiceResult<IEnumerable<MonedaSelectDto>>> ObtenerTodas() => _repository.ObtenerTodas();
     public Task<ServiceResult<MonedaSelectDto>> ObtenerMonedaLocalAsync() => _repository.ObtenerMonedaLocalAsync();
+
+    // Garantiza la regla ISO de exactamente tres caracteres visibles.
+    private static ServiceResult<MonedaSelectDto>? ValidateCodigoIso(string codigoIso)
+    {
+        return codigoIso.Trim().Length == 3
+            ? null
+            : ServiceResult<MonedaSelectDto>.Fail("El codigo ISO de la moneda debe tener exactamente 3 caracteres.");
+    }
 }

@@ -7,7 +7,7 @@ using Persistence.Context;
 
 namespace Persistence.Repositories;
 
-// Implementa las reglas de aplicacion para gestionar Moneda y coordinar su persistencia.
+// Implementa el acceso a datos para gestionar Moneda desde la capa de persistencia.
 public class MonedaRepository : Application.Interfaces.IMonedaRepository
 {
     private readonly AppDbContext _context;
@@ -17,7 +17,7 @@ public class MonedaRepository : Application.Interfaces.IMonedaRepository
         _context = context;
     }
 
-    // Crea un nuevo registro despues de validar duplicados y reglas del negocio.
+    // Crea un nuevo registro aplicando las restricciones de persistencia necesarias.
     public async Task<ServiceResult<MonedaSelectDto>> CrearAsync(MonedaCreateDto dto)
     {
         var codigo = dto.CodigoISO.Trim().ToUpper();
@@ -52,7 +52,7 @@ public class MonedaRepository : Application.Interfaces.IMonedaRepository
         return ServiceResult<MonedaSelectDto>.Ok(MapToSelectDto(moneda));
     }
 
-    // Actualiza un registro existente cuidando las reglas que protegen datos historicos.
+    // Actualiza un registro existente manteniendo consistencia de datos historicos.
     public async Task<ServiceResult<MonedaSelectDto>> ActualizarAsync(MonedaEditDto dto)
     {
         var moneda = await _context.Monedas.FirstOrDefaultAsync(m => m.Id == dto.Id);
@@ -89,7 +89,7 @@ public class MonedaRepository : Application.Interfaces.IMonedaRepository
         return ServiceResult<MonedaSelectDto>.Ok(MapToSelectDto(moneda));
     }
 
-    // Desactiva el registro mediante soft delete cuando no tiene dependencias bloqueantes.
+    // Elimina el registro cuando no tiene dependencias bloqueantes en la base de datos.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
         var moneda = await _context.Monedas.FirstOrDefaultAsync(m => m.Id == id);

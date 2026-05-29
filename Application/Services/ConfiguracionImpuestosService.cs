@@ -1,10 +1,10 @@
 using Application.DTOs.ConfiguracionImpuestos;
 using Application.Interfaces;
-using Application.contracts;
+using Application.Contracts;
 
 namespace Application.Services;
 
-// Coordina la entrada de la capa de aplicacion para ConfiguracionImpuestos y delega la persistencia a contratos internos.
+// Coordina las validaciones de aplicacion para ConfiguracionImpuestos antes de delegar la persistencia.
 public class ConfiguracionImpuestosService : IConfiguracionImpuestosService
 {
     private readonly IConfiguracionImpuestosRepository _repository;
@@ -15,5 +15,11 @@ public class ConfiguracionImpuestosService : IConfiguracionImpuestosService
     }
 
     public Task<ServiceResult<ConfiguracionImpuestosSelectDto>> ObtenerAsync() => _repository.ObtenerAsync();
-    public Task<ServiceResult<ConfiguracionImpuestosSelectDto>> GuardarAsync(ConfiguracionImpuestosCreateDto dto) => _repository.GuardarAsync(dto);
+
+    // Valida porcentajes visibles entre 0 y 100 antes de guardar la configuracion fiscal.
+    public Task<ServiceResult<ConfiguracionImpuestosSelectDto>> GuardarAsync(ConfiguracionImpuestosCreateDto dto)
+    {
+        var validation = ServiceValidation.ValidateDto<ConfiguracionImpuestosSelectDto>(dto);
+        return validation is not null ? Task.FromResult(validation) : _repository.GuardarAsync(dto);
+    }
 }

@@ -7,7 +7,7 @@ using Persistence.Context;
 
 namespace Persistence.Repositories;
 
-// Implementa las reglas de aplicacion para gestionar Producto y coordinar su persistencia.
+// Implementa el acceso a datos para gestionar Producto desde la capa de persistencia.
 public class ProductoRepository : Application.Interfaces.IProductoRepository
 {
     private readonly AppDbContext _context;
@@ -17,7 +17,7 @@ public class ProductoRepository : Application.Interfaces.IProductoRepository
         _context = context;
     }
 
-    // Crea un nuevo registro despues de validar duplicados y reglas del negocio.
+    // Crea un nuevo registro aplicando las restricciones de persistencia necesarias.
     public async Task<ServiceResult<ProductoSelectDto>> CrearAsync(ProductoCreateDto dto)
     {
         var codigo = dto.Codigo.Trim();
@@ -48,7 +48,7 @@ public class ProductoRepository : Application.Interfaces.IProductoRepository
         return ServiceResult<ProductoSelectDto>.Ok(MapToSelectDto(producto));
     }
 
-    // Actualiza un registro existente cuidando las reglas que protegen datos historicos.
+    // Actualiza un registro existente manteniendo consistencia de datos historicos.
     public async Task<ServiceResult<ProductoSelectDto>> ActualizarAsync(ProductoEditDto dto)
     {
         var producto = await _context.Productos.FirstOrDefaultAsync(p => p.Id == dto.Id);
@@ -81,7 +81,7 @@ public class ProductoRepository : Application.Interfaces.IProductoRepository
         return ServiceResult<ProductoSelectDto>.Ok(MapToSelectDto(producto));
     }
 
-    // Desactiva el registro mediante soft delete cuando no tiene dependencias bloqueantes.
+    // Elimina el registro cuando no tiene dependencias bloqueantes en la base de datos.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
         var producto = await _context.Productos.FirstOrDefaultAsync(p => p.Id == id);

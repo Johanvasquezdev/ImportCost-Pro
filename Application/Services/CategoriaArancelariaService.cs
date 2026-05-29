@@ -1,10 +1,10 @@
 using Application.DTOs.CategoriasArancelarias;
 using Application.Interfaces;
-using Application.contracts;
+using Application.Contracts;
 
 namespace Application.Services;
 
-// Coordina la entrada de la capa de aplicacion para CategoriaArancelaria y delega la persistencia a contratos internos.
+// Coordina las validaciones de aplicacion para CategoriaArancelaria antes de delegar la persistencia.
 public class CategoriaArancelariaService : ICategoriaArancelariaService
 {
     private readonly ICategoriaArancelariaRepository _repository;
@@ -14,10 +14,41 @@ public class CategoriaArancelariaService : ICategoriaArancelariaService
         _repository = repository;
     }
 
-    public Task<ServiceResult<CategoriaArancelariaSelectDto>> CrearAsync(CategoriaArancelariaCreateDto dto) => _repository.CrearAsync(dto);
-    public Task<ServiceResult<CategoriaArancelariaSelectDto>> ActualizarAsync(CategoriaArancelariaEditDto dto) => _repository.ActualizarAsync(dto);
-    public Task<ServiceResult> EliminarAsync(int id) => _repository.EliminarAsync(id);
-    public Task<ServiceResult<CategoriaArancelariaSelectDto>> ObtenerPorIdAsync(int id) => _repository.ObtenerPorIdAsync(id);
+    // Valida porcentajes e informacion fiscal antes de crear la categoria.
+    public Task<ServiceResult<CategoriaArancelariaSelectDto>> CrearAsync(CategoriaArancelariaCreateDto dto)
+    {
+        var validation = ServiceValidation.ValidateDto<CategoriaArancelariaSelectDto>(dto);
+        return validation is not null ? Task.FromResult(validation) : _repository.CrearAsync(dto);
+    }
+
+    // Valida el identificador, porcentajes e informacion fiscal antes de actualizar la categoria.
+    public Task<ServiceResult<CategoriaArancelariaSelectDto>> ActualizarAsync(CategoriaArancelariaEditDto dto)
+    {
+        if (dto is null)
+        {
+            return Task.FromResult(ServiceResult<CategoriaArancelariaSelectDto>.Fail("Los datos recibidos son requeridos."));
+        }
+
+        var validation = ServiceValidation.ValidateId<CategoriaArancelariaSelectDto>(dto.Id, "categoria arancelaria") ??
+            ServiceValidation.ValidateDto<CategoriaArancelariaSelectDto>(dto);
+
+        return validation is not null ? Task.FromResult(validation) : _repository.ActualizarAsync(dto);
+    }
+
+    // Valida que la categoria solicitada sea valida antes de eliminarla.
+    public Task<ServiceResult> EliminarAsync(int id)
+    {
+        var validation = ServiceValidation.ValidateId(id, "categoria arancelaria");
+        return validation is not null ? Task.FromResult(validation) : _repository.EliminarAsync(id);
+    }
+
+    // Valida que la categoria solicitada sea valida antes de consultarla.
+    public Task<ServiceResult<CategoriaArancelariaSelectDto>> ObtenerPorIdAsync(int id)
+    {
+        var validation = ServiceValidation.ValidateId<CategoriaArancelariaSelectDto>(id, "categoria arancelaria");
+        return validation is not null ? Task.FromResult(validation) : _repository.ObtenerPorIdAsync(id);
+    }
+
     public Task<ServiceResult<IEnumerable<CategoriaArancelariaSelectDto>>> ObtenerActivasAsync() => _repository.ObtenerActivasAsync();
     public Task<ServiceResult<IEnumerable<CategoriaArancelariaSelectDto>>> ObtenerTodasAsync() => _repository.ObtenerTodasAsync();
 }

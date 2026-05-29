@@ -7,7 +7,7 @@ using Persistence.Context;
 
 namespace Persistence.Repositories;
 
-// Implementa las reglas de aplicacion para gestionar Importador y coordinar su persistencia.
+// Implementa el acceso a datos para gestionar Importador desde la capa de persistencia.
 public class ImportadorRepository : Application.Interfaces.IImportadorRepository
 {
     private readonly AppDbContext _context;
@@ -17,7 +17,7 @@ public class ImportadorRepository : Application.Interfaces.IImportadorRepository
         _context = context;
     }
 
-    // Crea un nuevo registro despues de validar duplicados y reglas del negocio.
+    // Crea un nuevo registro aplicando las restricciones de persistencia necesarias.
     public async Task<ServiceResult<ImportadorSelectDto>> CrearAsync(ImportadorCreateDto dto)
     {
         var rnc = dto.RNC.Trim();
@@ -44,7 +44,7 @@ public class ImportadorRepository : Application.Interfaces.IImportadorRepository
         return ServiceResult<ImportadorSelectDto>.Ok(MapToSelectDto(importador));
     }
 
-    // Actualiza un registro existente cuidando las reglas que protegen datos historicos.
+    // Actualiza un registro existente manteniendo consistencia de datos historicos.
     public async Task<ServiceResult<ImportadorSelectDto>> ActualizarAsync(ImportadorEditDto dto)
     {
         var importador = await _context.Importadores.FirstOrDefaultAsync(i => i.Id == dto.Id);
@@ -72,7 +72,7 @@ public class ImportadorRepository : Application.Interfaces.IImportadorRepository
         return ServiceResult<ImportadorSelectDto>.Ok(MapToSelectDto(importador));
     }
 
-    // Desactiva el registro mediante soft delete cuando no tiene dependencias bloqueantes.
+    // Elimina el registro cuando no tiene dependencias bloqueantes en la base de datos.
     public async Task<ServiceResult> EliminarAsync(int id)
     {
         var importador = await _context.Importadores.FirstOrDefaultAsync(i => i.Id == id);
