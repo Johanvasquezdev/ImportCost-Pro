@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Persistence.Entities;
 using Persistence.Context;
 
-namespace Persistence.Repositories.ApplicationRepositories;
+namespace Persistence.Repositories;
 
 // Implementa las reglas de aplicacion para gestionar ConfiguracionImpuestos y coordinar su persistencia.
 public class ConfiguracionImpuestosApplicationRepository : Application.Contracts.Persistence.IConfiguracionImpuestosRepository

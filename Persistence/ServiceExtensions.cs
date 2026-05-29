@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Persistence.Context;
-using Persistence.Repositories.ApplicationRepositories;
+using Persistence.Repositories;
 using AppCategoriaArancelariaRepository = Application.Contracts.Persistence.ICategoriaArancelariaRepository;
 using AppConfiguracionImpuestosRepository = Application.Contracts.Persistence.IConfiguracionImpuestosRepository;
 using AppDetalleProductoRepository = Application.Contracts.Persistence.IDetalleProductoRepository;
