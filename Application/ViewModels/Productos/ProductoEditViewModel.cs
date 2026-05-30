@@ -1,4 +1,6 @@
+using System.ComponentModel.DataAnnotations;
 using Application.DTOs.CategoriasArancelarias;
+using Application.ViewModels;
 using Application.DTOs.Productos;
 
 namespace Application.ViewModels.Productos;
@@ -8,9 +10,14 @@ namespace Application.ViewModels.Productos;
 /// Contiene el DTO de editar producto + lista de categorías.
 /// Flag indica si puede cambiar la categoría (depende de si el producto está en órdenes).
 /// </summary>
-public class ProductoEditViewModel
+public class ProductoEditViewModel : IValidatableObject
 {
     public ProductoEditDto ProductoDto { get; set; } = new();
     public IEnumerable<CategoriaArancelariaSelectDto> CategoriasArancelarias { get; set; } = [];
     public bool PuedeCambiarCategoria { get; set; }
+    /// <summary>
+    /// Ejecuta validaciones MVC server-side sobre los datos capturados por el formulario.
+    /// </summary>
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext) =>
+        ViewModelValidation.Validate(ProductoDto, nameof(ProductoDto));
 }

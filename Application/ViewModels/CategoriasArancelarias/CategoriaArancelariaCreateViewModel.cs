@@ -1,4 +1,6 @@
+using System.ComponentModel.DataAnnotations;
 using Application.DTOs.CategoriasArancelarias;
+using Application.ViewModels;
 
 namespace Application.ViewModels.CategoriasArancelarias;
 
@@ -6,7 +8,12 @@ namespace Application.ViewModels.CategoriasArancelarias;
 /// ViewModel para crear una nueva categoría arancelaria.
 /// Contiene el DTO de crear categoría arancelaria.
 /// </summary>
-public class CategoriaArancelariaCreateViewModel
+public class CategoriaArancelariaCreateViewModel : IValidatableObject
 {
     public CategoriaArancelariaCreateDto CategoriaDto { get; set; } = new();
+    /// <summary>
+    /// Ejecuta validaciones MVC server-side sobre los datos capturados por el formulario.
+    /// </summary>
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext) =>
+        ViewModelValidation.Validate(CategoriaDto, nameof(CategoriaDto));
 }

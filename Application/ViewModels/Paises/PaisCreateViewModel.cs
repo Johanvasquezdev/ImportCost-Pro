@@ -1,4 +1,6 @@
+using System.ComponentModel.DataAnnotations;
 using Application.DTOs.Paises;
+using Application.ViewModels;
 
 namespace Application.ViewModels.Paises;
 
@@ -6,7 +8,12 @@ namespace Application.ViewModels.Paises;
 /// ViewModel para crear un nuevo país.
 /// Contiene el DTO de crear país.
 /// </summary>
-public class PaisCreateViewModel
+public class PaisCreateViewModel : IValidatableObject
 {
     public PaisCreateDto PaisDto { get; set; } = new();
+    /// <summary>
+    /// Ejecuta validaciones MVC server-side sobre los datos capturados por el formulario.
+    /// </summary>
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext) =>
+        ViewModelValidation.Validate(PaisDto, nameof(PaisDto));
 }

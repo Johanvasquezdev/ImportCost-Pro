@@ -1,4 +1,6 @@
+using System.ComponentModel.DataAnnotations;
 using Application.DTOs.Importadores;
+using Application.ViewModels;
 using Application.DTOs.Paises;
 
 namespace Application.ViewModels.Importadores;
@@ -7,8 +9,13 @@ namespace Application.ViewModels.Importadores;
 /// ViewModel para crear un nuevo importador.
 /// Contiene el DTO de crear importador + lista de países.
 /// </summary>
-public class ImportadorCreateViewModel
+public class ImportadorCreateViewModel : IValidatableObject
 {
     public ImportadorCreateDto ImportadorDto { get; set; } = new();
     public IEnumerable<PaisSelectDto> Paises { get; set; } = [];
+    /// <summary>
+    /// Ejecuta validaciones MVC server-side sobre los datos capturados por el formulario.
+    /// </summary>
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext) =>
+        ViewModelValidation.Validate(ImportadorDto, nameof(ImportadorDto));
 }
