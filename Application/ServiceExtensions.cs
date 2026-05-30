@@ -2,7 +2,7 @@ using Application.Contracts;
 using Application.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using System.Reflection;
+using Persistence;
 
 namespace Application;
 
@@ -28,29 +28,13 @@ public static class ServiceExtensions
         return services;
     }
 
-    // Agrega los servicios de aplicacion y conecta la persistencia sin exponerla en la capa web.
+    // Agrega los servicios de aplicacion y registra persistencia desde Application para que Web no conozca Persistence.
     public static IServiceCollection AddApplicationServices(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddApplicationServices();
-        RegisterPersistenceServices(services, configuration);
+        services.AddPersistenceServices(configuration);
 
         return services;
     }
 
-    // Invoca el registro de Persistence desde Application para mantener limpio el Program de Web.
-    private static void RegisterPersistenceServices(IServiceCollection services, IConfiguration configuration)
-    {
-        var persistenceAssembly = AppDomain.CurrentDomain
-            .GetAssemblies()
-            .FirstOrDefault(assembly => assembly.GetName().Name == "Persistence") ??
-            Assembly.Load("Persistence");
-
-        var serviceExtensionsType = persistenceAssembly.GetType("Persistence.ServiceExtensions")
-            ?? throw new InvalidOperationException("No se encontro Persistence.ServiceExtensions para registrar la capa de persistencia.");
-
-        var method = serviceExtensionsType.GetMethod("AddPersistenceServices", BindingFlags.Public | BindingFlags.Static)
-            ?? throw new InvalidOperationException("No se encontro AddPersistenceServices en la capa de persistencia.");
-
-        method.Invoke(null, [services, configuration]);
-    }
 }

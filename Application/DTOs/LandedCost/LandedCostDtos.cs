@@ -1,4 +1,4 @@
-using Application.Common;
+using Persistence.Common;
 
 namespace Application.DTOs.LandedCost;
 
@@ -24,7 +24,21 @@ public class LandedCostResumenDto
     public decimal PorcentajeTasaServicioAduanalAplicado { get; set; }
     public decimal PorcentajeITBISAplicado { get; set; }
     public decimal PorcentajeArancelDefectoAplicado { get; set; }
+    public ICollection<LandedCostGastoAplicadoDto> Gastos { get; set; } = new List<LandedCostGastoAplicadoDto>();
     public ICollection<LandedCostDetalleProductoDto> Productos { get; set; } = new List<LandedCostDetalleProductoDto>();
+}
+
+// Transporta el snapshot de cada gasto utilizado en el calculo oficial.
+public class LandedCostGastoAplicadoDto
+{
+    public int GastoImportacionId { get; set; }
+    public TipoGasto Tipo { get; set; }
+    public int MonedaId { get; set; }
+    public decimal MontoOriginal { get; set; }
+    public DateTime Fecha { get; set; }
+    public MetodoDistribucion MetodoDistribucion { get; set; }
+    public decimal TasaCambioUsada { get; set; }
+    public decimal MontoLocal { get; set; }
 }
 
 // Transporta el detalle del costo calculado para cada producto incluido en el landed cost.

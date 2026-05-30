@@ -1,10 +1,11 @@
-using Application.DTOs.ConfiguracionImpuestos;
-using Application.Interfaces;
 using Application.Contracts;
+using Application.DTOs.ConfiguracionImpuestos;
+using Persistence.Entities;
+using Persistence.Repositories.Interfaces;
 
 namespace Application.Services;
 
-// Coordina las validaciones de aplicacion para ConfiguracionImpuestos antes de delegar la persistencia.
+// Coordina las reglas de negocio de la configuracion fiscal global y delega la persistencia al repositorio.
 public class ConfiguracionImpuestosService : IConfiguracionImpuestosService
 {
     private readonly IConfiguracionImpuestosRepository _repository;
@@ -14,21 +15,69 @@ public class ConfiguracionImpuestosService : IConfiguracionImpuestosService
         _repository = repository;
     }
 
-    public Task<ServiceResult<ConfiguracionImpuestosSelectDto>> ObtenerAsync() => _repository.ObtenerAsync();
-
-    // Valida porcentajes visibles entre 0 y 100 antes de guardar la configuracion fiscal.
-    public Task<ServiceResult<ConfiguracionImpuestosSelectDto>> GuardarAsync(ConfiguracionImpuestosCreateDto dto)
+    public async Task<ServiceResult<ConfiguracionImpuestosSelectDto>> ObtenerAsync()
     {
-        var validation = ServiceValidation.ValidateDto<ConfiguracionImpuestosSelectDto>(dto);
+        var config = await _repository.GetCurrentAsync();
+        return config is null
+            ? ServiceResult<ConfiguracionImpuestosSelectDto>.Ok(null!)
+            : ServiceResult<ConfiguracionImpuestosSelectDto>.Ok(MapToDto(config));
+    }
+
+    public async Task<ServiceResult<ConfiguracionImpuestosSelectDto>> GuardarAsync(ConfiguracionImpuestosCreateDto dto)
+    {
+        var validation = ServiceValidation.ValidateDto<ConfiguracionImpuestosSelectDto>(dto) ??
+            ServiceValidation.ValidatePercentage<ConfiguracionImpuestosSelectDto>(dto?.PorcentajeTasaServicioAduanal ?? 0, "El porcentaje de tasa de servicio aduanal") ??
+            ServiceValidation.ValidatePercentage<ConfiguracionImpuestosSelectDto>(dto?.PorcentajeITBISDefecto ?? 0, "El porcentaje de ITBIS por defecto") ??
+            ServiceValidation.ValidatePercentage<ConfiguracionImpuestosSelectDto>(dto?.PorcentajeArancelDefecto ?? 0, "El porcentaje de arancel por defecto");
         if (validation is not null)
         {
-            return Task.FromResult(validation);
+            return validation;
         }
 
-        validation = ServiceValidation.ValidatePercentage<ConfiguracionImpuestosSelectDto>(dto.PorcentajeTasaServicioAduanal, "El porcentaje de tasa de servicio aduanal") ??
-            ServiceValidation.ValidatePercentage<ConfiguracionImpuestosSelectDto>(dto.PorcentajeITBISDefecto, "El porcentaje de ITBIS por defecto") ??
-            ServiceValidation.ValidatePercentage<ConfiguracionImpuestosSelectDto>(dto.PorcentajeArancelDefecto, "El porcentaje de arancel por defecto");
+        var configuraciones = await _repository.GetAllAsync();
+        var config = configuraciones.FirstOrDefault(c => c.Activo) ?? configuraciones.FirstOrDefault();
 
-        return validation is not null ? Task.FromResult(validation) : _repository.GuardarAsync(dto);
+        if (config is null)
+        {
+            config = new ConfiguracionImpuestos
+            {
+                PorcentajeTasaServicioAduanal = dto!.PorcentajeTasaServicioAduanal,
+                PorcentajeITBISDefecto = dto.PorcentajeITBISDefecto,
+                PorcentajeArancelDefecto = dto.PorcentajeArancelDefecto,
+                Activo = true
+            };
+
+            await _repository.AddAsync(config);
+        }
+        else
+        {
+            config.PorcentajeTasaServicioAduanal = dto!.PorcentajeTasaServicioAduanal;
+            config.PorcentajeITBISDefecto = dto.PorcentajeITBISDefecto;
+            config.PorcentajeArancelDefecto = dto.PorcentajeArancelDefecto;
+            config.Activo = true;
+            _repository.Update(config);
+        }
+
+        var sobrantes = configuraciones.Where(c => c.Id != config.Id).ToList();
+        if (sobrantes.Count > 0)
+        {
+            foreach (var sobrante in sobrantes)
+            {
+                sobrante.Activo = false;
+            }
+
+            _repository.UpdateRange(sobrantes);
+        }
+
+        await _repository.SaveChangesAsync();
+        return ServiceResult<ConfiguracionImpuestosSelectDto>.Ok(MapToDto(config));
     }
+
+    private static ConfiguracionImpuestosSelectDto MapToDto(ConfiguracionImpuestos config) => new()
+    {
+        Id = config.Id,
+        PorcentajeTasaServicioAduanal = config.PorcentajeTasaServicioAduanal,
+        PorcentajeITBISDefecto = config.PorcentajeITBISDefecto,
+        PorcentajeArancelDefecto = config.PorcentajeArancelDefecto
+    };
 }

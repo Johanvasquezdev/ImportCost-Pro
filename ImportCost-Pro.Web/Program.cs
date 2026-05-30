@@ -5,7 +5,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Configura los servicios MVC que usara la aplicacion web.
 builder.Services.AddControllersWithViews();
 
-// Registra la capa Application, que internamente conecta las dependencias de persistencia.
+// Registra los servicios expuestos por la capa Application.
 builder.Services.AddApplicationServices(builder.Configuration);
 
 var app = builder.Build();

@@ -23,6 +23,7 @@ public class AppDbContext : DbContext
     public DbSet<ConfiguracionImpuestos> ConfiguracionesImpuestos => Set<ConfiguracionImpuestos>();
     public DbSet<LandedCostResultado> LandedCostResultados => Set<LandedCostResultado>();
     public DbSet<LandedCostDetalle> LandedCostDetalles => Set<LandedCostDetalle>();
+    public DbSet<LandedCostGastoDetalle> LandedCostGastosDetalles => Set<LandedCostGastoDetalle>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

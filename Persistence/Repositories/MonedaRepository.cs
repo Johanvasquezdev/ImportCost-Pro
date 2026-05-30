@@ -1,14 +1,12 @@
-using Application.Common;
-using Persistence.Common;
-using Application.DTOs.Monedas;
 using Microsoft.EntityFrameworkCore;
-using Persistence.Entities;
 using Persistence.Context;
+using Persistence.Entities;
+using Persistence.Repositories.Interfaces;
 
 namespace Persistence.Repositories;
 
-// Implementa el acceso a datos para gestionar Moneda desde la capa de persistencia.
-public class MonedaRepository : Application.Interfaces.IMonedaRepository
+// Implementa consultas y persistencia basica del catalogo de monedas.
+public class MonedaRepository : IMonedaRepository
 {
     private readonly AppDbContext _context;
 
@@ -17,178 +15,35 @@ public class MonedaRepository : Application.Interfaces.IMonedaRepository
         _context = context;
     }
 
-    // Crea un nuevo registro aplicando las restricciones de persistencia necesarias.
-    public async Task<ServiceResult<MonedaSelectDto>> CrearAsync(MonedaCreateDto dto)
-    {
-        var codigo = dto.CodigoISO.Trim().ToUpper();
+    public Task<Moneda?> GetByIdAsync(int id) => _context.Monedas.FirstOrDefaultAsync(m => m.Id == id);
 
-        var existe = await _context.Monedas.AnyAsync(m => m.CodigoISO == codigo);
-        if (existe)
-        {
-            return ServiceResult<MonedaSelectDto>.Fail("Ya existe una moneda registrada con este código ISO.");
-        }
+    public async Task<IReadOnlyList<Moneda>> GetAllAsync() =>
+        await _context.Monedas.OrderBy(m => m.Nombre).ToListAsync();
 
-        if (dto.EsMonedaLocal)
-        {
-            var tieneLocal = await _context.Monedas.AnyAsync(m => m.EsMonedaLocal);
-            if (tieneLocal)
-            {
-                return ServiceResult<MonedaSelectDto>.Fail("Ya existe una moneda configurada como moneda local. Solo puede existir una moneda local en el sistema.");
-            }
-        }
+    public async Task<IReadOnlyList<Moneda>> GetActiveAsync() =>
+        await _context.Monedas.Where(m => m.Activa).OrderBy(m => m.Nombre).ToListAsync();
 
-        var moneda = new Moneda
-        {
-            Nombre = dto.Nombre,
-            CodigoISO = codigo,
-            Simbolo = dto.Simbolo,
-            EsMonedaLocal = dto.EsMonedaLocal,
-            Activa = dto.Activa
-        };
+    public Task<Moneda?> GetLocalCurrencyAsync() =>
+        _context.Monedas.FirstOrDefaultAsync(m => m.EsMonedaLocal && m.Activa);
 
-        await _context.Monedas.AddAsync(moneda);
-        await _context.SaveChangesAsync();
+    public Task<bool> ExistsCodigoIsoAsync(string codigoIso, int? excludeId = null) =>
+        _context.Monedas.AnyAsync(m => m.CodigoISO == codigoIso && (!excludeId.HasValue || m.Id != excludeId.Value));
 
-        return ServiceResult<MonedaSelectDto>.Ok(MapToSelectDto(moneda));
-    }
+    public Task<bool> ExistsLocalCurrencyAsync(int? excludeId = null) =>
+        _context.Monedas.AnyAsync(m => m.EsMonedaLocal && m.Activa && (!excludeId.HasValue || m.Id != excludeId.Value));
 
-    // Actualiza un registro existente manteniendo consistencia de datos historicos.
-    public async Task<ServiceResult<MonedaSelectDto>> ActualizarAsync(MonedaEditDto dto)
-    {
-        var moneda = await _context.Monedas.FirstOrDefaultAsync(m => m.Id == dto.Id);
-        if (moneda is null)
-        {
-            return ServiceResult<MonedaSelectDto>.Fail("Moneda no encontrada.");
-        }
+    public async Task<bool> IsInUseAsync(int id) =>
+        await _context.Proveedores.AnyAsync(p => p.MonedaId == id) ||
+        await _context.OrdenesImportacion.AnyAsync(o => o.MonedaId == id) ||
+        await _context.GastosImportacion.AnyAsync(g => g.MonedaId == id) ||
+        await _context.TasasCambio.AnyAsync(t => t.MonedaOrigenId == id || t.MonedaDestinoId == id);
 
-        var codigo = dto.CodigoISO.Trim().ToUpper();
+    public Task AddAsync(Moneda entity) => _context.Monedas.AddAsync(entity).AsTask();
 
-        var existe = await _context.Monedas.AnyAsync(m => m.Id != dto.Id && m.CodigoISO == codigo);
-        if (existe)
-        {
-            return ServiceResult<MonedaSelectDto>.Fail("Ya existe una moneda registrada con este código ISO.");
-        }
+    public void Update(Moneda entity) => _context.Monedas.Update(entity);
 
-        if (dto.EsMonedaLocal && !moneda.EsMonedaLocal)
-        {
-            var tieneLocal = await _context.Monedas.AnyAsync(m => m.Id != dto.Id && m.EsMonedaLocal);
-            if (tieneLocal)
-            {
-                return ServiceResult<MonedaSelectDto>.Fail("Ya existe una moneda configurada como moneda local. Solo puede existir una moneda local en el sistema.");
-            }
-        }
+    public void Remove(Moneda entity) => _context.Monedas.Remove(entity);
 
-        moneda.Nombre = dto.Nombre;
-        moneda.CodigoISO = codigo;
-        moneda.Simbolo = dto.Simbolo;
-        moneda.EsMonedaLocal = dto.EsMonedaLocal;
-        moneda.Activa = dto.Activa;
-
-        await _context.SaveChangesAsync();
-
-        return ServiceResult<MonedaSelectDto>.Ok(MapToSelectDto(moneda));
-    }
-
-    // Elimina el registro cuando no tiene dependencias bloqueantes en la base de datos.
-    public async Task<ServiceResult> EliminarAsync(int id)
-    {
-        var moneda = await _context.Monedas.FirstOrDefaultAsync(m => m.Id == id);
-        if (moneda is null)
-        {
-            return ServiceResult.Fail("Moneda no encontrada.");
-        }
-
-        var tieneProveedores = await _context.Proveedores.AnyAsync(p => p.MonedaId == id);
-        var tieneOrdenes = await _context.OrdenesImportacion.AnyAsync(o => o.MonedaId == id);
-        var tieneGastos = await _context.GastosImportacion.AnyAsync(g => g.MonedaId == id);
-        var tieneTasasOrigen = await _context.TasasCambio.AnyAsync(t => t.MonedaOrigenId == id);
-        var tieneTasasDestino = await _context.TasasCambio.AnyAsync(t => t.MonedaDestinoId == id);
-
-        if (tieneProveedores || tieneOrdenes || tieneGastos || tieneTasasOrigen || tieneTasasDestino)
-        {
-            return ServiceResult.Fail("No se puede eliminar esta moneda porque está asociada a otros registros del sistema.");
-        }
-
-        _context.Monedas.Remove(moneda);
-        await _context.SaveChangesAsync();
-
-        return ServiceResult.Ok();
-    }
-
-    // Busca un registro por su identificador y lo devuelve como DTO para la capa web.
-    public async Task<ServiceResult<MonedaSelectDto>> ObtenerPorIdAsync(int id)
-    {
-        var moneda = await _context.Monedas.FirstOrDefaultAsync(m => m.Id == id);
-        if (moneda is null)
-        {
-            return ServiceResult<MonedaSelectDto>.Fail("Moneda no encontrada.");
-        }
-
-        return ServiceResult<MonedaSelectDto>.Ok(MapToSelectDto(moneda));
-    }
-
-    // Devuelve solo las tasas o entidades activas disponibles para operaciones vigentes.
-    public async Task<ServiceResult<IEnumerable<MonedaSelectDto>>> ObtenerActivas()
-    {
-        var monedas = await _context.Monedas
-            .Where(m => m.Activa)
-            .OrderBy(m => m.Nombre)
-            .Select(m => new MonedaSelectDto
-            {
-                Id = m.Id,
-                Nombre = m.Nombre,
-                CodigoISO = m.CodigoISO,
-                Simbolo = m.Simbolo,
-                EsMonedaLocal = m.EsMonedaLocal,
-                Activa = m.Activa
-            })
-            .ToListAsync();
-
-        return ServiceResult<IEnumerable<MonedaSelectDto>>.Ok(monedas);
-    }
-
-    // Devuelve todos los registros para consultas administrativas, incluyendo estados no activos cuando aplica.
-    public async Task<ServiceResult<IEnumerable<MonedaSelectDto>>> ObtenerTodas()
-    {
-        var monedas = await _context.Monedas
-            .OrderBy(m => m.Nombre)
-            .Select(m => new MonedaSelectDto
-            {
-                Id = m.Id,
-                Nombre = m.Nombre,
-                CodigoISO = m.CodigoISO,
-                Simbolo = m.Simbolo,
-                EsMonedaLocal = m.EsMonedaLocal,
-                Activa = m.Activa
-            })
-            .ToListAsync();
-
-        return ServiceResult<IEnumerable<MonedaSelectDto>>.Ok(monedas);
-    }
-
-    // Obtiene la moneda marcada como local para convertir y presentar costos del sistema.
-    public async Task<ServiceResult<MonedaSelectDto>> ObtenerMonedaLocalAsync()
-    {
-        var moneda = await _context.Monedas.FirstOrDefaultAsync(m => m.EsMonedaLocal && m.Activa);
-        if (moneda is null)
-        {
-            return ServiceResult<MonedaSelectDto>.Fail("No existe una moneda local configurada.");
-        }
-
-        return ServiceResult<MonedaSelectDto>.Ok(MapToSelectDto(moneda));
-    }
-
-    // Convierte la entidad del dominio al DTO que se entrega a la capa web.
-    private static MonedaSelectDto MapToSelectDto(Moneda moneda)
-    {
-        return new MonedaSelectDto
-        {
-            Id = moneda.Id,
-            Nombre = moneda.Nombre,
-            CodigoISO = moneda.CodigoISO,
-            Simbolo = moneda.Simbolo,
-            EsMonedaLocal = moneda.EsMonedaLocal,
-            Activa = moneda.Activa
-        };
-    }
+    public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) =>
+        _context.SaveChangesAsync(cancellationToken);
 }

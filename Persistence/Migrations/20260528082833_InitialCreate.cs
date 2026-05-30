@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -320,7 +320,6 @@ namespace Persistence.Migrations
                     GastosLocalesTotal = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     CostoTotalImportacion = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     FechaCalculo = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    TasaCambioId = table.Column<int>(type: "int", nullable: true),
                     Activo = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
@@ -338,11 +337,6 @@ namespace Persistence.Migrations
                         principalTable: "OrdenesImportacion",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_LandedCostResultados_TasasCambio_TasaCambioId",
-                        column: x => x.TasaCambioId,
-                        principalTable: "TasasCambio",
-                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateTable(
@@ -441,10 +435,6 @@ namespace Persistence.Migrations
                 column: "OrdenImportacionId",
                 unique: true);
 
-            migrationBuilder.CreateIndex(
-                name: "IX_LandedCostResultados_TasaCambioId",
-                table: "LandedCostResultados",
-                column: "TasaCambioId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Monedas_CodigoISO",

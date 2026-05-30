@@ -1,8 +1,8 @@
 using System.Net.Mail;
 
-namespace Application.Services;
+namespace Application.Validators;
 
-// Centraliza validaciones comunes para que los servicios de aplicacion no deleguen datos invalidos a persistencia.
+// Centraliza validaciones comunes internas usadas por los servicios de aplicacion.
 internal static class ServiceValidation
 {
     // Valida que el objeto de entrada exista antes de revisar sus reglas especificas.

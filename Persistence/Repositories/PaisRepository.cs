@@ -1,14 +1,12 @@
-using Application.Common;
-using Persistence.Common;
-using Application.DTOs.Paises;
 using Microsoft.EntityFrameworkCore;
-using Persistence.Entities;
 using Persistence.Context;
+using Persistence.Entities;
+using Persistence.Repositories.Interfaces;
 
 namespace Persistence.Repositories;
 
-// Implementa el acceso a datos para gestionar Pais desde la capa de persistencia.
-public class PaisRepository : Application.Interfaces.IPaisRepository
+// Implementa consultas y persistencia basica del catalogo de paises.
+public class PaisRepository : IPaisRepository
 {
     private readonly AppDbContext _context;
 
@@ -17,144 +15,28 @@ public class PaisRepository : Application.Interfaces.IPaisRepository
         _context = context;
     }
 
-    // Crea un nuevo registro aplicando las restricciones de persistencia necesarias.
-    public async Task<ServiceResult<PaisSelectDto>> CrearAsync(PaisCreateDto dto)
-    {
-        var codigoISO = dto.CodigoISO.Trim().ToUpper();
+    public Task<Pais?> GetByIdAsync(int id) => _context.Paises.FirstOrDefaultAsync(p => p.Id == id);
 
-        var existe = await _context.Paises.AnyAsync(p => p.CodigoISO == codigoISO);
-        if (existe)
-        {
-            return ServiceResult<PaisSelectDto>.Fail("Ya existe un país registrado con este código ISO.");
-        }
+    public async Task<IReadOnlyList<Pais>> GetAllAsync() =>
+        await _context.Paises.OrderBy(p => p.Nombre).ToListAsync();
 
-        var pais = new Pais
-        {
-            Nombre = dto.Nombre,
-            CodigoISO = codigoISO,
-            Activo = dto.Activo
-        };
+    public async Task<IReadOnlyList<Pais>> GetActiveAsync() =>
+        await _context.Paises.Where(p => p.Activo).OrderBy(p => p.Nombre).ToListAsync();
 
-        await _context.Paises.AddAsync(pais);
-        await _context.SaveChangesAsync();
+    public Task<bool> ExistsCodigoIsoAsync(string codigoIso, int? excludeId = null) =>
+        _context.Paises.AnyAsync(p => p.CodigoISO == codigoIso && (!excludeId.HasValue || p.Id != excludeId.Value));
 
-        return ServiceResult<PaisSelectDto>.Ok(MapToSelectDto(pais));
-    }
+    public async Task<bool> IsInUseAsync(int id) =>
+        await _context.Proveedores.AnyAsync(p => p.PaisId == id) ||
+        await _context.Productos.AnyAsync(p => p.PaisId == id) ||
+        await _context.OrdenesImportacion.AnyAsync(o => o.PaisOrigenId == id);
 
-    // Actualiza un registro existente manteniendo consistencia de datos historicos.
-    public async Task<ServiceResult<PaisSelectDto>> ActualizarAsync(PaisEditDto dto)
-    {
-        var pais = await _context.Paises.FirstOrDefaultAsync(p => p.Id == dto.Id);
-        if (pais is null)
-        {
-            return ServiceResult<PaisSelectDto>.Fail("País no encontrado.");
-        }
+    public Task AddAsync(Pais entity) => _context.Paises.AddAsync(entity).AsTask();
 
-        var codigoISO = dto.CodigoISO.Trim().ToUpper();
-        var existe = await _context.Paises.AnyAsync(p => p.Id != dto.Id && p.CodigoISO == codigoISO);
-        if (existe)
-        {
-            return ServiceResult<PaisSelectDto>.Fail("Ya existe un país registrado con este código ISO.");
-        }
+    public void Update(Pais entity) => _context.Paises.Update(entity);
 
-        pais.Nombre = dto.Nombre;
-        pais.CodigoISO = codigoISO;
-        pais.Activo = dto.Activo;
+    public void Remove(Pais entity) => _context.Paises.Remove(entity);
 
-        await _context.SaveChangesAsync();
-
-        return ServiceResult<PaisSelectDto>.Ok(MapToSelectDto(pais));
-    }
-
-    // Elimina el registro cuando no tiene dependencias bloqueantes en la base de datos.
-    public async Task<ServiceResult> EliminarAsync(int id)
-    {
-        var pais = await _context.Paises.FirstOrDefaultAsync(p => p.Id == id);
-        if (pais is null)
-        {
-            return ServiceResult.Fail("País no encontrado.");
-        }
-
-        var tieneProveedores = await _context.Proveedores.AnyAsync(p => p.PaisId == id);
-        bool tieneImportadores;
-        try
-        {
-            tieneImportadores = await _context.Importadores.AnyAsync(i => EF.Property<int>(i, "PaisId") == id);
-        }
-        catch (InvalidOperationException)
-        {
-            return ServiceResult.Fail("No se puede validar la relación de país con importadores porque la propiedad PaisId no está configurada en el modelo.");
-        }
-        var tieneProductos = await _context.Productos.AnyAsync(p => p.PaisId == id);
-        var tieneOrdenes = await _context.OrdenesImportacion.AnyAsync(o => o.PaisOrigenId == id);
-
-        if (tieneProveedores || tieneImportadores || tieneProductos || tieneOrdenes)
-        {
-            return ServiceResult.Fail("No se puede eliminar este país porque está asociado a otros registros del sistema.");
-        }
-
-        _context.Paises.Remove(pais);
-        await _context.SaveChangesAsync();
-
-        return ServiceResult.Ok();
-    }
-
-    // Busca un registro por su identificador y lo devuelve como DTO para la capa web.
-    public async Task<ServiceResult<PaisSelectDto>> ObtenerPorIdAsync(int id)
-    {
-        var pais = await _context.Paises.FirstOrDefaultAsync(p => p.Id == id);
-        if (pais is null)
-        {
-            return ServiceResult<PaisSelectDto>.Fail("País no encontrado.");
-        }
-
-        return ServiceResult<PaisSelectDto>.Ok(MapToSelectDto(pais));
-    }
-
-    // Devuelve solo los registros activos que pueden usarse en nuevas operaciones.
-    public async Task<ServiceResult<IEnumerable<PaisSelectDto>>> ObtenerActivosAsync()
-    {
-        var paises = await _context.Paises
-            .Where(p => p.Activo)
-            .OrderBy(p => p.Nombre)
-            .Select(p => new PaisSelectDto
-            {
-                Id = p.Id,
-                Nombre = p.Nombre,
-                CodigoISO = p.CodigoISO,
-                Activo = p.Activo
-            })
-            .ToListAsync();
-
-        return ServiceResult<IEnumerable<PaisSelectDto>>.Ok(paises);
-    }
-
-    // Devuelve todos los registros para consultas administrativas, incluyendo estados no activos cuando aplica.
-    public async Task<ServiceResult<IEnumerable<PaisSelectDto>>> ObtenerTodosAsync()
-    {
-        var paises = await _context.Paises
-            .OrderBy(p => p.Nombre)
-            .Select(p => new PaisSelectDto
-            {
-                Id = p.Id,
-                Nombre = p.Nombre,
-                CodigoISO = p.CodigoISO,
-                Activo = p.Activo
-            })
-            .ToListAsync();
-
-        return ServiceResult<IEnumerable<PaisSelectDto>>.Ok(paises);
-    }
-
-    // Convierte la entidad del dominio al DTO que se entrega a la capa web.
-    private static PaisSelectDto MapToSelectDto(Pais pais)
-    {
-        return new PaisSelectDto
-        {
-            Id = pais.Id,
-            Nombre = pais.Nombre,
-            CodigoISO = pais.CodigoISO,
-            Activo = pais.Activo
-        };
-    }
+    public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) =>
+        _context.SaveChangesAsync(cancellationToken);
 }

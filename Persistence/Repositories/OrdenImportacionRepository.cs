@@ -1,14 +1,12 @@
-using Application.Common;
-using Persistence.Common;
-using Application.DTOs.OrdenesImportacion;
 using Microsoft.EntityFrameworkCore;
-using Persistence.Entities;
 using Persistence.Context;
+using Persistence.Entities;
+using Persistence.Repositories.Interfaces;
 
 namespace Persistence.Repositories;
 
-// Implementa el acceso a datos para gestionar OrdenImportacion desde la capa de persistencia.
-public class OrdenImportacionRepository : Application.Interfaces.IOrdenImportacionRepository
+// Implementa consultas y persistencia basica de ordenes de importacion.
+public class OrdenImportacionRepository : IOrdenImportacionRepository
 {
     private readonly AppDbContext _context;
 
@@ -17,238 +15,45 @@ public class OrdenImportacionRepository : Application.Interfaces.IOrdenImportaci
         _context = context;
     }
 
-    // Crea un nuevo registro aplicando las restricciones de persistencia necesarias.
-    public async Task<ServiceResult<OrdenImportacionSelectDto>> CrearAsync(OrdenImportacionCreateDto dto)
-    {
-        var numeroOrden = dto.NumeroOrden.Trim();
-
-        var existe = await _context.OrdenesImportacion.AnyAsync(o => o.NumeroOrden == numeroOrden);
-        if (existe)
-        {
-            return ServiceResult<OrdenImportacionSelectDto>.Fail("Ya existe una orden con este número.");
-        }
-
-        var orden = new OrdenImportacion
-        {
-            NumeroOrden = numeroOrden,
-            ImportadorId = dto.ImportadorId,
-            ProveedorId = dto.ProveedorId,
-            PaisOrigenId = dto.PaisOrigenId,
-            MonedaId = dto.MonedaId,
-            FechaOrden = dto.FechaOrden,
-            Observaciones = dto.Observaciones,
-            Estado = EstadoOrden.Abierta,
-            FOBTotal = 0m,
-            TieneCalculoOficial = false,
-            FechaCreacion = DateTime.UtcNow
-        };
-
-        await _context.OrdenesImportacion.AddAsync(orden);
-        await _context.SaveChangesAsync();
-
-        var creada = await _context.OrdenesImportacion
+    public Task<OrdenImportacion?> GetByIdAsync(int id) =>
+        _context.OrdenesImportacion
             .Include(o => o.Importador)
             .Include(o => o.Proveedor)
             .Include(o => o.PaisOrigen)
             .Include(o => o.Moneda)
-            .FirstAsync(o => o.Id == orden.Id);
-
-        return ServiceResult<OrdenImportacionSelectDto>.Ok(MapToSelectDto(creada));
-    }
-
-    // Actualiza un registro existente manteniendo consistencia de datos historicos.
-    public async Task<ServiceResult<OrdenImportacionSelectDto>> ActualizarAsync(OrdenImportacionEditDto dto)
-    {
-        var orden = await _context.OrdenesImportacion.FirstOrDefaultAsync(o => o.Id == dto.Id);
-        if (orden is null)
-        {
-            return ServiceResult<OrdenImportacionSelectDto>.Fail("Orden no encontrada.");
-        }
-
-        if (orden.Estado == EstadoOrden.Cerrada || orden.Estado == EstadoOrden.Cancelada)
-        {
-            return ServiceResult<OrdenImportacionSelectDto>.Fail("No se puede editar una orden cerrada o cancelada.");
-        }
-
-        if (orden.Estado == EstadoOrden.Calculada)
-        {
-            return ServiceResult<OrdenImportacionSelectDto>.Fail("No se puede editar una orden que ya tiene cálculo oficial.");
-        }
-
-        var numeroOrden = dto.NumeroOrden.Trim();
-        var existe = await _context.OrdenesImportacion.AnyAsync(o => o.Id != dto.Id && o.NumeroOrden == numeroOrden);
-        if (existe)
-        {
-            return ServiceResult<OrdenImportacionSelectDto>.Fail("Ya existe una orden con este número.");
-        }
-
-        orden.NumeroOrden = numeroOrden;
-        orden.ImportadorId = dto.ImportadorId;
-        orden.ProveedorId = dto.ProveedorId;
-        orden.PaisOrigenId = dto.PaisOrigenId;
-        orden.MonedaId = dto.MonedaId;
-        orden.FechaOrden = dto.FechaOrden;
-        orden.Observaciones = dto.Observaciones;
-        orden.FechaModificacion = DateTime.UtcNow;
-
-        await _context.SaveChangesAsync();
-
-        var actualizada = await _context.OrdenesImportacion
-            .Include(o => o.Importador)
-            .Include(o => o.Proveedor)
-            .Include(o => o.PaisOrigen)
-            .Include(o => o.Moneda)
-            .FirstAsync(o => o.Id == orden.Id);
-
-        return ServiceResult<OrdenImportacionSelectDto>.Ok(MapToSelectDto(actualizada));
-    }
-
-    // Elimina el registro cuando no tiene dependencias bloqueantes en la base de datos.
-    public async Task<ServiceResult> EliminarAsync(int id)
-    {
-        var orden = await _context.OrdenesImportacion.FirstOrDefaultAsync(o => o.Id == id);
-        if (orden is null)
-        {
-            return ServiceResult.Fail("Orden no encontrada.");
-        }
-
-        var tieneCalculoOficial = await _context.LandedCostResultados.AnyAsync(l => l.OrdenImportacionId == id);
-        if (tieneCalculoOficial)
-        {
-            return ServiceResult.Fail("No se puede eliminar esta orden porque ya tiene un cálculo oficial de landed cost.");
-        }
-
-        _context.OrdenesImportacion.Remove(orden);
-        await _context.SaveChangesAsync();
-
-        return ServiceResult.Ok();
-    }
-
-    // Busca un registro por su identificador y lo devuelve como DTO para la capa web.
-    public async Task<ServiceResult<OrdenImportacionSelectDto>> ObtenerPorIdAsync(int id)
-    {
-        var orden = await _context.OrdenesImportacion
-            .Include(o => o.Importador)
-            .Include(o => o.Proveedor)
-            .Include(o => o.PaisOrigen)
-            .Include(o => o.Moneda)
-            .Include(o => o.LandedCostResultado)
             .FirstOrDefaultAsync(o => o.Id == id);
 
-        if (orden is null)
-        {
-            return ServiceResult<OrdenImportacionSelectDto>.Fail("Orden no encontrada.");
-        }
-
-        return ServiceResult<OrdenImportacionSelectDto>.Ok(MapToSelectDto(orden));
-    }
-
-    // Devuelve todos los registros para consultas administrativas, incluyendo estados no activos cuando aplica.
-    public async Task<ServiceResult<IEnumerable<OrdenImportacionSelectDto>>> ObtenerTodas()
-    {
-        var ordenes = await _context.OrdenesImportacion
+    public async Task<IReadOnlyList<OrdenImportacion>> GetAllAsync() =>
+        await _context.OrdenesImportacion
             .Include(o => o.Importador)
             .Include(o => o.Proveedor)
             .Include(o => o.PaisOrigen)
             .Include(o => o.Moneda)
-            .Include(o => o.LandedCostResultado)
             .OrderByDescending(o => o.FechaOrden)
-            .Select(o => new OrdenImportacionSelectDto
-            {
-                Id = o.Id,
-                NumeroOrden = o.NumeroOrden,
-                ImportadorNombre = o.Importador != null ? o.Importador.Nombre : string.Empty,
-                ProveedorNombre = o.Proveedor != null ? o.Proveedor.Nombre : string.Empty,
-                PaisOrigenNombre = o.PaisOrigen != null ? o.PaisOrigen.Nombre : string.Empty,
-                MonedaNombre = o.Moneda != null ? o.Moneda.Nombre : string.Empty,
-                FechaOrden = o.FechaOrden,
-                FOBTotal = o.FOBTotal,
-                Estado = o.Estado,
-                TieneCalculoOficial = o.LandedCostResultado != null
-            })
+            .ThenBy(o => o.NumeroOrden)
             .ToListAsync();
 
-        return ServiceResult<IEnumerable<OrdenImportacionSelectDto>>.Ok(ordenes);
-    }
+    public Task<bool> ExistsNumeroOrdenAsync(string numeroOrden, int? excludeId = null) =>
+        _context.OrdenesImportacion.AnyAsync(o => o.NumeroOrden == numeroOrden && (!excludeId.HasValue || o.Id != excludeId.Value));
 
-    // Cambia una orden abierta al estado cancelada cuando sus reglas lo permiten.
-    public async Task<ServiceResult> CancelarAsync(int id)
-    {
-        var orden = await _context.OrdenesImportacion.FirstOrDefaultAsync(o => o.Id == id);
-        if (orden is null)
-        {
-            return ServiceResult.Fail("Orden no encontrada.");
-        }
+    public Task<bool> HasOfficialCalculationAsync(int id) =>
+        _context.LandedCostResultados.AnyAsync(r => r.OrdenImportacionId == id);
 
-        if (orden.Estado != EstadoOrden.Abierta)
-        {
-            return ServiceResult.Fail("Solo se pueden cancelar órdenes en estado Abierta.");
-        }
+    public Task<bool> HasProductsAsync(int id) =>
+        _context.DetallesProducto.AnyAsync(d => d.OrdenImportacionId == id);
 
-        orden.Estado = EstadoOrden.Cancelada;
-        orden.FechaModificacion = DateTime.UtcNow;
+    public Task<decimal?> GetOfficialImportCostTotalAsync(int id) =>
+        _context.LandedCostResultados
+            .Where(r => r.OrdenImportacionId == id)
+            .Select(r => (decimal?)r.CostoTotalImportacion)
+            .FirstOrDefaultAsync();
 
-        await _context.SaveChangesAsync();
+    public Task AddAsync(OrdenImportacion entity) => _context.OrdenesImportacion.AddAsync(entity).AsTask();
 
-        return ServiceResult.Ok();
-    }
+    public void Update(OrdenImportacion entity) => _context.OrdenesImportacion.Update(entity);
 
-    // Cierra una orden calculada cuando ya existe un landed cost oficial valido.
-    public async Task<ServiceResult> CerrarAsync(int id)
-    {
-        var orden = await _context.OrdenesImportacion
-            .Include(o => o.DetallesProducto)
-            .FirstOrDefaultAsync(o => o.Id == id);
+    public void Remove(OrdenImportacion entity) => _context.OrdenesImportacion.Remove(entity);
 
-        if (orden is null)
-        {
-            return ServiceResult.Fail("Orden no encontrada.");
-        }
-
-        if (orden.Estado != EstadoOrden.Calculada)
-        {
-            return ServiceResult.Fail("Solo se pueden cerrar órdenes en estado Calculada.");
-        }
-
-        var landedCost = await _context.LandedCostResultados.FirstOrDefaultAsync(l => l.OrdenImportacionId == id);
-        if (landedCost is null)
-        {
-            return ServiceResult.Fail("No se puede cerrar esta orden porque no tiene un cálculo oficial guardado.");
-        }
-
-        if (landedCost.CostoTotalImportacion <= 0)
-        {
-            return ServiceResult.Fail("No se puede cerrar esta orden porque el costo total de importación es 0.");
-        }
-
-        if (!orden.DetallesProducto.Any())
-        {
-            return ServiceResult.Fail("No se puede cerrar esta orden porque no tiene productos registrados.");
-        }
-
-        orden.Estado = EstadoOrden.Cerrada;
-        orden.FechaModificacion = DateTime.UtcNow;
-
-        await _context.SaveChangesAsync();
-
-        return ServiceResult.Ok();
-    }
-
-    // Convierte la entidad del dominio al DTO que se entrega a la capa web.
-    private static OrdenImportacionSelectDto MapToSelectDto(OrdenImportacion orden)
-    {
-        return new OrdenImportacionSelectDto
-        {
-            Id = orden.Id,
-            NumeroOrden = orden.NumeroOrden,
-            ImportadorNombre = orden.Importador?.Nombre ?? string.Empty,
-            ProveedorNombre = orden.Proveedor?.Nombre ?? string.Empty,
-            PaisOrigenNombre = orden.PaisOrigen?.Nombre ?? string.Empty,
-            MonedaNombre = orden.Moneda?.Nombre ?? string.Empty,
-            FechaOrden = orden.FechaOrden,
-            FOBTotal = orden.FOBTotal,
-            Estado = orden.Estado,
-            TieneCalculoOficial = orden.LandedCostResultado != null
-        };
-    }
+    public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) =>
+        _context.SaveChangesAsync(cancellationToken);
 }

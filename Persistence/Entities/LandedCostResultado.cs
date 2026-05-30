@@ -1,4 +1,4 @@
-﻿using Persistence.Common;
+using Persistence.Common;
 
 namespace Persistence.Entities;
 
@@ -25,4 +25,5 @@ public class LandedCostResultado : BaseEntity
     public OrdenImportacion? OrdenImportacion { get; set; }
     public Moneda? MonedaLocal { get; set; }
     public ICollection<LandedCostDetalle> Detalles { get; set; } = new List<LandedCostDetalle>();
+    public ICollection<LandedCostGastoDetalle> Gastos { get; set; } = new List<LandedCostGastoDetalle>();
 }

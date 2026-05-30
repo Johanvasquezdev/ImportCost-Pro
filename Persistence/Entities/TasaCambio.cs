@@ -1,4 +1,4 @@
-﻿using Persistence.Common;
+using Persistence.Common;
 
 namespace Persistence.Entities;
 
@@ -13,5 +13,4 @@ public class TasaCambio : BaseEntity
 
     public Moneda? MonedaOrigen { get; set; }
     public Moneda? MonedaDestino { get; set; }
-    public ICollection<LandedCostResultado> LandedCostResultados { get; set; } = new List<LandedCostResultado>();
 }

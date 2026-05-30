@@ -1,14 +1,12 @@
-using Application.Common;
-using Persistence.Common;
-using Application.DTOs.Productos;
 using Microsoft.EntityFrameworkCore;
-using Persistence.Entities;
 using Persistence.Context;
+using Persistence.Entities;
+using Persistence.Repositories.Interfaces;
 
 namespace Persistence.Repositories;
 
-// Implementa el acceso a datos para gestionar Producto desde la capa de persistencia.
-public class ProductoRepository : Application.Interfaces.IProductoRepository
+// Implementa consultas y persistencia basica de productos.
+public class ProductoRepository : IProductoRepository
 {
     private readonly AppDbContext _context;
 
@@ -17,163 +15,27 @@ public class ProductoRepository : Application.Interfaces.IProductoRepository
         _context = context;
     }
 
-    // Crea un nuevo registro aplicando las restricciones de persistencia necesarias.
-    public async Task<ServiceResult<ProductoSelectDto>> CrearAsync(ProductoCreateDto dto)
-    {
-        var codigo = dto.Codigo.Trim();
+    public Task<Producto?> GetByIdAsync(int id) =>
+        _context.Productos.Include(p => p.CategoriaArancelaria).Include(p => p.Pais).FirstOrDefaultAsync(p => p.Id == id);
 
-        var existe = await _context.Productos.AnyAsync(p => p.Codigo == codigo);
-        if (existe)
-        {
-            return ServiceResult<ProductoSelectDto>.Fail("Ya existe un producto registrado con este código o referencia.");
-        }
+    public async Task<IReadOnlyList<Producto>> GetAllAsync() =>
+        await _context.Productos.Include(p => p.CategoriaArancelaria).Include(p => p.Pais).OrderBy(p => p.Nombre).ToListAsync();
 
-        var producto = new Producto
-        {
-            Nombre = dto.Nombre,
-            Codigo = codigo,
-            Descripcion = dto.Descripcion,
-            CategoriaArancelariaId = dto.CategoriaArancelariaId,
-            UnidadMedida = dto.UnidadMedida,
-            Peso = dto.Peso,
-            Largo = dto.Largo,
-            Ancho = dto.Ancho,
-            Alto = dto.Alto,
-            Activo = dto.Activo
-        };
+    public async Task<IReadOnlyList<Producto>> GetActiveAsync() =>
+        await _context.Productos.Include(p => p.CategoriaArancelaria).Include(p => p.Pais).Where(p => p.Activo).OrderBy(p => p.Nombre).ToListAsync();
 
-        await _context.Productos.AddAsync(producto);
-        await _context.SaveChangesAsync();
+    public Task<bool> ExistsCodigoAsync(string codigo, int? excludeId = null) =>
+        _context.Productos.AnyAsync(p => p.Codigo == codigo && (!excludeId.HasValue || p.Id != excludeId.Value));
 
-        return ServiceResult<ProductoSelectDto>.Ok(MapToSelectDto(producto));
-    }
+    public Task<bool> HasOrderDetailsAsync(int id) =>
+        _context.DetallesProducto.AnyAsync(d => d.ProductoId == id);
 
-    // Actualiza un registro existente manteniendo consistencia de datos historicos.
-    public async Task<ServiceResult<ProductoSelectDto>> ActualizarAsync(ProductoEditDto dto)
-    {
-        var producto = await _context.Productos.FirstOrDefaultAsync(p => p.Id == dto.Id);
-        if (producto is null)
-        {
-            return ServiceResult<ProductoSelectDto>.Fail("Producto no encontrado.");
-        }
+    public Task AddAsync(Producto entity) => _context.Productos.AddAsync(entity).AsTask();
 
-        var codigo = dto.Codigo.Trim();
+    public void Update(Producto entity) => _context.Productos.Update(entity);
 
-        var existe = await _context.Productos.AnyAsync(p => p.Id != dto.Id && p.Codigo == codigo);
-        if (existe)
-        {
-            return ServiceResult<ProductoSelectDto>.Fail("Ya existe un producto registrado con este código o referencia.");
-        }
+    public void Remove(Producto entity) => _context.Productos.Remove(entity);
 
-        producto.Nombre = dto.Nombre;
-        producto.Codigo = codigo;
-        producto.Descripcion = dto.Descripcion;
-        producto.CategoriaArancelariaId = dto.CategoriaArancelariaId;
-        producto.UnidadMedida = dto.UnidadMedida;
-        producto.Peso = dto.Peso;
-        producto.Largo = dto.Largo;
-        producto.Ancho = dto.Ancho;
-        producto.Alto = dto.Alto;
-        producto.Activo = dto.Activo;
-
-        await _context.SaveChangesAsync();
-
-        return ServiceResult<ProductoSelectDto>.Ok(MapToSelectDto(producto));
-    }
-
-    // Elimina el registro cuando no tiene dependencias bloqueantes en la base de datos.
-    public async Task<ServiceResult> EliminarAsync(int id)
-    {
-        var producto = await _context.Productos.FirstOrDefaultAsync(p => p.Id == id);
-        if (producto is null)
-        {
-            return ServiceResult.Fail("Producto no encontrado.");
-        }
-
-        var tieneDetalles = await _context.DetallesProducto.AnyAsync(d => d.ProductoId == id);
-        if (tieneDetalles)
-        {
-            return ServiceResult.Fail("No se puede eliminar este producto porque está asociado a órdenes de importación.");
-        }
-
-        _context.Productos.Remove(producto);
-        await _context.SaveChangesAsync();
-
-        return ServiceResult.Ok();
-    }
-
-    // Busca un registro por su identificador y lo devuelve como DTO para la capa web.
-    public async Task<ServiceResult<ProductoSelectDto>> ObtenerPorIdAsync(int id)
-    {
-        var producto = await _context.Productos
-            .Include(p => p.CategoriaArancelaria)
-            .FirstOrDefaultAsync(p => p.Id == id);
-
-        if (producto is null)
-        {
-            return ServiceResult<ProductoSelectDto>.Fail("Producto no encontrado.");
-        }
-
-        return ServiceResult<ProductoSelectDto>.Ok(MapToSelectDto(producto));
-    }
-
-    // Devuelve solo los registros activos que pueden usarse en nuevas operaciones.
-    public async Task<ServiceResult<IEnumerable<ProductoSelectDto>>> ObtenerActivosAsync()
-    {
-        var productos = await _context.Productos
-            .Where(p => p.Activo)
-            .OrderBy(p => p.Nombre)
-            .Select(p => new ProductoSelectDto
-            {
-                Id = p.Id,
-                Nombre = p.Nombre,
-                Codigo = p.Codigo,
-                Peso = p.Peso,
-                Largo = p.Largo,
-                Ancho = p.Ancho,
-                Alto = p.Alto,
-                UnidadMedida = p.UnidadMedida
-            })
-            .ToListAsync();
-
-        return ServiceResult<IEnumerable<ProductoSelectDto>>.Ok(productos);
-    }
-
-    // Devuelve todos los registros para consultas administrativas, incluyendo estados no activos cuando aplica.
-    public async Task<ServiceResult<IEnumerable<ProductoSelectDto>>> ObtenerTodosAsync()
-    {
-        var productos = await _context.Productos
-            .Include(p => p.CategoriaArancelaria)
-            .OrderBy(p => p.Nombre)
-            .Select(p => new ProductoSelectDto
-            {
-                Id = p.Id,
-                Nombre = p.Nombre,
-                Codigo = p.Codigo,
-                Peso = p.Peso,
-                Largo = p.Largo,
-                Ancho = p.Ancho,
-                Alto = p.Alto,
-                UnidadMedida = p.UnidadMedida
-            })
-            .ToListAsync();
-
-        return ServiceResult<IEnumerable<ProductoSelectDto>>.Ok(productos);
-    }
-
-    // Convierte la entidad del dominio al DTO que se entrega a la capa web.
-    private static ProductoSelectDto MapToSelectDto(Producto producto)
-    {
-        return new ProductoSelectDto
-        {
-            Id = producto.Id,
-            Nombre = producto.Nombre,
-            Codigo = producto.Codigo,
-            Peso = producto.Peso,
-            Largo = producto.Largo,
-            Ancho = producto.Ancho,
-            Alto = producto.Alto,
-            UnidadMedida = producto.UnidadMedida
-        };
-    }
+    public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) =>
+        _context.SaveChangesAsync(cancellationToken);
 }

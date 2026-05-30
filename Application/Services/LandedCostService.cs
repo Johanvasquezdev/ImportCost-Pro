@@ -1,7 +1,7 @@
-using Application.Common;
 using Application.Contracts;
 using Application.DTOs.LandedCost;
-using Application.Interfaces;
+using Persistence.Entities;
+using Persistence.Repositories.Interfaces;
 
 namespace Application.Services;
 
@@ -25,11 +25,15 @@ public class LandedCostService : ILandedCostService
             return ServiceResult<LandedCostResumenDto>.Fail("El identificador de la orden debe ser mayor que 0.");
         }
 
-        var datos = await _repository.ObtenerDatosParaCalculoAsync(ordenId);
-        if (datos is null)
+        var orden = await _repository.GetOrderForCalculationAsync(ordenId);
+        if (orden is null)
         {
             return ServiceResult<LandedCostResumenDto>.Fail("Orden no encontrada.");
         }
+
+        var monedaLocal = await _repository.GetActiveLocalCurrencyAsync();
+        var configuracion = await _repository.GetActiveTaxConfigurationAsync();
+        var datos = BuildCalculoData(orden, monedaLocal, configuracion);
 
         return await CalcularDesdeDatosAsync(datos);
     }
@@ -42,7 +46,7 @@ public class LandedCostService : ILandedCostService
             return ServiceResult.Fail("El identificador de la orden debe ser mayor que 0.");
         }
 
-        var existeCalculo = await _repository.ExisteCalculoOficialAsync(ordenId);
+        var existeCalculo = await _repository.ExistsOfficialCalculationAsync(ordenId);
         if (existeCalculo)
         {
             return ServiceResult.Fail("Esta orden ya tiene un calculo oficial guardado. No se puede recalcular.");
@@ -54,8 +58,22 @@ public class LandedCostService : ILandedCostService
             return ServiceResult.Fail(calculo.ErrorMessage ?? "No fue posible calcular el landed cost.");
         }
 
+        var orden = await _repository.GetOrderForCalculationAsync(ordenId);
+        if (orden is null)
+        {
+            return ServiceResult.Fail("Orden no encontrada.");
+        }
+
         calculo.Data.EsOficial = true;
-        return await _repository.GuardarCalculoOficialAsync(calculo.Data);
+        var resultado = MapToEntity(calculo.Data);
+        orden.Estado = EstadoOrden.Calculada;
+        orden.TieneCalculoOficial = true;
+        orden.FechaModificacion = DateTime.Now;
+
+        await _repository.AddOfficialCalculationAsync(resultado);
+        await _repository.SaveChangesAsync();
+
+        return ServiceResult.Ok();
     }
 
     // Consulta el calculo oficial guardado sin recalcular datos historicos.
@@ -66,7 +84,64 @@ public class LandedCostService : ILandedCostService
             return ServiceResult<LandedCostResumenDto>.Fail("El identificador de la orden debe ser mayor que 0.");
         }
 
-        return await _repository.ObtenerCalculoOficialAsync(ordenId);
+        var resultado = await _repository.GetOfficialCalculationAsync(ordenId);
+        return resultado is null
+            ? ServiceResult<LandedCostResumenDto>.Fail("No existe un calculo oficial guardado para esta orden.")
+            : ServiceResult<LandedCostResumenDto>.Ok(MapToDto(resultado));
+    }
+
+    // Convierte el grafo de entidades cargado desde Persistence en la estructura usada por el calculo.
+    private static LandedCostCalculoDataDto BuildCalculoData(OrdenImportacion orden, Moneda? monedaLocal, ConfiguracionImpuestos? configuracion)
+    {
+        return new LandedCostCalculoDataDto
+        {
+            OrdenId = orden.Id,
+            NumeroOrden = orden.NumeroOrden,
+            MonedaId = orden.MonedaId,
+            FechaOrden = orden.FechaOrden,
+            Estado = orden.Estado,
+            MonedaLocalId = monedaLocal?.Id,
+            MonedaLocalNombre = monedaLocal?.Nombre ?? string.Empty,
+            ConfiguracionImpuestos = configuracion is null
+                ? null
+                : new LandedCostConfiguracionImpuestosDto
+                {
+                    PorcentajeTasaServicioAduanal = configuracion.PorcentajeTasaServicioAduanal,
+                    PorcentajeITBISDefecto = configuracion.PorcentajeITBISDefecto,
+                    PorcentajeArancelDefecto = configuracion.PorcentajeArancelDefecto
+                },
+            DetallesProducto = orden.DetallesProducto.Select(d => new LandedCostDetalleCalculoDto
+            {
+                DetalleId = d.Id,
+                ProductoId = d.ProductoId,
+                ProductoNombre = d.Producto?.Nombre ?? string.Empty,
+                Cantidad = d.Cantidad,
+                PrecioUnitarioFOB = d.PrecioUnitarioFOB,
+                MargenDeseado = d.MargenDeseado,
+                Peso = d.Producto?.Peso ?? 0m,
+                Largo = d.Producto?.Largo,
+                Ancho = d.Producto?.Ancho,
+                Alto = d.Producto?.Alto,
+                CategoriaArancelaria = d.Producto?.CategoriaArancelaria is null
+                    ? null
+                    : new LandedCostCategoriaArancelariaDto
+                    {
+                        PorcentajeArancel = d.Producto.CategoriaArancelaria.PorcentajeArancel,
+                        AplicaITBIS = d.Producto.CategoriaArancelaria.AplicaITBIS,
+                        AplicaImpuestoSelectivo = d.Producto.CategoriaArancelaria.AplicaImpuestoSelectivo,
+                        PorcentajeImpuestoSelectivo = d.Producto.CategoriaArancelaria.PorcentajeImpuestoSelectivo
+                    }
+            }).ToList(),
+            GastosImportacion = orden.GastosImportacion.Select(g => new LandedCostGastoCalculoDto
+            {
+                Id = g.Id,
+                Tipo = g.Tipo,
+                MonedaId = g.MonedaId,
+                Monto = g.Monto,
+                Fecha = g.Fecha,
+                MetodoDistribucion = g.MetodoDistribucion
+            }).ToList()
+        };
     }
 
     // Ejecuta las validaciones principales antes de procesar tasas, gastos e impuestos.
@@ -123,7 +198,7 @@ public class LandedCostService : ILandedCostService
             return ServiceResult<LandedCostResumenDto>.Fail(validacionDetalles.ErrorMessage ?? "Los productos de la orden no son validos.");
         }
 
-        var gastoLocalDict = new Dictionary<int, decimal>();
+        var gastosAplicados = new List<LandedCostGastoAplicadoDto>();
         foreach (var gasto in datos.GastosImportacion)
         {
             if (gasto.Fecha == default)
@@ -137,7 +212,18 @@ public class LandedCostService : ILandedCostService
                 return ServiceResult<LandedCostResumenDto>.Fail(tasaGastoResultado.ErrorMessage ?? $"No existe tasa de cambio valida para el gasto '{gasto.Tipo}' con fecha {gasto.Fecha:dd/MM/yyyy}.");
             }
 
-            gastoLocalDict[gasto.Id] = gasto.Monto * tasaGastoResultado.Data;
+            var tasaGasto = tasaGastoResultado.Data;
+            gastosAplicados.Add(new LandedCostGastoAplicadoDto
+            {
+                GastoImportacionId = gasto.Id,
+                Tipo = gasto.Tipo,
+                MonedaId = gasto.MonedaId,
+                MontoOriginal = gasto.Monto,
+                Fecha = gasto.Fecha,
+                MetodoDistribucion = gasto.MetodoDistribucion,
+                TasaCambioUsada = tasaGasto,
+                MontoLocal = gasto.Monto * tasaGasto
+            });
         }
 
         var validacionDistribucion = ValidarDistribucion(datos);
@@ -146,7 +232,7 @@ public class LandedCostService : ILandedCostService
             return ServiceResult<LandedCostResumenDto>.Fail(validacionDistribucion.ErrorMessage ?? "La distribucion de gastos no es valida.");
         }
 
-        return ServiceResult<LandedCostResumenDto>.Ok(CalcularTotales(datos, tasaOrden, gastoLocalDict, flete, seguro, monedaLocalId));
+        return ServiceResult<LandedCostResumenDto>.Ok(CalcularTotales(datos, tasaOrden, gastosAplicados, flete, seguro, monedaLocalId));
     }
 
     // Obtiene la tasa correcta hacia la moneda local o usa 1 cuando la moneda ya es local.
@@ -157,13 +243,13 @@ public class LandedCostService : ILandedCostService
             return ServiceResult<decimal>.Ok(1m);
         }
 
-        var tasaResultado = await _tasaCambioRepository.ObtenerTasaVigenteAsync(monedaOrigenId, monedaLocalId, fecha);
-        if (!tasaResultado.Success || tasaResultado.Data is null)
+        var tasa = await _tasaCambioRepository.GetCurrentRateAsync(monedaOrigenId, monedaLocalId, fecha);
+        if (tasa is null)
         {
             return ServiceResult<decimal>.Fail($"No existe una tasa de cambio activa valida para convertir la moneda de {contexto} a moneda local.");
         }
 
-        return ServiceResult<decimal>.Ok(tasaResultado.Data.Tasa);
+        return ServiceResult<decimal>.Ok(tasa.Tasa);
     }
 
     // Valida cantidades, precios, margenes y categorias fiscales antes de calcular.
@@ -245,7 +331,7 @@ public class LandedCostService : ILandedCostService
     private static LandedCostResumenDto CalcularTotales(
         LandedCostCalculoDataDto datos,
         decimal tasaOrden,
-        IReadOnlyDictionary<int, decimal> gastoLocalDict,
+        IReadOnlyCollection<LandedCostGastoAplicadoDto> gastosAplicados,
         LandedCostGastoCalculoDto flete,
         LandedCostGastoCalculoDto seguro,
         int monedaLocalId)
@@ -259,6 +345,7 @@ public class LandedCostService : ILandedCostService
         var pesoTotalOrden = datos.DetallesProducto.Sum(d => d.Cantidad * d.Peso);
         var volumenTotalOrden = datos.DetallesProducto.Sum(d => d.Cantidad * (d.Largo ?? 0m) * (d.Ancho ?? 0m) * (d.Alto ?? 0m));
         var cantidadTotalOrden = datos.DetallesProducto.Sum(d => d.Cantidad);
+        var gastoLocalDict = gastosAplicados.ToDictionary(g => g.GastoImportacionId, g => g.MontoLocal);
 
         var fleteLocal = gastoLocalDict.TryGetValue(flete.Id, out var fleteMonto) ? fleteMonto : 0m;
         var seguroLocal = gastoLocalDict.TryGetValue(seguro.Id, out var seguroMonto) ? seguroMonto : 0m;
@@ -355,7 +442,127 @@ public class LandedCostService : ILandedCostService
             PorcentajeTasaServicioAduanalAplicado = config.PorcentajeTasaServicioAduanal,
             PorcentajeITBISAplicado = config.PorcentajeITBISDefecto,
             PorcentajeArancelDefectoAplicado = config.PorcentajeArancelDefecto,
+            Gastos = gastosAplicados.ToList(),
             Productos = productos
+        };
+    }
+
+    // Convierte el resultado calculado en entidades persistibles para guardar el snapshot oficial.
+    private static LandedCostResultado MapToEntity(LandedCostResumenDto calculo)
+    {
+        return new LandedCostResultado
+        {
+            OrdenImportacionId = calculo.OrdenId,
+            MonedaLocalId = calculo.MonedaLocalId,
+            FOBTotalLocal = calculo.FOBTotalLocal,
+            FleteTotalLocal = calculo.FleteTotalLocal,
+            SeguroTotalLocal = calculo.SeguroTotalLocal,
+            ArancelTotal = calculo.ArancelTotal,
+            ImpuestoSelectivoTotal = calculo.ImpuestoSelectivoTotal,
+            TasaServicioAduanalTotal = calculo.TasaServicioAduanalTotal,
+            ITBISTotal = calculo.ITBISTotal,
+            GastosLocalesTotal = calculo.GastosLocalesTotal,
+            CostoTotalImportacion = calculo.CostoTotalImportacion,
+            TasaCambioOrdenUsada = calculo.TasaCambioOrdenUsada,
+            PorcentajeTasaServicioAduanalAplicado = calculo.PorcentajeTasaServicioAduanalAplicado,
+            PorcentajeITBISAplicado = calculo.PorcentajeITBISAplicado,
+            PorcentajeArancelDefectoAplicado = calculo.PorcentajeArancelDefectoAplicado,
+            FechaCalculo = DateTime.Now,
+            Gastos = calculo.Gastos.Select(g => new LandedCostGastoDetalle
+            {
+                GastoImportacionId = g.GastoImportacionId,
+                Tipo = g.Tipo,
+                MonedaId = g.MonedaId,
+                MontoOriginal = g.MontoOriginal,
+                Fecha = g.Fecha,
+                MetodoDistribucion = g.MetodoDistribucion,
+                TasaCambioUsada = g.TasaCambioUsada,
+                MontoLocal = g.MontoLocal
+            }).ToList(),
+            Detalles = calculo.Productos.Select(p => new LandedCostDetalle
+            {
+                ProductoId = p.ProductoId,
+                Cantidad = p.Cantidad,
+                PrecioUnitarioFOB = p.PrecioUnitarioFOB,
+                FOBLocal = p.FOBLocal,
+                FleteAsignado = p.FleteAsignado,
+                SeguroAsignado = p.SeguroAsignado,
+                CIF = p.CIF,
+                Arancel = p.Arancel,
+                ImpuestoSelectivo = p.ImpuestoSelectivo,
+                TasaServicioAduanal = p.TasaServicioAduanal,
+                ITBIS = p.ITBIS,
+                GastosLocalesAsignados = p.GastosLocalesAsignados,
+                CostoTotal = p.CostoTotal,
+                CostoUnitario = p.CostoUnitario,
+                PrecioSugerido = p.PrecioSugerido,
+                MargenDeseado = p.MargenDeseado,
+                PorcentajeArancelAplicado = p.PorcentajeArancelAplicado,
+                PorcentajeITBISAplicado = p.PorcentajeITBISAplicado,
+                PorcentajeImpuestoSelectivoAplicado = p.PorcentajeImpuestoSelectivoAplicado,
+                PorcentajeTasaServicioAduanalAplicado = p.PorcentajeTasaServicioAduanalAplicado
+            }).ToList()
+        };
+    }
+
+    // Convierte el calculo oficial guardado en DTO sin recalcular valores historicos.
+    private static LandedCostResumenDto MapToDto(LandedCostResultado resultado)
+    {
+        return new LandedCostResumenDto
+        {
+            OrdenId = resultado.OrdenImportacionId,
+            NumeroOrden = resultado.OrdenImportacion?.NumeroOrden ?? string.Empty,
+            MonedaLocalId = resultado.MonedaLocalId,
+            MonedaLocal = resultado.MonedaLocal?.Nombre ?? string.Empty,
+            EsOficial = true,
+            FOBTotalLocal = resultado.FOBTotalLocal,
+            FleteTotalLocal = resultado.FleteTotalLocal,
+            SeguroTotalLocal = resultado.SeguroTotalLocal,
+            ArancelTotal = resultado.ArancelTotal,
+            ImpuestoSelectivoTotal = resultado.ImpuestoSelectivoTotal,
+            TasaServicioAduanalTotal = resultado.TasaServicioAduanalTotal,
+            ITBISTotal = resultado.ITBISTotal,
+            GastosLocalesTotal = resultado.GastosLocalesTotal,
+            CostoTotalImportacion = resultado.CostoTotalImportacion,
+            TasaCambioOrdenUsada = resultado.TasaCambioOrdenUsada,
+            PorcentajeTasaServicioAduanalAplicado = resultado.PorcentajeTasaServicioAduanalAplicado,
+            PorcentajeITBISAplicado = resultado.PorcentajeITBISAplicado,
+            PorcentajeArancelDefectoAplicado = resultado.PorcentajeArancelDefectoAplicado,
+            Gastos = resultado.Gastos.Select(g => new LandedCostGastoAplicadoDto
+            {
+                GastoImportacionId = g.GastoImportacionId,
+                Tipo = g.Tipo,
+                MonedaId = g.MonedaId,
+                MontoOriginal = g.MontoOriginal,
+                Fecha = g.Fecha,
+                MetodoDistribucion = g.MetodoDistribucion,
+                TasaCambioUsada = g.TasaCambioUsada,
+                MontoLocal = g.MontoLocal
+            }).ToList(),
+            Productos = resultado.Detalles.Select(d => new LandedCostDetalleProductoDto
+            {
+                ProductoId = d.ProductoId,
+                ProductoNombre = d.Producto?.Nombre ?? string.Empty,
+                Cantidad = d.Cantidad,
+                PrecioUnitarioFOB = d.PrecioUnitarioFOB,
+                FOBLocal = d.FOBLocal,
+                FleteAsignado = d.FleteAsignado,
+                SeguroAsignado = d.SeguroAsignado,
+                CIF = d.CIF,
+                Arancel = d.Arancel,
+                ImpuestoSelectivo = d.ImpuestoSelectivo,
+                TasaServicioAduanal = d.TasaServicioAduanal,
+                ITBIS = d.ITBIS,
+                GastosLocalesAsignados = d.GastosLocalesAsignados,
+                CostoTotal = d.CostoTotal,
+                CostoUnitario = d.CostoUnitario,
+                PrecioSugerido = d.PrecioSugerido,
+                MargenDeseado = d.MargenDeseado,
+                PorcentajeArancelAplicado = d.PorcentajeArancelAplicado,
+                PorcentajeITBISAplicado = d.PorcentajeITBISAplicado,
+                PorcentajeImpuestoSelectivoAplicado = d.PorcentajeImpuestoSelectivoAplicado,
+                PorcentajeTasaServicioAduanalAplicado = d.PorcentajeTasaServicioAduanalAplicado
+            }).ToList()
         };
     }
 }

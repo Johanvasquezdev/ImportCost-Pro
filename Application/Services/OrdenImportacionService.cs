@@ -1,91 +1,272 @@
-using Application.DTOs.OrdenesImportacion;
-using Application.Interfaces;
 using Application.Contracts;
+using Application.DTOs.OrdenesImportacion;
+using Persistence.Common;
+using Persistence.Entities;
+using Persistence.Repositories.Interfaces;
 
 namespace Application.Services;
 
-// Coordina las validaciones de aplicacion para OrdenImportacion antes de delegar la persistencia.
+// Coordina las reglas de negocio de ordenes de importacion y delega la persistencia al repositorio.
 public class OrdenImportacionService : IOrdenImportacionService
 {
     private readonly IOrdenImportacionRepository _repository;
+    private readonly IImportadorRepository _importadorRepository;
+    private readonly IProveedorRepository _proveedorRepository;
+    private readonly IPaisRepository _paisRepository;
+    private readonly IMonedaRepository _monedaRepository;
 
-    public OrdenImportacionService(IOrdenImportacionRepository repository)
+    public OrdenImportacionService(
+        IOrdenImportacionRepository repository,
+        IImportadorRepository importadorRepository,
+        IProveedorRepository proveedorRepository,
+        IPaisRepository paisRepository,
+        IMonedaRepository monedaRepository)
     {
         _repository = repository;
+        _importadorRepository = importadorRepository;
+        _proveedorRepository = proveedorRepository;
+        _paisRepository = paisRepository;
+        _monedaRepository = monedaRepository;
     }
 
-    // Valida cabecera, importador, proveedor, pais, moneda y fecha antes de crear la orden.
-    public Task<ServiceResult<OrdenImportacionSelectDto>> CrearAsync(OrdenImportacionCreateDto dto)
+    public async Task<ServiceResult<OrdenImportacionSelectDto>> CrearAsync(OrdenImportacionCreateDto dto)
     {
-        var validation = ServiceValidation.ValidateDto<OrdenImportacionSelectDto>(dto);
+        var validation = ServiceValidation.ValidateDto<OrdenImportacionSelectDto>(dto) ??
+            ValidateOrden(dto?.NumeroOrden, dto?.ImportadorId ?? 0, dto?.ProveedorId ?? 0, dto?.PaisOrigenId ?? 0, dto?.MonedaId ?? 0, dto?.FechaOrden ?? default, dto?.Observaciones);
         if (validation is not null)
         {
-            return Task.FromResult(validation);
+            return validation;
         }
 
-        validation = ValidateOrden(dto.NumeroOrden, dto.ImportadorId, dto.ProveedorId, dto.PaisOrigenId, dto.MonedaId, dto.FechaOrden, dto.Observaciones);
-        return validation is not null ? Task.FromResult(validation) : _repository.CrearAsync(dto);
-    }
-
-    // Valida el identificador y cabecera de la orden antes de actualizarla.
-    public Task<ServiceResult<OrdenImportacionSelectDto>> ActualizarAsync(OrdenImportacionEditDto dto)
-    {
-        if (dto is null)
+        var numeroOrden = dto!.NumeroOrden.Trim();
+        if (await _repository.ExistsNumeroOrdenAsync(numeroOrden))
         {
-            return Task.FromResult(ServiceResult<OrdenImportacionSelectDto>.Fail("Los datos recibidos son requeridos."));
+            return ServiceResult<OrdenImportacionSelectDto>.Fail("Ya existe una orden registrada con este numero.");
         }
 
-        var validation = ServiceValidation.ValidateId<OrdenImportacionSelectDto>(dto.Id, "orden") ??
-            ServiceValidation.ValidateDto<OrdenImportacionSelectDto>(dto);
+        validation = await ValidateRelationsAsync(dto.ImportadorId, dto.ProveedorId, dto.PaisOrigenId, dto.MonedaId);
         if (validation is not null)
         {
-            return Task.FromResult(validation);
+            return validation;
         }
 
-        validation = ValidateOrden(dto.NumeroOrden, dto.ImportadorId, dto.ProveedorId, dto.PaisOrigenId, dto.MonedaId, dto.FechaOrden, dto.Observaciones);
-        return validation is not null ? Task.FromResult(validation) : _repository.ActualizarAsync(dto);
+        var orden = new OrdenImportacion
+        {
+            NumeroOrden = numeroOrden,
+            ImportadorId = dto.ImportadorId,
+            ProveedorId = dto.ProveedorId,
+            PaisOrigenId = dto.PaisOrigenId,
+            MonedaId = dto.MonedaId,
+            FechaOrden = dto.FechaOrden,
+            Observaciones = dto.Observaciones,
+            Estado = EstadoOrden.Abierta,
+            FOBTotal = 0m,
+            TieneCalculoOficial = false,
+            FechaCreacion = DateTime.Now
+        };
+
+        await _repository.AddAsync(orden);
+        await _repository.SaveChangesAsync();
+        orden = await _repository.GetByIdAsync(orden.Id) ?? orden;
+        return ServiceResult<OrdenImportacionSelectDto>.Ok(MapToDto(orden));
     }
 
-    // Valida que la orden solicitada sea valida antes de eliminarla.
-    public Task<ServiceResult> EliminarAsync(int id)
+    public async Task<ServiceResult<OrdenImportacionSelectDto>> ActualizarAsync(OrdenImportacionEditDto dto)
+    {
+        var validation = ServiceValidation.ValidateDto<OrdenImportacionSelectDto>(dto) ??
+            ServiceValidation.ValidateId<OrdenImportacionSelectDto>(dto?.Id ?? 0, "orden") ??
+            ValidateOrden(dto?.NumeroOrden, dto?.ImportadorId ?? 0, dto?.ProveedorId ?? 0, dto?.PaisOrigenId ?? 0, dto?.MonedaId ?? 0, dto?.FechaOrden ?? default, dto?.Observaciones);
+        if (validation is not null)
+        {
+            return validation;
+        }
+
+        var orden = await _repository.GetByIdAsync(dto!.Id);
+        if (orden is null)
+        {
+            return ServiceResult<OrdenImportacionSelectDto>.Fail("Orden no encontrada.");
+        }
+
+        if (orden.Estado is EstadoOrden.Cerrada or EstadoOrden.Cancelada)
+        {
+            return ServiceResult<OrdenImportacionSelectDto>.Fail("No se puede editar una orden cerrada o cancelada.");
+        }
+
+        var numeroOrden = dto.NumeroOrden.Trim();
+        if (await _repository.ExistsNumeroOrdenAsync(numeroOrden, dto.Id))
+        {
+            return ServiceResult<OrdenImportacionSelectDto>.Fail("Ya existe una orden registrada con este numero.");
+        }
+
+        validation = await ValidateRelationsAsync(dto.ImportadorId, dto.ProveedorId, dto.PaisOrigenId, dto.MonedaId);
+        if (validation is not null)
+        {
+            return validation;
+        }
+
+        orden.NumeroOrden = numeroOrden;
+        orden.ImportadorId = dto.ImportadorId;
+        orden.ProveedorId = dto.ProveedorId;
+        orden.PaisOrigenId = dto.PaisOrigenId;
+        orden.MonedaId = dto.MonedaId;
+        orden.FechaOrden = dto.FechaOrden;
+        orden.Observaciones = dto.Observaciones;
+        orden.FechaModificacion = DateTime.Now;
+
+        _repository.Update(orden);
+        await _repository.SaveChangesAsync();
+        orden = await _repository.GetByIdAsync(orden.Id) ?? orden;
+        return ServiceResult<OrdenImportacionSelectDto>.Ok(MapToDto(orden));
+    }
+
+    public async Task<ServiceResult> EliminarAsync(int id)
     {
         var validation = ServiceValidation.ValidateId(id, "orden");
-        return validation is not null ? Task.FromResult(validation) : _repository.EliminarAsync(id);
+        if (validation is not null)
+        {
+            return validation;
+        }
+
+        var orden = await _repository.GetByIdAsync(id);
+        if (orden is null)
+        {
+            return ServiceResult.Fail("Orden no encontrada.");
+        }
+
+        if (await _repository.HasOfficialCalculationAsync(id))
+        {
+            return ServiceResult.Fail("No se puede eliminar una orden que ya tiene un calculo oficial de landed cost guardado.");
+        }
+
+        _repository.Remove(orden);
+        await _repository.SaveChangesAsync();
+        return ServiceResult.Ok();
     }
 
-    // Valida que la orden solicitada sea valida antes de consultarla.
-    public Task<ServiceResult<OrdenImportacionSelectDto>> ObtenerPorIdAsync(int id)
+    public async Task<ServiceResult<OrdenImportacionSelectDto>> ObtenerPorIdAsync(int id)
     {
         var validation = ServiceValidation.ValidateId<OrdenImportacionSelectDto>(id, "orden");
-        return validation is not null ? Task.FromResult(validation) : _repository.ObtenerPorIdAsync(id);
+        if (validation is not null)
+        {
+            return validation;
+        }
+
+        var orden = await _repository.GetByIdAsync(id);
+        return orden is null
+            ? ServiceResult<OrdenImportacionSelectDto>.Fail("Orden no encontrada.")
+            : ServiceResult<OrdenImportacionSelectDto>.Ok(MapToDto(orden));
     }
 
-    public Task<ServiceResult<IEnumerable<OrdenImportacionSelectDto>>> ObtenerTodas() => _repository.ObtenerTodas();
+    public async Task<ServiceResult<IEnumerable<OrdenImportacionSelectDto>>> ObtenerTodas() =>
+        ServiceResult<IEnumerable<OrdenImportacionSelectDto>>.Ok((await _repository.GetAllAsync()).Select(MapToDto));
 
-    // Valida que la orden solicitada sea valida antes de cancelarla.
-    public Task<ServiceResult> CancelarAsync(int id)
+    public async Task<ServiceResult> CancelarAsync(int id)
     {
         var validation = ServiceValidation.ValidateId(id, "orden");
-        return validation is not null ? Task.FromResult(validation) : _repository.CancelarAsync(id);
+        if (validation is not null)
+        {
+            return validation;
+        }
+
+        var orden = await _repository.GetByIdAsync(id);
+        if (orden is null)
+        {
+            return ServiceResult.Fail("Orden no encontrada.");
+        }
+
+        if (orden.Estado != EstadoOrden.Abierta)
+        {
+            return ServiceResult.Fail("Solo se pueden cancelar ordenes en estado Abierta.");
+        }
+
+        orden.Estado = EstadoOrden.Cancelada;
+        orden.FechaModificacion = DateTime.Now;
+        _repository.Update(orden);
+        await _repository.SaveChangesAsync();
+        return ServiceResult.Ok();
     }
 
-    // Valida que la orden solicitada sea valida antes de cerrarla.
-    public Task<ServiceResult> CerrarAsync(int id)
+    public async Task<ServiceResult> CerrarAsync(int id)
     {
         var validation = ServiceValidation.ValidateId(id, "orden");
-        return validation is not null ? Task.FromResult(validation) : _repository.CerrarAsync(id);
+        if (validation is not null)
+        {
+            return validation;
+        }
+
+        var orden = await _repository.GetByIdAsync(id);
+        if (orden is null)
+        {
+            return ServiceResult.Fail("Orden no encontrada.");
+        }
+
+        if (orden.Estado != EstadoOrden.Calculada)
+        {
+            return ServiceResult.Fail("Solo se pueden cerrar ordenes en estado Calculada.");
+        }
+
+        if (!await _repository.HasOfficialCalculationAsync(id))
+        {
+            return ServiceResult.Fail("No se puede cerrar una orden sin calculo oficial de landed cost.");
+        }
+
+        orden.Estado = EstadoOrden.Cerrada;
+        orden.FechaModificacion = DateTime.Now;
+        _repository.Update(orden);
+        await _repository.SaveChangesAsync();
+        return ServiceResult.Ok();
     }
 
-    // Valida cabecera, relaciones principales y fecha de la orden.
-    private static ServiceResult<OrdenImportacionSelectDto>? ValidateOrden(string numeroOrden, int importadorId, int proveedorId, int paisOrigenId, int monedaId, DateTime fechaOrden, string? observaciones)
+    private async Task<ServiceResult<OrdenImportacionSelectDto>?> ValidateRelationsAsync(int importadorId, int proveedorId, int paisOrigenId, int monedaId)
     {
-        return ServiceValidation.ValidateRequiredString<OrdenImportacionSelectDto>(numeroOrden, "El numero de orden") ??
-            ServiceValidation.ValidateMaxLength<OrdenImportacionSelectDto>(numeroOrden, 50, "El numero de orden") ??
-            ServiceValidation.ValidateId<OrdenImportacionSelectDto>(importadorId, "importador") ??
-            ServiceValidation.ValidateId<OrdenImportacionSelectDto>(proveedorId, "proveedor") ??
-            ServiceValidation.ValidateId<OrdenImportacionSelectDto>(paisOrigenId, "pais de origen") ??
-            ServiceValidation.ValidateId<OrdenImportacionSelectDto>(monedaId, "moneda") ??
-            ServiceValidation.ValidateDate<OrdenImportacionSelectDto>(fechaOrden, "La fecha de orden") ??
-            ServiceValidation.ValidateMaxLength<OrdenImportacionSelectDto>(observaciones, 500, "Las observaciones");
+        var importador = await _importadorRepository.GetByIdAsync(importadorId);
+        if (importador is null || !importador.Activo)
+        {
+            return ServiceResult<OrdenImportacionSelectDto>.Fail("El importador seleccionado no existe o no esta activo.");
+        }
+
+        var proveedor = await _proveedorRepository.GetByIdAsync(proveedorId);
+        if (proveedor is null || !proveedor.Activo)
+        {
+            return ServiceResult<OrdenImportacionSelectDto>.Fail("El proveedor seleccionado no existe o no esta activo.");
+        }
+
+        var pais = await _paisRepository.GetByIdAsync(paisOrigenId);
+        if (pais is null || !pais.Activo)
+        {
+            return ServiceResult<OrdenImportacionSelectDto>.Fail("El pais de origen seleccionado no existe o no esta activo.");
+        }
+
+        var moneda = await _monedaRepository.GetByIdAsync(monedaId);
+        if (moneda is null || !moneda.Activa)
+        {
+            return ServiceResult<OrdenImportacionSelectDto>.Fail("La moneda seleccionada no existe o no esta activa.");
+        }
+
+        return null;
     }
+
+    private static ServiceResult<OrdenImportacionSelectDto>? ValidateOrden(string? numeroOrden, int importadorId, int proveedorId, int paisOrigenId, int monedaId, DateTime fechaOrden, string? observaciones) =>
+        ServiceValidation.ValidateRequiredString<OrdenImportacionSelectDto>(numeroOrden, "El numero de orden") ??
+        ServiceValidation.ValidateMaxLength<OrdenImportacionSelectDto>(numeroOrden, 50, "El numero de orden") ??
+        ServiceValidation.ValidateId<OrdenImportacionSelectDto>(importadorId, "importador") ??
+        ServiceValidation.ValidateId<OrdenImportacionSelectDto>(proveedorId, "proveedor") ??
+        ServiceValidation.ValidateId<OrdenImportacionSelectDto>(paisOrigenId, "pais de origen") ??
+        ServiceValidation.ValidateId<OrdenImportacionSelectDto>(monedaId, "moneda") ??
+        ServiceValidation.ValidateDate<OrdenImportacionSelectDto>(fechaOrden, "La fecha de la orden") ??
+        ServiceValidation.ValidateMaxLength<OrdenImportacionSelectDto>(observaciones, 500, "Las observaciones");
+
+    private static OrdenImportacionSelectDto MapToDto(OrdenImportacion orden) => new()
+    {
+        Id = orden.Id,
+        NumeroOrden = orden.NumeroOrden,
+        ImportadorNombre = orden.Importador?.Nombre ?? string.Empty,
+        ProveedorNombre = orden.Proveedor?.Nombre ?? string.Empty,
+        PaisOrigenNombre = orden.PaisOrigen?.Nombre ?? string.Empty,
+        MonedaNombre = orden.Moneda?.Nombre ?? string.Empty,
+        FechaOrden = orden.FechaOrden,
+        FOBTotal = orden.FOBTotal,
+        Estado = orden.Estado,
+        TieneCalculoOficial = orden.TieneCalculoOficial
+    };
 }

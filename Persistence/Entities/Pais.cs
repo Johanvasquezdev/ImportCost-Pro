@@ -1,4 +1,4 @@
-﻿using Persistence.Common;
+using Persistence.Common;
 
 namespace Persistence.Entities;
 

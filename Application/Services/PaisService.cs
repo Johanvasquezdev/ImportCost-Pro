@@ -1,10 +1,11 @@
-using Application.DTOs.Paises;
-using Application.Interfaces;
 using Application.Contracts;
+using Application.DTOs.Paises;
+using Persistence.Entities;
+using Persistence.Repositories.Interfaces;
 
 namespace Application.Services;
 
-// Coordina las validaciones de aplicacion para Pais antes de delegar la persistencia.
+// Coordina las reglas de negocio del catalogo de paises y delega la persistencia al repositorio.
 public class PaisService : IPaisService
 {
     private readonly IPaisRepository _repository;
@@ -14,61 +15,114 @@ public class PaisService : IPaisService
         _repository = repository;
     }
 
-    // Valida los datos de entrada y crea el pais en persistencia.
-    public Task<ServiceResult<PaisSelectDto>> CrearAsync(PaisCreateDto dto)
+    public async Task<ServiceResult<PaisSelectDto>> CrearAsync(PaisCreateDto dto)
     {
-        var validation = ServiceValidation.ValidateDto<PaisSelectDto>(dto);
+        var validation = ServiceValidation.ValidateDto<PaisSelectDto>(dto) ??
+            ValidatePais(dto?.Nombre, dto?.CodigoISO);
         if (validation is not null)
         {
-            return Task.FromResult(validation);
+            return validation;
         }
 
-        validation = ValidatePais(dto.Nombre, dto.CodigoISO);
-        return validation is not null ? Task.FromResult(validation) : _repository.CrearAsync(dto);
+        var codigoIso = dto!.CodigoISO.Trim().ToUpperInvariant();
+        if (await _repository.ExistsCodigoIsoAsync(codigoIso))
+        {
+            return ServiceResult<PaisSelectDto>.Fail("Ya existe un pais registrado con este codigo ISO.");
+        }
+
+        var pais = new Pais { Nombre = dto.Nombre.Trim(), CodigoISO = codigoIso, Activo = dto.Activo };
+        await _repository.AddAsync(pais);
+        await _repository.SaveChangesAsync();
+
+        return ServiceResult<PaisSelectDto>.Ok(MapToDto(pais));
     }
 
-    // Valida el identificador y los datos de entrada antes de actualizar el pais.
-    public Task<ServiceResult<PaisSelectDto>> ActualizarAsync(PaisEditDto dto)
+    public async Task<ServiceResult<PaisSelectDto>> ActualizarAsync(PaisEditDto dto)
     {
-        if (dto is null)
-        {
-            return Task.FromResult(ServiceResult<PaisSelectDto>.Fail("Los datos recibidos son requeridos."));
-        }
-
-        var validation = ServiceValidation.ValidateId<PaisSelectDto>(dto.Id, "pais") ??
-            ServiceValidation.ValidateDto<PaisSelectDto>(dto);
+        var validation = ServiceValidation.ValidateDto<PaisSelectDto>(dto) ??
+            ServiceValidation.ValidateId<PaisSelectDto>(dto?.Id ?? 0, "pais") ??
+            ValidatePais(dto?.Nombre, dto?.CodigoISO);
         if (validation is not null)
         {
-            return Task.FromResult(validation);
+            return validation;
         }
 
-        validation = ValidatePais(dto.Nombre, dto.CodigoISO);
-        return validation is not null ? Task.FromResult(validation) : _repository.ActualizarAsync(dto);
+        var pais = await _repository.GetByIdAsync(dto!.Id);
+        if (pais is null)
+        {
+            return ServiceResult<PaisSelectDto>.Fail("Pais no encontrado.");
+        }
+
+        var codigoIso = dto.CodigoISO.Trim().ToUpperInvariant();
+        if (await _repository.ExistsCodigoIsoAsync(codigoIso, dto.Id))
+        {
+            return ServiceResult<PaisSelectDto>.Fail("Ya existe un pais registrado con este codigo ISO.");
+        }
+
+        pais.Nombre = dto.Nombre.Trim();
+        pais.CodigoISO = codigoIso;
+        pais.Activo = dto.Activo;
+        _repository.Update(pais);
+        await _repository.SaveChangesAsync();
+
+        return ServiceResult<PaisSelectDto>.Ok(MapToDto(pais));
     }
 
-    // Valida que el pais solicitado sea valido antes de eliminarlo.
-    public Task<ServiceResult> EliminarAsync(int id)
+    public async Task<ServiceResult> EliminarAsync(int id)
     {
         var validation = ServiceValidation.ValidateId(id, "pais");
-        return validation is not null ? Task.FromResult(validation) : _repository.EliminarAsync(id);
+        if (validation is not null)
+        {
+            return validation;
+        }
+
+        var pais = await _repository.GetByIdAsync(id);
+        if (pais is null)
+        {
+            return ServiceResult.Fail("Pais no encontrado.");
+        }
+
+        if (await _repository.IsInUseAsync(id))
+        {
+            return ServiceResult.Fail("No se puede eliminar este pais porque esta siendo utilizado por otros modulos. Cambie su estado a inactivo.");
+        }
+
+        _repository.Remove(pais);
+        await _repository.SaveChangesAsync();
+        return ServiceResult.Ok();
     }
 
-    // Valida que el pais solicitado sea valido antes de consultarlo.
-    public Task<ServiceResult<PaisSelectDto>> ObtenerPorIdAsync(int id)
+    public async Task<ServiceResult<PaisSelectDto>> ObtenerPorIdAsync(int id)
     {
         var validation = ServiceValidation.ValidateId<PaisSelectDto>(id, "pais");
-        return validation is not null ? Task.FromResult(validation) : _repository.ObtenerPorIdAsync(id);
+        if (validation is not null)
+        {
+            return validation;
+        }
+
+        var pais = await _repository.GetByIdAsync(id);
+        return pais is null
+            ? ServiceResult<PaisSelectDto>.Fail("Pais no encontrado.")
+            : ServiceResult<PaisSelectDto>.Ok(MapToDto(pais));
     }
 
-    public Task<ServiceResult<IEnumerable<PaisSelectDto>>> ObtenerActivosAsync() => _repository.ObtenerActivosAsync();
-    public Task<ServiceResult<IEnumerable<PaisSelectDto>>> ObtenerTodosAsync() => _repository.ObtenerTodosAsync();
+    public async Task<ServiceResult<IEnumerable<PaisSelectDto>>> ObtenerActivosAsync() =>
+        ServiceResult<IEnumerable<PaisSelectDto>>.Ok((await _repository.GetActiveAsync()).Select(MapToDto));
 
-    // Valida nombre y codigo ISO requeridos para mantener el catalogo de paises.
-    private static ServiceResult<PaisSelectDto>? ValidatePais(string nombre, string codigoIso)
+    public async Task<ServiceResult<IEnumerable<PaisSelectDto>>> ObtenerTodosAsync() =>
+        ServiceResult<IEnumerable<PaisSelectDto>>.Ok((await _repository.GetAllAsync()).Select(MapToDto));
+
+    private static ServiceResult<PaisSelectDto>? ValidatePais(string? nombre, string? codigoIso) =>
+        ServiceValidation.ValidateRequiredString<PaisSelectDto>(nombre, "El nombre del pais") ??
+        ServiceValidation.ValidateMaxLength<PaisSelectDto>(nombre, 100, "El nombre del pais") ??
+        ServiceValidation.ValidateRequiredString<PaisSelectDto>(codigoIso, "El codigo ISO") ??
+        ServiceValidation.ValidateLengthBetween<PaisSelectDto>(codigoIso, 2, 3, "El codigo ISO");
+
+    private static PaisSelectDto MapToDto(Pais pais) => new()
     {
-        return ServiceValidation.ValidateRequiredString<PaisSelectDto>(nombre, "El nombre del pais") ??
-            ServiceValidation.ValidateMaxLength<PaisSelectDto>(nombre, 100, "El nombre del pais") ??
-            ServiceValidation.ValidateRequiredString<PaisSelectDto>(codigoIso, "El codigo ISO") ??
-            ServiceValidation.ValidateLengthBetween<PaisSelectDto>(codigoIso, 2, 3, "El codigo ISO");
-    }
+        Id = pais.Id,
+        Nombre = pais.Nombre,
+        CodigoISO = pais.CodigoISO,
+        Activo = pais.Activo
+    };
 }
