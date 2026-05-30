@@ -34,21 +34,6 @@ public class DetalleProductoRepository : IDetalleProductoRepository
 
     public void Remove(DetalleProducto entity) => _context.DetallesProducto.Remove(entity);
 
-    public async Task RecalculateOrderFobAsync(int ordenId)
-    {
-        var orden = await _context.OrdenesImportacion.FirstOrDefaultAsync(o => o.Id == ordenId);
-        if (orden is null)
-        {
-            return;
-        }
-
-        orden.FOBTotal = await _context.DetallesProducto
-            .Where(d => d.OrdenImportacionId == ordenId)
-            .Select(d => d.FOBSubtotal)
-            .DefaultIfEmpty(0m)
-            .SumAsync();
-    }
-
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) =>
         _context.SaveChangesAsync(cancellationToken);
 }

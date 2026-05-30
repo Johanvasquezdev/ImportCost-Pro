@@ -10,6 +10,7 @@ namespace Application.ViewModels.Monedas;
 /// </summary>
 public class MonedaEditViewModel : IValidatableObject
 {
+    [Required(ErrorMessage = "Los datos de la moneda son requeridos.")]
     public MonedaEditDto MonedaDto { get; set; } = new();
     /// <summary>
     /// Ejecuta validaciones MVC server-side sobre los datos capturados por el formulario.

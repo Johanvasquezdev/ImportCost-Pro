@@ -365,6 +365,53 @@ namespace Persistence.Migrations
                     b.ToTable("LandedCostResultados", (string)null);
                 });
 
+            modelBuilder.Entity("Persistence.Entities.LandedCostGastoDetalle", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("date");
+
+                    b.Property<int>("GastoImportacionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LandedCostResultadoId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MetodoDistribucion")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MonedaId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("MontoLocal")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("MontoOriginal")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TasaCambioUsada")
+                        .HasColumnType("decimal(18,6)");
+
+                    b.Property<int>("Tipo")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LandedCostResultadoId");
+
+                    b.HasIndex("MonedaId");
+
+                    b.ToTable("LandedCostGastosDetalles", (string)null);
+                });
+
             modelBuilder.Entity("Persistence.Entities.Moneda", b =>
                 {
                     b.Property<int>("Id")
@@ -695,6 +742,25 @@ namespace Persistence.Migrations
                     b.Navigation("Producto");
                 });
 
+            modelBuilder.Entity("Persistence.Entities.LandedCostGastoDetalle", b =>
+                {
+                    b.HasOne("Persistence.Entities.LandedCostResultado", "LandedCostResultado")
+                        .WithMany("Gastos")
+                        .HasForeignKey("LandedCostResultadoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Persistence.Entities.Moneda", "Moneda")
+                        .WithMany()
+                        .HasForeignKey("MonedaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("LandedCostResultado");
+
+                    b.Navigation("Moneda");
+                });
+
             modelBuilder.Entity("Persistence.Entities.LandedCostResultado", b =>
                 {
                     b.HasOne("Persistence.Entities.Moneda", "MonedaLocal")
@@ -818,6 +884,8 @@ namespace Persistence.Migrations
             modelBuilder.Entity("Persistence.Entities.LandedCostResultado", b =>
                 {
                     b.Navigation("Detalles");
+
+                    b.Navigation("Gastos");
                 });
 
             modelBuilder.Entity("Persistence.Entities.Moneda", b =>

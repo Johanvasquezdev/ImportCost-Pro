@@ -10,6 +10,7 @@ namespace Application.ViewModels.DetallesProducto;
 /// </summary>
 public class DetalleProductoEditViewModel : IValidatableObject
 {
+    [Required(ErrorMessage = "Los datos del detalle de producto son requeridos.")]
     public DetalleProductoEditDto DetalleDto { get; set; } = new();
     public int OrdenId { get; set; }
     public string ProductoNombre { get; set; } = string.Empty;

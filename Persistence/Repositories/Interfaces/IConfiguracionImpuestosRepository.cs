@@ -9,6 +9,6 @@ public interface IConfiguracionImpuestosRepository
     Task<IReadOnlyList<ConfiguracionImpuestos>> GetAllAsync();
     Task AddAsync(ConfiguracionImpuestos entity);
     void Update(ConfiguracionImpuestos entity);
-    void RemoveRange(IEnumerable<ConfiguracionImpuestos> entities);
+    void UpdateRange(IEnumerable<ConfiguracionImpuestos> entities);
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

@@ -38,6 +38,8 @@ public class LandedCostRepository : ILandedCostRepository
         _context.LandedCostResultados
             .Include(r => r.MonedaLocal)
             .Include(r => r.OrdenImportacion)
+            .Include(r => r.Gastos)
+                .ThenInclude(g => g.Moneda)
             .Include(r => r.Detalles)
                 .ThenInclude(d => d.Producto)
             .FirstOrDefaultAsync(r => r.OrdenImportacionId == ordenId);

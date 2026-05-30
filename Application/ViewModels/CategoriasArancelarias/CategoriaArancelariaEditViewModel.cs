@@ -11,6 +11,7 @@ namespace Application.ViewModels.CategoriasArancelarias;
 /// </summary>
 public class CategoriaArancelariaEditViewModel : IValidatableObject
 {
+    [Required(ErrorMessage = "Los datos de la categoria arancelaria son requeridos.")]
     public CategoriaArancelariaEditDto CategoriaDto { get; set; } = new();
     public bool PuedeCambiarPorcentajes { get; set; }
     /// <summary>

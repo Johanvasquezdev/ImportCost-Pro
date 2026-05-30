@@ -11,6 +11,7 @@ namespace Application.ViewModels.DetallesProducto;
 /// </summary>
 public class DetalleProductoCreateViewModel : IValidatableObject
 {
+    [Required(ErrorMessage = "Los datos del detalle de producto son requeridos.")]
     public DetalleProductoCreateDto DetalleDto { get; set; } = new();
     public IEnumerable<ProductoSelectDto> Productos { get; set; } = [];
     public int OrdenId { get; set; }

@@ -11,6 +11,7 @@ namespace Application.ViewModels.GastosImportacion;
 /// </summary>
 public class GastoImportacionCreateViewModel : IValidatableObject
 {
+    [Required(ErrorMessage = "Los datos del gasto de importacion son requeridos.")]
     public GastoImportacionCreateDto GastoDto { get; set; } = new();
     public IEnumerable<MonedaSelectDto> Monedas { get; set; } = [];
     public int OrdenId { get; set; }

@@ -10,6 +10,7 @@ namespace Application.ViewModels.Paises;
 /// </summary>
 public class PaisEditViewModel : IValidatableObject
 {
+    [Required(ErrorMessage = "Los datos del pais son requeridos.")]
     public PaisEditDto PaisDto { get; set; } = new();
     /// <summary>
     /// Ejecuta validaciones MVC server-side sobre los datos capturados por el formulario.

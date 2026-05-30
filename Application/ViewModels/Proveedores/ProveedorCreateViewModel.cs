@@ -12,6 +12,7 @@ namespace Application.ViewModels.Proveedores;
 /// </summary>
 public class ProveedorCreateViewModel : IValidatableObject
 {
+    [Required(ErrorMessage = "Los datos del proveedor son requeridos.")]
     public ProveedorCreateDto ProveedorDto { get; set; } = new();
     public IEnumerable<PaisSelectDto> Paises { get; set; } = [];
     public IEnumerable<MonedaSelectDto> Monedas { get; set; } = [];

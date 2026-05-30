@@ -11,6 +11,7 @@ namespace Application.ViewModels.Importadores;
 /// </summary>
 public class ImportadorCreateViewModel : IValidatableObject
 {
+    [Required(ErrorMessage = "Los datos del importador son requeridos.")]
     public ImportadorCreateDto ImportadorDto { get; set; } = new();
     public IEnumerable<PaisSelectDto> Paises { get; set; } = [];
     /// <summary>

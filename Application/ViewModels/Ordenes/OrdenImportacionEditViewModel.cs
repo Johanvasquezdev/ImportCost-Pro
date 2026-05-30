@@ -14,6 +14,7 @@ namespace Application.ViewModels.Ordenes;
 /// </summary>
 public class OrdenImportacionEditViewModel : IValidatableObject
 {
+    [Required(ErrorMessage = "Los datos de la orden de importacion son requeridos.")]
     public OrdenImportacionEditDto OrdenDto { get; set; } = new();
     public IEnumerable<ImportadorSelectDto> Importadores { get; set; } = [];
     public IEnumerable<ProveedorSelectDto> Proveedores { get; set; } = [];

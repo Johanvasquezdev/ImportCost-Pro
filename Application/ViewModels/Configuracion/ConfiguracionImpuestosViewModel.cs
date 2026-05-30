@@ -12,6 +12,7 @@ namespace Application.ViewModels.Configuracion;
 public class ConfiguracionImpuestosViewModel : IValidatableObject
 {
     public ConfiguracionImpuestosSelectDto ConfiguracionActual { get; set; } = new();
+    [Required(ErrorMessage = "Los datos de configuracion de impuestos son requeridos.")]
     public ConfiguracionImpuestosCreateDto ConfiguracionDto { get; set; } = new();
     public string UltimaActualizacion { get; set; } = string.Empty;
     /// <summary>

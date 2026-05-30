@@ -10,6 +10,7 @@ namespace Application.ViewModels.CategoriasArancelarias;
 /// </summary>
 public class CategoriaArancelariaCreateViewModel : IValidatableObject
 {
+    [Required(ErrorMessage = "Los datos de la categoria arancelaria son requeridos.")]
     public CategoriaArancelariaCreateDto CategoriaDto { get; set; } = new();
     /// <summary>
     /// Ejecuta validaciones MVC server-side sobre los datos capturados por el formulario.

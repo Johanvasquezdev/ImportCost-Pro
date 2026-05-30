@@ -61,7 +61,12 @@ public class ConfiguracionImpuestosService : IConfiguracionImpuestosService
         var sobrantes = configuraciones.Where(c => c.Id != config.Id).ToList();
         if (sobrantes.Count > 0)
         {
-            _repository.RemoveRange(sobrantes);
+            foreach (var sobrante in sobrantes)
+            {
+                sobrante.Activo = false;
+            }
+
+            _repository.UpdateRange(sobrantes);
         }
 
         await _repository.SaveChangesAsync();

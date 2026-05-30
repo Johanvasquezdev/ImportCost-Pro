@@ -11,6 +11,7 @@ namespace Application.ViewModels.TasasCambio;
 /// </summary>
 public class TasaCambioEditViewModel : IValidatableObject
 {
+    [Required(ErrorMessage = "Los datos de la tasa de cambio son requeridos.")]
     public TasaCambioEditDto TasaDto { get; set; } = new();
     public IEnumerable<MonedaSelectDto> Monedas { get; set; } = [];
     /// <summary>

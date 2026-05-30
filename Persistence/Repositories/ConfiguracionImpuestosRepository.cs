@@ -25,7 +25,7 @@ public class ConfiguracionImpuestosRepository : IConfiguracionImpuestosRepositor
 
     public void Update(ConfiguracionImpuestos entity) => _context.ConfiguracionesImpuestos.Update(entity);
 
-    public void RemoveRange(IEnumerable<ConfiguracionImpuestos> entities) => _context.ConfiguracionesImpuestos.RemoveRange(entities);
+    public void UpdateRange(IEnumerable<ConfiguracionImpuestos> entities) => _context.ConfiguracionesImpuestos.UpdateRange(entities);
 
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) =>
         _context.SaveChangesAsync(cancellationToken);

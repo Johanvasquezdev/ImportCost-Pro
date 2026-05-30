@@ -64,8 +64,7 @@ public class DetalleProductoService : IDetalleProductoService
 
         await _repository.AddAsync(detalle);
         await _repository.SaveChangesAsync();
-        await _repository.RecalculateOrderFobAsync(ordenId);
-        await _repository.SaveChangesAsync();
+        await RecalcularFobTotalOrdenAsync(ordenId);
 
         detalle = await _repository.GetByIdAsync(detalle.Id) ?? detalle;
         return ServiceResult<DetalleProductoSelectDto>.Ok(MapToDto(detalle));
@@ -99,8 +98,7 @@ public class DetalleProductoService : IDetalleProductoService
 
         _repository.Update(detalle);
         await _repository.SaveChangesAsync();
-        await _repository.RecalculateOrderFobAsync(detalle.OrdenImportacionId);
-        await _repository.SaveChangesAsync();
+        await RecalcularFobTotalOrdenAsync(detalle.OrdenImportacionId);
 
         detalle = await _repository.GetByIdAsync(detalle.Id) ?? detalle;
         return ServiceResult<DetalleProductoSelectDto>.Ok(MapToDto(detalle));
@@ -128,8 +126,7 @@ public class DetalleProductoService : IDetalleProductoService
         var ordenId = detalle.OrdenImportacionId;
         _repository.Remove(detalle);
         await _repository.SaveChangesAsync();
-        await _repository.RecalculateOrderFobAsync(ordenId);
-        await _repository.SaveChangesAsync();
+        await RecalcularFobTotalOrdenAsync(ordenId);
 
         return ServiceResult.Ok();
     }
@@ -155,6 +152,22 @@ public class DetalleProductoService : IDetalleProductoService
             ServiceValidation.ValidatePositive<DetalleProductoSelectDto>(cantidad, "La cantidad") ??
             ServiceValidation.ValidatePositive<DetalleProductoSelectDto>(precioUnitarioFob, "El precio unitario FOB") ??
             ServiceValidation.ValidateMargin<DetalleProductoSelectDto>(margenDeseado, "El margen deseado");
+    }
+
+    // Recalcula el FOB total de la orden a partir de sus productos y mantiene la regla en Application.
+    private async Task RecalcularFobTotalOrdenAsync(int ordenId)
+    {
+        var orden = await _ordenRepository.GetByIdAsync(ordenId);
+        if (orden is null)
+        {
+            return;
+        }
+
+        var detalles = await _repository.GetByOrderAsync(ordenId);
+        orden.FOBTotal = detalles.Sum(detalle => detalle.FOBSubtotal);
+
+        _ordenRepository.Update(orden);
+        await _ordenRepository.SaveChangesAsync();
     }
 
     private static DetalleProductoSelectDto MapToDto(DetalleProducto detalle) => new()

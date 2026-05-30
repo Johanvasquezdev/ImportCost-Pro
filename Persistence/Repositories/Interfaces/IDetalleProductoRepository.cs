@@ -13,6 +13,5 @@ public interface IDetalleProductoRepository
     Task AddAsync(DetalleProducto entity);
     void Update(DetalleProducto entity);
     void Remove(DetalleProducto entity);
-    Task RecalculateOrderFobAsync(int ordenId);
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
