@@ -3,18 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Persistence.Context;
 using Persistence.Repositories;
-using AppCategoriaArancelariaRepository = Application.Interfaces.ICategoriaArancelariaRepository;
-using AppConfiguracionImpuestosRepository = Application.Interfaces.IConfiguracionImpuestosRepository;
-using AppDetalleProductoRepository = Application.Interfaces.IDetalleProductoRepository;
-using AppGastoImportacionRepository = Application.Interfaces.IGastoImportacionRepository;
-using AppImportadorRepository = Application.Interfaces.IImportadorRepository;
-using AppLandedCostRepository = Application.Interfaces.ILandedCostRepository;
-using AppMonedaRepository = Application.Interfaces.IMonedaRepository;
-using AppOrdenImportacionRepository = Application.Interfaces.IOrdenImportacionRepository;
-using AppPaisRepository = Application.Interfaces.IPaisRepository;
-using AppProductoRepository = Application.Interfaces.IProductoRepository;
-using AppProveedorRepository = Application.Interfaces.IProveedorRepository;
-using AppTasaCambioRepository = Application.Interfaces.ITasaCambioRepository;
+using Persistence.Repositories.Interfaces;
 
 namespace Persistence;
 
@@ -29,18 +18,20 @@ public static class ServiceExtensions
         services.AddDbContext<AppDbContext>(options =>
             options.UseSqlServer(connectionString));
 
-        services.AddScoped<AppPaisRepository, PaisRepository>();
-        services.AddScoped<AppMonedaRepository, MonedaRepository>();
-        services.AddScoped<AppImportadorRepository, ImportadorRepository>();
-        services.AddScoped<AppProveedorRepository, ProveedorRepository>();
-        services.AddScoped<AppProductoRepository, ProductoRepository>();
-        services.AddScoped<AppCategoriaArancelariaRepository, CategoriaArancelariaRepository>();
-        services.AddScoped<AppTasaCambioRepository, TasaCambioRepository>();
-        services.AddScoped<AppOrdenImportacionRepository, OrdenImportacionRepository>();
-        services.AddScoped<AppDetalleProductoRepository, DetalleProductoRepository>();
-        services.AddScoped<AppGastoImportacionRepository, GastoImportacionRepository>();
-        services.AddScoped<AppConfiguracionImpuestosRepository, ConfiguracionImpuestosRepository>();
-        services.AddScoped<AppLandedCostRepository, LandedCostRepository>();
+        services.AddScoped<IPaisRepository, PaisRepository>();
+        services.AddScoped<IMonedaRepository, MonedaRepository>();
+        services.AddScoped<IImportadorRepository, ImportadorRepository>();
+        services.AddScoped<IProveedorRepository, ProveedorRepository>();
+        services.AddScoped<IProductoRepository, ProductoRepository>();
+        services.AddScoped<ICategoriaArancelariaRepository, CategoriaArancelariaRepository>();
+        services.AddScoped<ITasaCambioRepository, TasaCambioRepository>();
+        services.AddScoped<IOrdenImportacionRepository, OrdenImportacionRepository>();
+        services.AddScoped<IDetalleProductoRepository, DetalleProductoRepository>();
+        services.AddScoped<IGastoImportacionRepository, GastoImportacionRepository>();
+        services.AddScoped<IConfiguracionImpuestosRepository, ConfiguracionImpuestosRepository>();
+        services.AddScoped<ILandedCostRepository, LandedCostRepository>();
+        services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         return services;
     }

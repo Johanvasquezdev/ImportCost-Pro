@@ -1,14 +1,12 @@
-using Application.Common;
-using Persistence.Common;
-using Application.DTOs.Proveedores;
 using Microsoft.EntityFrameworkCore;
-using Persistence.Entities;
 using Persistence.Context;
+using Persistence.Entities;
+using Persistence.Repositories.Interfaces;
 
 namespace Persistence.Repositories;
 
-// Implementa el acceso a datos para gestionar Proveedor desde la capa de persistencia.
-public class ProveedorRepository : Application.Interfaces.IProveedorRepository
+// Implementa consultas y persistencia basica de proveedores.
+public class ProveedorRepository : IProveedorRepository
 {
     private readonly AppDbContext _context;
 
@@ -17,175 +15,24 @@ public class ProveedorRepository : Application.Interfaces.IProveedorRepository
         _context = context;
     }
 
-    // Crea un nuevo registro aplicando las restricciones de persistencia necesarias.
-    public async Task<ServiceResult<ProveedorSelectDto>> CrearAsync(ProveedorCreateDto dto)
-    {
-        var pais = await _context.Paises.FirstOrDefaultAsync(p => p.Id == dto.PaisId);
-        if (pais is null || !pais.Activo)
-        {
-            return ServiceResult<ProveedorSelectDto>.Fail("El país de origen seleccionado no está activo.");
-        }
+    public Task<Proveedor?> GetByIdAsync(int id) =>
+        _context.Proveedores.Include(p => p.Pais).Include(p => p.Moneda).FirstOrDefaultAsync(p => p.Id == id);
 
-        var moneda = await _context.Monedas.FirstOrDefaultAsync(m => m.Id == dto.MonedaId);
-        if (moneda is null || !moneda.Activa)
-        {
-            return ServiceResult<ProveedorSelectDto>.Fail("La moneda principal seleccionada no está activa.");
-        }
+    public async Task<IReadOnlyList<Proveedor>> GetAllAsync() =>
+        await _context.Proveedores.Include(p => p.Pais).Include(p => p.Moneda).OrderBy(p => p.Nombre).ToListAsync();
 
-        var proveedor = new Proveedor
-        {
-            Nombre = dto.Nombre,
-            PaisId = dto.PaisId,
-            MonedaId = dto.MonedaId,
-            Contacto = dto.Contacto,
-            Email = dto.Email,
-            Telefono = dto.Telefono,
-            Activo = dto.Activo
-        };
+    public async Task<IReadOnlyList<Proveedor>> GetActiveAsync() =>
+        await _context.Proveedores.Include(p => p.Pais).Include(p => p.Moneda).Where(p => p.Activo).OrderBy(p => p.Nombre).ToListAsync();
 
-        await _context.Proveedores.AddAsync(proveedor);
-        await _context.SaveChangesAsync();
+    public Task<bool> HasOrdersAsync(int id) =>
+        _context.OrdenesImportacion.AnyAsync(o => o.ProveedorId == id);
 
-        var proveedorConPais = await _context.Proveedores
-            .Include(p => p.Pais)
-            .FirstAsync(p => p.Id == proveedor.Id);
+    public Task AddAsync(Proveedor entity) => _context.Proveedores.AddAsync(entity).AsTask();
 
-        return ServiceResult<ProveedorSelectDto>.Ok(MapToSelectDto(proveedorConPais));
-    }
+    public void Update(Proveedor entity) => _context.Proveedores.Update(entity);
 
-    // Actualiza un registro existente manteniendo consistencia de datos historicos.
-    public async Task<ServiceResult<ProveedorSelectDto>> ActualizarAsync(ProveedorEditDto dto)
-    {
-        var proveedor = await _context.Proveedores.FirstOrDefaultAsync(p => p.Id == dto.Id);
-        if (proveedor is null)
-        {
-            return ServiceResult<ProveedorSelectDto>.Fail("Proveedor no encontrado.");
-        }
+    public void Remove(Proveedor entity) => _context.Proveedores.Remove(entity);
 
-        var tieneOrdenes = await _context.OrdenesImportacion.AnyAsync(o => o.ProveedorId == dto.Id);
-
-        if (tieneOrdenes && dto.PaisId != proveedor.PaisId)
-        {
-            return ServiceResult<ProveedorSelectDto>.Fail("No se puede cambiar el país de un proveedor que ya tiene órdenes asociadas.");
-        }
-
-        if (tieneOrdenes && dto.MonedaId != proveedor.MonedaId)
-        {
-            return ServiceResult<ProveedorSelectDto>.Fail("No se puede cambiar la moneda de un proveedor que ya tiene órdenes asociadas.");
-        }
-
-        if (!tieneOrdenes)
-        {
-            var pais = await _context.Paises.FirstOrDefaultAsync(p => p.Id == dto.PaisId);
-            if (pais is null || !pais.Activo)
-            {
-                return ServiceResult<ProveedorSelectDto>.Fail("El país de origen seleccionado no está activo.");
-            }
-
-            var moneda = await _context.Monedas.FirstOrDefaultAsync(m => m.Id == dto.MonedaId);
-            if (moneda is null || !moneda.Activa)
-            {
-                return ServiceResult<ProveedorSelectDto>.Fail("La moneda principal seleccionada no está activa.");
-            }
-        }
-
-        proveedor.Nombre = dto.Nombre;
-        proveedor.PaisId = dto.PaisId;
-        proveedor.MonedaId = dto.MonedaId;
-        proveedor.Contacto = dto.Contacto;
-        proveedor.Email = dto.Email;
-        proveedor.Telefono = dto.Telefono;
-        proveedor.Activo = dto.Activo;
-
-        await _context.SaveChangesAsync();
-
-        var proveedorConPais = await _context.Proveedores
-            .Include(p => p.Pais)
-            .FirstAsync(p => p.Id == proveedor.Id);
-
-        return ServiceResult<ProveedorSelectDto>.Ok(MapToSelectDto(proveedorConPais));
-    }
-
-    // Elimina el registro cuando no tiene dependencias bloqueantes en la base de datos.
-    public async Task<ServiceResult> EliminarAsync(int id)
-    {
-        var proveedor = await _context.Proveedores.FirstOrDefaultAsync(p => p.Id == id);
-        if (proveedor is null)
-        {
-            return ServiceResult.Fail("Proveedor no encontrado.");
-        }
-
-        var tieneOrdenes = await _context.OrdenesImportacion.AnyAsync(o => o.ProveedorId == id);
-        if (tieneOrdenes)
-        {
-            return ServiceResult.Fail("No se puede eliminar este proveedor porque tiene órdenes de importación asociadas.");
-        }
-
-        _context.Proveedores.Remove(proveedor);
-        await _context.SaveChangesAsync();
-
-        return ServiceResult.Ok();
-    }
-
-    // Busca un registro por su identificador y lo devuelve como DTO para la capa web.
-    public async Task<ServiceResult<ProveedorSelectDto>> ObtenerPorIdAsync(int id)
-    {
-        var proveedor = await _context.Proveedores
-            .Include(p => p.Pais)
-            .Include(p => p.Moneda)
-            .FirstOrDefaultAsync(p => p.Id == id);
-
-        if (proveedor is null)
-        {
-            return ServiceResult<ProveedorSelectDto>.Fail("Proveedor no encontrado.");
-        }
-
-        return ServiceResult<ProveedorSelectDto>.Ok(MapToSelectDto(proveedor));
-    }
-
-    // Devuelve solo los registros activos que pueden usarse en nuevas operaciones.
-    public async Task<ServiceResult<IEnumerable<ProveedorSelectDto>>> ObtenerActivosAsync()
-    {
-        var proveedores = await _context.Proveedores
-            .Where(p => p.Activo)
-            .OrderBy(p => p.Nombre)
-            .Select(p => new ProveedorSelectDto
-            {
-                Id = p.Id,
-                Nombre = p.Nombre,
-                PaisNombre = p.Pais != null ? p.Pais.Nombre : string.Empty
-            })
-            .ToListAsync();
-
-        return ServiceResult<IEnumerable<ProveedorSelectDto>>.Ok(proveedores);
-    }
-
-    // Devuelve todos los registros para consultas administrativas, incluyendo estados no activos cuando aplica.
-    public async Task<ServiceResult<IEnumerable<ProveedorSelectDto>>> ObtenerTodosAsync()
-    {
-        var proveedores = await _context.Proveedores
-            .Include(p => p.Pais)
-            .Include(p => p.Moneda)
-            .OrderBy(p => p.Nombre)
-            .Select(p => new ProveedorSelectDto
-            {
-                Id = p.Id,
-                Nombre = p.Nombre,
-                PaisNombre = p.Pais != null ? p.Pais.Nombre : string.Empty
-            })
-            .ToListAsync();
-
-        return ServiceResult<IEnumerable<ProveedorSelectDto>>.Ok(proveedores);
-    }
-
-    // Convierte la entidad del dominio al DTO que se entrega a la capa web.
-    private static ProveedorSelectDto MapToSelectDto(Proveedor proveedor)
-    {
-        return new ProveedorSelectDto
-        {
-            Id = proveedor.Id,
-            Nombre = proveedor.Nombre,
-            PaisNombre = proveedor.Pais?.Nombre ?? string.Empty
-        };
-    }
+    public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) =>
+        _context.SaveChangesAsync(cancellationToken);
 }

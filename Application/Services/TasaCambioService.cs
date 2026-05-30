@@ -1,86 +1,146 @@
-using Application.DTOs.TasasCambio;
-using Application.Interfaces;
 using Application.Contracts;
+using Application.DTOs.TasasCambio;
+using Persistence.Entities;
+using Persistence.Repositories.Interfaces;
 
 namespace Application.Services;
 
-// Coordina las validaciones de aplicacion para TasaCambio antes de delegar la persistencia.
+// Coordina las reglas de negocio de tasas de cambio y delega la persistencia al repositorio.
 public class TasaCambioService : ITasaCambioService
 {
     private readonly ITasaCambioRepository _repository;
+    private readonly IMonedaRepository _monedaRepository;
 
-    public TasaCambioService(ITasaCambioRepository repository)
+    public TasaCambioService(ITasaCambioRepository repository, IMonedaRepository monedaRepository)
     {
         _repository = repository;
+        _monedaRepository = monedaRepository;
     }
 
-    // Valida monedas distintas, tasa positiva y fecha antes de crear la tasa.
-    public Task<ServiceResult<TasaCambioSelectDto>> CrearAsync(TasaCambioCreateDto dto)
+    public async Task<ServiceResult<TasaCambioSelectDto>> CrearAsync(TasaCambioCreateDto dto)
     {
-        var validation = ServiceValidation.ValidateDto<TasaCambioSelectDto>(dto);
+        var validation = ServiceValidation.ValidateDto<TasaCambioSelectDto>(dto) ??
+            ValidateTasa(dto?.MonedaOrigenId ?? 0, dto?.MonedaDestinoId ?? 0, dto?.Tasa ?? 0, dto?.FechaVigencia ?? default);
         if (validation is not null)
         {
-            return Task.FromResult(validation);
+            return validation;
         }
 
-        validation = ValidateTasa(dto.MonedaOrigenId, dto.MonedaDestinoId, dto.Tasa, dto.FechaVigencia);
-        return validation is not null ? Task.FromResult(validation) : _repository.CrearAsync(dto);
-    }
-
-    // Valida el identificador, monedas distintas, tasa positiva y fecha antes de actualizar la tasa.
-    public Task<ServiceResult<TasaCambioSelectDto>> ActualizarAsync(TasaCambioEditDto dto)
-    {
-        if (dto is null)
-        {
-            return Task.FromResult(ServiceResult<TasaCambioSelectDto>.Fail("Los datos recibidos son requeridos."));
-        }
-
-        var validation = ServiceValidation.ValidateId<TasaCambioSelectDto>(dto.Id, "tasa de cambio") ??
-            ServiceValidation.ValidateDto<TasaCambioSelectDto>(dto);
+        validation = await ValidateCurrenciesAsync(dto!.MonedaOrigenId, dto.MonedaDestinoId);
         if (validation is not null)
         {
-            return Task.FromResult(validation);
+            return validation;
         }
 
-        validation = ValidateTasa(dto.MonedaOrigenId, dto.MonedaDestinoId, dto.Tasa, dto.FechaVigencia);
+        var tasa = new TasaCambio
+        {
+            MonedaOrigenId = dto.MonedaOrigenId,
+            MonedaDestinoId = dto.MonedaDestinoId,
+            Tasa = dto.Tasa,
+            FechaVigencia = dto.FechaVigencia,
+            Activa = dto.Activa
+        };
 
-        return validation is not null ? Task.FromResult(validation) : _repository.ActualizarAsync(dto);
+        await _repository.AddAsync(tasa);
+        await _repository.SaveChangesAsync();
+        tasa = await _repository.GetByIdAsync(tasa.Id) ?? tasa;
+        return ServiceResult<TasaCambioSelectDto>.Ok(MapToDto(tasa));
     }
 
-    // Valida que la tasa solicitada sea valida antes de eliminarla.
-    public Task<ServiceResult> EliminarAsync(int id)
+    public async Task<ServiceResult<TasaCambioSelectDto>> ActualizarAsync(TasaCambioEditDto dto)
+    {
+        var validation = ServiceValidation.ValidateDto<TasaCambioSelectDto>(dto) ??
+            ServiceValidation.ValidateId<TasaCambioSelectDto>(dto?.Id ?? 0, "tasa de cambio") ??
+            ValidateTasa(dto?.MonedaOrigenId ?? 0, dto?.MonedaDestinoId ?? 0, dto?.Tasa ?? 0, dto?.FechaVigencia ?? default);
+        if (validation is not null)
+        {
+            return validation;
+        }
+
+        var tasa = await _repository.GetByIdAsync(dto!.Id);
+        if (tasa is null)
+        {
+            return ServiceResult<TasaCambioSelectDto>.Fail("Tasa de cambio no encontrada.");
+        }
+
+        validation = await ValidateCurrenciesAsync(dto.MonedaOrigenId, dto.MonedaDestinoId);
+        if (validation is not null)
+        {
+            return validation;
+        }
+
+        tasa.MonedaOrigenId = dto.MonedaOrigenId;
+        tasa.MonedaDestinoId = dto.MonedaDestinoId;
+        tasa.Tasa = dto.Tasa;
+        tasa.FechaVigencia = dto.FechaVigencia;
+        tasa.Activa = dto.Activa;
+
+        _repository.Update(tasa);
+        await _repository.SaveChangesAsync();
+        tasa = await _repository.GetByIdAsync(tasa.Id) ?? tasa;
+        return ServiceResult<TasaCambioSelectDto>.Ok(MapToDto(tasa));
+    }
+
+    public async Task<ServiceResult> EliminarAsync(int id)
     {
         var validation = ServiceValidation.ValidateId(id, "tasa de cambio");
-        return validation is not null ? Task.FromResult(validation) : _repository.EliminarAsync(id);
+        if (validation is not null)
+        {
+            return validation;
+        }
+
+        var tasa = await _repository.GetByIdAsync(id);
+        if (tasa is null)
+        {
+            return ServiceResult.Fail("Tasa de cambio no encontrada.");
+        }
+
+        _repository.Remove(tasa);
+        await _repository.SaveChangesAsync();
+        return ServiceResult.Ok();
     }
 
-    // Valida que la tasa solicitada sea valida antes de consultarla.
-    public Task<ServiceResult<TasaCambioSelectDto>> ObtenerPorIdAsync(int id)
+    public async Task<ServiceResult<TasaCambioSelectDto>> ObtenerPorIdAsync(int id)
     {
         var validation = ServiceValidation.ValidateId<TasaCambioSelectDto>(id, "tasa de cambio");
-        return validation is not null ? Task.FromResult(validation) : _repository.ObtenerPorIdAsync(id);
+        if (validation is not null)
+        {
+            return validation;
+        }
+
+        var tasa = await _repository.GetByIdAsync(id);
+        return tasa is null
+            ? ServiceResult<TasaCambioSelectDto>.Fail("Tasa de cambio no encontrada.")
+            : ServiceResult<TasaCambioSelectDto>.Ok(MapToDto(tasa));
     }
 
-    public Task<ServiceResult<IEnumerable<TasaCambioSelectDto>>> ObtenerActivas() => _repository.ObtenerActivas();
+    public async Task<ServiceResult<IEnumerable<TasaCambioSelectDto>>> ObtenerActivas() =>
+        ServiceResult<IEnumerable<TasaCambioSelectDto>>.Ok((await _repository.GetActiveAsync()).Select(MapToDto));
 
-    // Valida los criterios usados para buscar la tasa vigente mas reciente.
-    public Task<ServiceResult<TasaCambioSelectDto>> ObtenerTasaVigenteAsync(int monedaOrigenId, int monedaDestinoId, DateTime fecha)
+    public async Task<ServiceResult<TasaCambioSelectDto>> ObtenerTasaVigenteAsync(int monedaOrigenId, int monedaDestinoId, DateTime fecha)
     {
         var validation = ValidateCurrencyPair(monedaOrigenId, monedaDestinoId);
         if (validation is not null)
         {
-            return Task.FromResult(validation);
+            return validation;
         }
 
-        if (fecha == default)
-        {
-            return Task.FromResult(ServiceResult<TasaCambioSelectDto>.Fail("La fecha de vigencia es requerida."));
-        }
-
-        return _repository.ObtenerTasaVigenteAsync(monedaOrigenId, monedaDestinoId, fecha);
+        var tasa = await _repository.GetCurrentRateAsync(monedaOrigenId, monedaDestinoId, fecha);
+        return tasa is null
+            ? ServiceResult<TasaCambioSelectDto>.Fail("No existe una tasa de cambio vigente para los criterios especificados.")
+            : ServiceResult<TasaCambioSelectDto>.Ok(MapToDto(tasa));
     }
 
-    // Garantiza que una tasa no convierta una moneda hacia si misma.
+    private async Task<ServiceResult<TasaCambioSelectDto>?> ValidateCurrenciesAsync(int monedaOrigenId, int monedaDestinoId)
+    {
+        var origen = await _monedaRepository.GetByIdAsync(monedaOrigenId);
+        var destino = await _monedaRepository.GetByIdAsync(monedaDestinoId);
+
+        return origen is null || !origen.Activa || destino is null || !destino.Activa
+            ? ServiceResult<TasaCambioSelectDto>.Fail("Las monedas de origen y destino deben existir y estar activas.")
+            : null;
+    }
+
     private static ServiceResult<TasaCambioSelectDto>? ValidateCurrencyPair(int monedaOrigenId, int monedaDestinoId)
     {
         if (monedaOrigenId <= 0 || monedaDestinoId <= 0)
@@ -93,11 +153,20 @@ public class TasaCambioService : ITasaCambioService
             : null;
     }
 
-    // Valida las monedas, tasa y fecha de vigencia requeridas para una tasa de cambio.
-    private static ServiceResult<TasaCambioSelectDto>? ValidateTasa(int monedaOrigenId, int monedaDestinoId, decimal tasa, DateTime fechaVigencia)
+    private static ServiceResult<TasaCambioSelectDto>? ValidateTasa(int monedaOrigenId, int monedaDestinoId, decimal tasa, DateTime fechaVigencia) =>
+        ValidateCurrencyPair(monedaOrigenId, monedaDestinoId) ??
+        ServiceValidation.ValidatePositive<TasaCambioSelectDto>(tasa, "La tasa") ??
+        ServiceValidation.ValidateDate<TasaCambioSelectDto>(fechaVigencia, "La fecha de vigencia");
+
+    private static TasaCambioSelectDto MapToDto(TasaCambio tasa) => new()
     {
-        return ValidateCurrencyPair(monedaOrigenId, monedaDestinoId) ??
-            ServiceValidation.ValidatePositive<TasaCambioSelectDto>(tasa, "La tasa") ??
-            ServiceValidation.ValidateDate<TasaCambioSelectDto>(fechaVigencia, "La fecha de vigencia");
-    }
+        Id = tasa.Id,
+        MonedaOrigenNombre = tasa.MonedaOrigen?.Nombre ?? string.Empty,
+        MonedaOrigenCodigo = tasa.MonedaOrigen?.CodigoISO ?? string.Empty,
+        MonedaDestinoNombre = tasa.MonedaDestino?.Nombre ?? string.Empty,
+        MonedaDestinoCodigo = tasa.MonedaDestino?.CodigoISO ?? string.Empty,
+        Tasa = tasa.Tasa,
+        FechaVigencia = tasa.FechaVigencia,
+        Activa = tasa.Activa
+    };
 }

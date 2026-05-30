@@ -1,67 +1,140 @@
-using Application.DTOs.GastosImportacion;
-using Application.Interfaces;
 using Application.Contracts;
+using Application.DTOs.GastosImportacion;
+using Persistence.Common;
+using Persistence.Entities;
+using Persistence.Repositories.Interfaces;
 
 namespace Application.Services;
 
-// Coordina las validaciones de aplicacion para GastoImportacion antes de delegar la persistencia.
+// Coordina las reglas de negocio de gastos de importacion y delega la persistencia al repositorio.
 public class GastoImportacionService : IGastoImportacionService
 {
     private readonly IGastoImportacionRepository _repository;
+    private readonly IOrdenImportacionRepository _ordenRepository;
+    private readonly IMonedaRepository _monedaRepository;
 
-    public GastoImportacionService(IGastoImportacionRepository repository)
+    public GastoImportacionService(IGastoImportacionRepository repository, IOrdenImportacionRepository ordenRepository, IMonedaRepository monedaRepository)
     {
         _repository = repository;
+        _ordenRepository = ordenRepository;
+        _monedaRepository = monedaRepository;
     }
 
-    // Valida la orden, monto, moneda, fecha y metodo antes de agregar el gasto.
-    public Task<ServiceResult<GastoImportacionSelectDto>> AgregarAsync(int ordenId, GastoImportacionCreateDto dto)
+    public async Task<ServiceResult<GastoImportacionSelectDto>> AgregarAsync(int ordenId, GastoImportacionCreateDto dto)
     {
         var validation = ServiceValidation.ValidateId<GastoImportacionSelectDto>(ordenId, "orden") ??
-            ServiceValidation.ValidateDto<GastoImportacionSelectDto>(dto);
+            ServiceValidation.ValidateDto<GastoImportacionSelectDto>(dto) ??
+            ValidateGasto(dto?.MonedaId, dto?.Monto ?? 0, dto?.Fecha ?? default, dto?.MetodoDistribucion ?? default, dto?.Tipo);
         if (validation is not null)
         {
-            return Task.FromResult(validation);
+            return validation;
         }
 
-        validation = ValidateGasto(dto.MonedaId, dto.Monto, dto.Fecha, dto.MetodoDistribucion, dto.Tipo);
-        return validation is not null ? Task.FromResult(validation) : _repository.AgregarAsync(ordenId, dto);
+        var orden = await _ordenRepository.GetByIdAsync(ordenId);
+        if (orden is null)
+        {
+            return ServiceResult<GastoImportacionSelectDto>.Fail("Orden no encontrada.");
+        }
+
+        if (orden.Estado != EstadoOrden.Abierta)
+        {
+            return ServiceResult<GastoImportacionSelectDto>.Fail("No se pueden registrar gastos en una orden que no esta en estado Abierta.");
+        }
+
+        var moneda = await _monedaRepository.GetByIdAsync(dto!.MonedaId);
+        if (moneda is null || !moneda.Activa)
+        {
+            return ServiceResult<GastoImportacionSelectDto>.Fail("La moneda seleccionada no existe o no esta activa.");
+        }
+
+        if (dto.Tipo is TipoGasto.FleteInternacional or TipoGasto.SeguroInternacional &&
+            await _repository.ExistsTypeInOrderAsync(ordenId, dto.Tipo))
+        {
+            return ServiceResult<GastoImportacionSelectDto>.Fail($"Ya existe un gasto de {dto.Tipo} registrado para esta orden.");
+        }
+
+        var gasto = new GastoImportacion
+        {
+            OrdenImportacionId = ordenId,
+            Tipo = dto.Tipo,
+            MonedaId = dto.MonedaId,
+            Monto = dto.Monto,
+            Fecha = dto.Fecha,
+            MetodoDistribucion = dto.MetodoDistribucion
+        };
+
+        await _repository.AddAsync(gasto);
+        await _repository.SaveChangesAsync();
+        gasto = await _repository.GetByIdAsync(gasto.Id) ?? gasto;
+        return ServiceResult<GastoImportacionSelectDto>.Ok(MapToDto(gasto));
     }
 
-    // Valida monto, fecha y metodo de distribucion antes de actualizar el gasto.
-    public Task<ServiceResult<GastoImportacionSelectDto>> ActualizarAsync(GastoImportacionEditDto dto)
+    public async Task<ServiceResult<GastoImportacionSelectDto>> ActualizarAsync(GastoImportacionEditDto dto)
     {
-        if (dto is null)
-        {
-            return Task.FromResult(ServiceResult<GastoImportacionSelectDto>.Fail("Los datos recibidos son requeridos."));
-        }
-
-        var validation = ServiceValidation.ValidateId<GastoImportacionSelectDto>(dto.Id, "gasto de importacion") ??
-            ServiceValidation.ValidateDto<GastoImportacionSelectDto>(dto);
+        var validation = ServiceValidation.ValidateDto<GastoImportacionSelectDto>(dto) ??
+            ServiceValidation.ValidateId<GastoImportacionSelectDto>(dto?.Id ?? 0, "gasto de importacion") ??
+            ValidateGasto(null, dto?.Monto ?? 0, dto?.Fecha ?? default, dto?.MetodoDistribucion ?? default, null);
         if (validation is not null)
         {
-            return Task.FromResult(validation);
+            return validation;
         }
 
-        validation = ValidateGasto(null, dto.Monto, dto.Fecha, dto.MetodoDistribucion, null);
-        return validation is not null ? Task.FromResult(validation) : _repository.ActualizarAsync(dto);
+        var gasto = await _repository.GetByIdAsync(dto!.Id);
+        if (gasto is null)
+        {
+            return ServiceResult<GastoImportacionSelectDto>.Fail("Gasto no encontrado.");
+        }
+
+        if (gasto.OrdenImportacion?.Estado != EstadoOrden.Abierta)
+        {
+            return ServiceResult<GastoImportacionSelectDto>.Fail("No se pueden editar gastos de una orden que no esta en estado Abierta.");
+        }
+
+        gasto.Monto = dto.Monto;
+        gasto.Fecha = dto.Fecha;
+        gasto.MetodoDistribucion = dto.MetodoDistribucion;
+
+        _repository.Update(gasto);
+        await _repository.SaveChangesAsync();
+        gasto = await _repository.GetByIdAsync(gasto.Id) ?? gasto;
+        return ServiceResult<GastoImportacionSelectDto>.Ok(MapToDto(gasto));
     }
 
-    // Valida que el gasto solicitado sea valido antes de eliminarlo.
-    public Task<ServiceResult> EliminarAsync(int id)
+    public async Task<ServiceResult> EliminarAsync(int id)
     {
         var validation = ServiceValidation.ValidateId(id, "gasto de importacion");
-        return validation is not null ? Task.FromResult(validation) : _repository.EliminarAsync(id);
+        if (validation is not null)
+        {
+            return validation;
+        }
+
+        var gasto = await _repository.GetByIdAsync(id);
+        if (gasto is null)
+        {
+            return ServiceResult.Fail("Gasto no encontrado.");
+        }
+
+        if (gasto.OrdenImportacion?.Estado != EstadoOrden.Abierta)
+        {
+            return ServiceResult.Fail("No se pueden eliminar gastos de una orden que no esta en estado Abierta.");
+        }
+
+        _repository.Remove(gasto);
+        await _repository.SaveChangesAsync();
+        return ServiceResult.Ok();
     }
 
-    // Valida que la orden solicitada sea valida antes de consultar sus gastos.
-    public Task<ServiceResult<IEnumerable<GastoImportacionSelectDto>>> ObtenerPorOrdenAsync(int ordenId)
+    public async Task<ServiceResult<IEnumerable<GastoImportacionSelectDto>>> ObtenerPorOrdenAsync(int ordenId)
     {
         var validation = ServiceValidation.ValidateId<IEnumerable<GastoImportacionSelectDto>>(ordenId, "orden");
-        return validation is not null ? Task.FromResult(validation) : _repository.ObtenerPorOrdenAsync(ordenId);
+        if (validation is not null)
+        {
+            return validation;
+        }
+
+        return ServiceResult<IEnumerable<GastoImportacionSelectDto>>.Ok((await _repository.GetByOrderAsync(ordenId)).Select(MapToDto));
     }
 
-    // Valida moneda, monto, fecha y enumeraciones del gasto antes de persistirlo.
     private static ServiceResult<GastoImportacionSelectDto>? ValidateGasto(int? monedaId, decimal monto, DateTime fecha, MetodoDistribucion metodoDistribucion, TipoGasto? tipoGasto)
     {
         var validation = monedaId.HasValue
@@ -86,4 +159,14 @@ public class GastoImportacionService : IGastoImportacionService
         return ServiceValidation.ValidatePositive<GastoImportacionSelectDto>(monto, "El monto") ??
             ServiceValidation.ValidateDate<GastoImportacionSelectDto>(fecha, "La fecha");
     }
+
+    private static GastoImportacionSelectDto MapToDto(GastoImportacion gasto) => new()
+    {
+        Id = gasto.Id,
+        Tipo = gasto.Tipo,
+        MonedaNombre = gasto.Moneda?.Nombre ?? string.Empty,
+        Monto = gasto.Monto,
+        Fecha = gasto.Fecha,
+        MetodoDistribucion = gasto.MetodoDistribucion
+    };
 }

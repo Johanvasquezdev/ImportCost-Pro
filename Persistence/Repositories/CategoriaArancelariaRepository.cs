@@ -1,14 +1,12 @@
-using Application.Common;
-using Persistence.Common;
-using Application.DTOs.CategoriasArancelarias;
 using Microsoft.EntityFrameworkCore;
-using Persistence.Entities;
 using Persistence.Context;
+using Persistence.Entities;
+using Persistence.Repositories.Interfaces;
 
 namespace Persistence.Repositories;
 
-// Implementa el acceso a datos para gestionar CategoriaArancelaria desde la capa de persistencia.
-public class CategoriaArancelariaRepository : Application.Interfaces.ICategoriaArancelariaRepository
+// Implementa consultas y persistencia basica de categorias arancelarias.
+public class CategoriaArancelariaRepository : ICategoriaArancelariaRepository
 {
     private readonly AppDbContext _context;
 
@@ -17,157 +15,27 @@ public class CategoriaArancelariaRepository : Application.Interfaces.ICategoriaA
         _context = context;
     }
 
-    // Crea un nuevo registro aplicando las restricciones de persistencia necesarias.
-    public async Task<ServiceResult<CategoriaArancelariaSelectDto>> CrearAsync(CategoriaArancelariaCreateDto dto)
-    {
-        var categoria = new CategoriaArancelaria
-        {
-            Nombre = dto.Nombre,
-            Codigo = dto.Codigo,
-            PorcentajeArancel = dto.PorcentajeArancel,
-            AplicaITBIS = dto.AplicaITBIS,
-            PorcentajeITBIS = dto.PorcentajeITBIS,
-            AplicaImpuestoSelectivo = dto.AplicaImpuestoSelectivo,
-            PorcentajeImpuestoSelectivo = dto.PorcentajeImpuestoSelectivo,
-            Activa = dto.Activa
-        };
+    public Task<CategoriaArancelaria?> GetByIdAsync(int id) =>
+        _context.CategoriasArancelarias.FirstOrDefaultAsync(c => c.Id == id);
 
-        await _context.CategoriasArancelarias.AddAsync(categoria);
-        await _context.SaveChangesAsync();
+    public async Task<IReadOnlyList<CategoriaArancelaria>> GetAllAsync() =>
+        await _context.CategoriasArancelarias.OrderBy(c => c.Nombre).ToListAsync();
 
-        return ServiceResult<CategoriaArancelariaSelectDto>.Ok(MapToSelectDto(categoria));
-    }
+    public async Task<IReadOnlyList<CategoriaArancelaria>> GetActiveAsync() =>
+        await _context.CategoriasArancelarias.Where(c => c.Activa).OrderBy(c => c.Nombre).ToListAsync();
 
-    // Actualiza un registro existente manteniendo consistencia de datos historicos.
-    public async Task<ServiceResult<CategoriaArancelariaSelectDto>> ActualizarAsync(CategoriaArancelariaEditDto dto)
-    {
-        var categoria = await _context.CategoriasArancelarias.FirstOrDefaultAsync(c => c.Id == dto.Id);
-        if (categoria is null)
-        {
-            return ServiceResult<CategoriaArancelariaSelectDto>.Fail("Categoría arancelaria no encontrada.");
-        }
+    public Task<bool> ExistsCodigoAsync(string codigo, int? excludeId = null) =>
+        _context.CategoriasArancelarias.AnyAsync(c => c.Codigo == codigo && (!excludeId.HasValue || c.Id != excludeId.Value));
 
-        var estaEnUso = await _context.Productos.AnyAsync(p => p.CategoriaArancelariaId == dto.Id);
+    public Task<bool> HasProductsAsync(int id) =>
+        _context.Productos.AnyAsync(p => p.CategoriaArancelariaId == id);
 
-        var cambioFiscal =
-            categoria.PorcentajeArancel != dto.PorcentajeArancel ||
-            categoria.AplicaITBIS != dto.AplicaITBIS ||
-            categoria.PorcentajeITBIS != dto.PorcentajeITBIS ||
-            categoria.AplicaImpuestoSelectivo != dto.AplicaImpuestoSelectivo ||
-            categoria.PorcentajeImpuestoSelectivo != dto.PorcentajeImpuestoSelectivo;
+    public Task AddAsync(CategoriaArancelaria entity) => _context.CategoriasArancelarias.AddAsync(entity).AsTask();
 
-        if (estaEnUso && cambioFiscal)
-        {
-            return ServiceResult<CategoriaArancelariaSelectDto>.Fail("No se pueden modificar los campos fiscales de una categoría que está siendo utilizada por productos.");
-        }
+    public void Update(CategoriaArancelaria entity) => _context.CategoriasArancelarias.Update(entity);
 
-        categoria.Nombre = dto.Nombre;
-        categoria.Codigo = dto.Codigo;
-        categoria.Activa = dto.Activa;
+    public void Remove(CategoriaArancelaria entity) => _context.CategoriasArancelarias.Remove(entity);
 
-        if (!estaEnUso)
-        {
-            categoria.PorcentajeArancel = dto.PorcentajeArancel;
-            categoria.AplicaITBIS = dto.AplicaITBIS;
-            categoria.PorcentajeITBIS = dto.PorcentajeITBIS;
-            categoria.AplicaImpuestoSelectivo = dto.AplicaImpuestoSelectivo;
-            categoria.PorcentajeImpuestoSelectivo = dto.PorcentajeImpuestoSelectivo;
-        }
-
-        await _context.SaveChangesAsync();
-
-        return ServiceResult<CategoriaArancelariaSelectDto>.Ok(MapToSelectDto(categoria));
-    }
-
-    // Elimina el registro cuando no tiene dependencias bloqueantes en la base de datos.
-    public async Task<ServiceResult> EliminarAsync(int id)
-    {
-        var categoria = await _context.CategoriasArancelarias.FirstOrDefaultAsync(c => c.Id == id);
-        if (categoria is null)
-        {
-            return ServiceResult.Fail("Categoría arancelaria no encontrada.");
-        }
-
-        var tieneProductos = await _context.Productos.AnyAsync(p => p.CategoriaArancelariaId == id);
-        if (tieneProductos)
-        {
-            return ServiceResult.Fail("No se puede eliminar esta categoría porque está asociada a productos.");
-        }
-
-        _context.CategoriasArancelarias.Remove(categoria);
-        await _context.SaveChangesAsync();
-
-        return ServiceResult.Ok();
-    }
-
-    // Busca un registro por su identificador y lo devuelve como DTO para la capa web.
-    public async Task<ServiceResult<CategoriaArancelariaSelectDto>> ObtenerPorIdAsync(int id)
-    {
-        var categoria = await _context.CategoriasArancelarias.FirstOrDefaultAsync(c => c.Id == id);
-        if (categoria is null)
-        {
-            return ServiceResult<CategoriaArancelariaSelectDto>.Fail("Categoría arancelaria no encontrada.");
-        }
-
-        return ServiceResult<CategoriaArancelariaSelectDto>.Ok(MapToSelectDto(categoria));
-    }
-
-    // Devuelve las categorias arancelarias activas que pueden asignarse a productos importados.
-    public async Task<ServiceResult<IEnumerable<CategoriaArancelariaSelectDto>>> ObtenerActivasAsync()
-    {
-        var categorias = await _context.CategoriasArancelarias
-            .Where(c => c.Activa)
-            .OrderBy(c => c.Nombre)
-            .Select(c => new CategoriaArancelariaSelectDto
-            {
-                Id = c.Id,
-                Nombre = c.Nombre,
-                Codigo = c.Codigo,
-                PorcentajeArancel = c.PorcentajeArancel,
-                AplicaITBIS = c.AplicaITBIS,
-                PorcentajeITBIS = c.PorcentajeITBIS,
-                AplicaImpuestoSelectivo = c.AplicaImpuestoSelectivo,
-                PorcentajeImpuestoSelectivo = c.PorcentajeImpuestoSelectivo
-            })
-            .ToListAsync();
-
-        return ServiceResult<IEnumerable<CategoriaArancelariaSelectDto>>.Ok(categorias);
-    }
-
-    // Devuelve todos los registros para consultas administrativas, incluyendo estados no activos cuando aplica.
-    public async Task<ServiceResult<IEnumerable<CategoriaArancelariaSelectDto>>> ObtenerTodasAsync()
-    {
-        var categorias = await _context.CategoriasArancelarias
-            .OrderBy(c => c.Nombre)
-            .Select(c => new CategoriaArancelariaSelectDto
-            {
-                Id = c.Id,
-                Nombre = c.Nombre,
-                Codigo = c.Codigo,
-                PorcentajeArancel = c.PorcentajeArancel,
-                AplicaITBIS = c.AplicaITBIS,
-                PorcentajeITBIS = c.PorcentajeITBIS,
-                AplicaImpuestoSelectivo = c.AplicaImpuestoSelectivo,
-                PorcentajeImpuestoSelectivo = c.PorcentajeImpuestoSelectivo
-            })
-            .ToListAsync();
-
-        return ServiceResult<IEnumerable<CategoriaArancelariaSelectDto>>.Ok(categorias);
-    }
-
-    // Convierte la entidad del dominio al DTO que se entrega a la capa web.
-    private static CategoriaArancelariaSelectDto MapToSelectDto(CategoriaArancelaria categoria)
-    {
-        return new CategoriaArancelariaSelectDto
-        {
-            Id = categoria.Id,
-            Nombre = categoria.Nombre,
-            Codigo = categoria.Codigo,
-            PorcentajeArancel = categoria.PorcentajeArancel,
-            AplicaITBIS = categoria.AplicaITBIS,
-            PorcentajeITBIS = categoria.PorcentajeITBIS,
-            AplicaImpuestoSelectivo = categoria.AplicaImpuestoSelectivo,
-            PorcentajeImpuestoSelectivo = categoria.PorcentajeImpuestoSelectivo
-        };
-    }
+    public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) =>
+        _context.SaveChangesAsync(cancellationToken);
 }

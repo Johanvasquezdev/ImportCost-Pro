@@ -1,10 +1,11 @@
-using Application.DTOs.Monedas;
-using Application.Interfaces;
 using Application.Contracts;
+using Application.DTOs.Monedas;
+using Persistence.Entities;
+using Persistence.Repositories.Interfaces;
 
 namespace Application.Services;
 
-// Coordina las validaciones de aplicacion para Moneda antes de delegar la persistencia.
+// Coordina las reglas de negocio del catalogo de monedas y delega la persistencia al repositorio.
 public class MonedaService : IMonedaService
 {
     private readonly IMonedaRepository _repository;
@@ -14,65 +15,145 @@ public class MonedaService : IMonedaService
         _repository = repository;
     }
 
-    // Valida los datos de entrada y normaliza el codigo ISO antes de crear la moneda.
-    public Task<ServiceResult<MonedaSelectDto>> CrearAsync(MonedaCreateDto dto)
+    public async Task<ServiceResult<MonedaSelectDto>> CrearAsync(MonedaCreateDto dto)
     {
-        var validation = ServiceValidation.ValidateDto<MonedaSelectDto>(dto);
+        var validation = ServiceValidation.ValidateDto<MonedaSelectDto>(dto) ??
+            ValidateMoneda(dto?.Nombre, dto?.CodigoISO, dto?.Simbolo);
         if (validation is not null)
         {
-            return Task.FromResult(validation);
+            return validation;
         }
 
-        validation = ValidateMoneda(dto.Nombre, dto.CodigoISO, dto.Simbolo);
-        return validation is not null ? Task.FromResult(validation) : _repository.CrearAsync(dto);
+        var codigoIso = dto!.CodigoISO.Trim().ToUpperInvariant();
+        if (await _repository.ExistsCodigoIsoAsync(codigoIso))
+        {
+            return ServiceResult<MonedaSelectDto>.Fail("Ya existe una moneda registrada con este codigo ISO.");
+        }
+
+        if (dto.EsMonedaLocal && await _repository.ExistsLocalCurrencyAsync())
+        {
+            return ServiceResult<MonedaSelectDto>.Fail("Ya existe una moneda local activa configurada.");
+        }
+
+        var moneda = new Moneda
+        {
+            Nombre = dto.Nombre.Trim(),
+            CodigoISO = codigoIso,
+            Simbolo = dto.Simbolo.Trim(),
+            EsMonedaLocal = dto.EsMonedaLocal,
+            Activa = dto.Activa
+        };
+
+        await _repository.AddAsync(moneda);
+        await _repository.SaveChangesAsync();
+        return ServiceResult<MonedaSelectDto>.Ok(MapToDto(moneda));
     }
 
-    // Valida el identificador, datos y codigo ISO antes de actualizar la moneda.
-    public Task<ServiceResult<MonedaSelectDto>> ActualizarAsync(MonedaEditDto dto)
+    public async Task<ServiceResult<MonedaSelectDto>> ActualizarAsync(MonedaEditDto dto)
     {
-        if (dto is null)
-        {
-            return Task.FromResult(ServiceResult<MonedaSelectDto>.Fail("Los datos recibidos son requeridos."));
-        }
-
-        var validation = ServiceValidation.ValidateId<MonedaSelectDto>(dto.Id, "moneda") ??
-            ServiceValidation.ValidateDto<MonedaSelectDto>(dto);
+        var validation = ServiceValidation.ValidateDto<MonedaSelectDto>(dto) ??
+            ServiceValidation.ValidateId<MonedaSelectDto>(dto?.Id ?? 0, "moneda") ??
+            ValidateMoneda(dto?.Nombre, dto?.CodigoISO, dto?.Simbolo);
         if (validation is not null)
         {
-            return Task.FromResult(validation);
+            return validation;
         }
 
-        validation = ValidateMoneda(dto.Nombre, dto.CodigoISO, dto.Simbolo);
+        var moneda = await _repository.GetByIdAsync(dto!.Id);
+        if (moneda is null)
+        {
+            return ServiceResult<MonedaSelectDto>.Fail("Moneda no encontrada.");
+        }
 
-        return validation is not null ? Task.FromResult(validation) : _repository.ActualizarAsync(dto);
+        var codigoIso = dto.CodigoISO.Trim().ToUpperInvariant();
+        if (await _repository.ExistsCodigoIsoAsync(codigoIso, dto.Id))
+        {
+            return ServiceResult<MonedaSelectDto>.Fail("Ya existe una moneda registrada con este codigo ISO.");
+        }
+
+        if (dto.EsMonedaLocal && dto.Activa && await _repository.ExistsLocalCurrencyAsync(dto.Id))
+        {
+            return ServiceResult<MonedaSelectDto>.Fail("Ya existe una moneda local activa configurada.");
+        }
+
+        moneda.Nombre = dto.Nombre.Trim();
+        moneda.CodigoISO = codigoIso;
+        moneda.Simbolo = dto.Simbolo.Trim();
+        moneda.EsMonedaLocal = dto.EsMonedaLocal;
+        moneda.Activa = dto.Activa;
+
+        _repository.Update(moneda);
+        await _repository.SaveChangesAsync();
+        return ServiceResult<MonedaSelectDto>.Ok(MapToDto(moneda));
     }
 
-    // Valida que la moneda solicitada sea valida antes de eliminarla.
-    public Task<ServiceResult> EliminarAsync(int id)
+    public async Task<ServiceResult> EliminarAsync(int id)
     {
         var validation = ServiceValidation.ValidateId(id, "moneda");
-        return validation is not null ? Task.FromResult(validation) : _repository.EliminarAsync(id);
+        if (validation is not null)
+        {
+            return validation;
+        }
+
+        var moneda = await _repository.GetByIdAsync(id);
+        if (moneda is null)
+        {
+            return ServiceResult.Fail("Moneda no encontrada.");
+        }
+
+        if (await _repository.IsInUseAsync(id))
+        {
+            return ServiceResult.Fail("No se puede eliminar esta moneda porque esta siendo utilizada por otros modulos. Cambie su estado a inactiva.");
+        }
+
+        _repository.Remove(moneda);
+        await _repository.SaveChangesAsync();
+        return ServiceResult.Ok();
     }
 
-    // Valida que la moneda solicitada sea valida antes de consultarla.
-    public Task<ServiceResult<MonedaSelectDto>> ObtenerPorIdAsync(int id)
+    public async Task<ServiceResult<MonedaSelectDto>> ObtenerPorIdAsync(int id)
     {
         var validation = ServiceValidation.ValidateId<MonedaSelectDto>(id, "moneda");
-        return validation is not null ? Task.FromResult(validation) : _repository.ObtenerPorIdAsync(id);
+        if (validation is not null)
+        {
+            return validation;
+        }
+
+        var moneda = await _repository.GetByIdAsync(id);
+        return moneda is null
+            ? ServiceResult<MonedaSelectDto>.Fail("Moneda no encontrada.")
+            : ServiceResult<MonedaSelectDto>.Ok(MapToDto(moneda));
     }
 
-    public Task<ServiceResult<IEnumerable<MonedaSelectDto>>> ObtenerActivas() => _repository.ObtenerActivas();
-    public Task<ServiceResult<IEnumerable<MonedaSelectDto>>> ObtenerTodas() => _repository.ObtenerTodas();
-    public Task<ServiceResult<MonedaSelectDto>> ObtenerMonedaLocalAsync() => _repository.ObtenerMonedaLocalAsync();
+    public async Task<ServiceResult<IEnumerable<MonedaSelectDto>>> ObtenerActivas() =>
+        ServiceResult<IEnumerable<MonedaSelectDto>>.Ok((await _repository.GetActiveAsync()).Select(MapToDto));
 
-    // Valida nombre, simbolo y regla ISO de exactamente tres caracteres visibles.
-    private static ServiceResult<MonedaSelectDto>? ValidateMoneda(string nombre, string codigoIso, string simbolo)
+    public async Task<ServiceResult<IEnumerable<MonedaSelectDto>>> ObtenerTodas() =>
+        ServiceResult<IEnumerable<MonedaSelectDto>>.Ok((await _repository.GetAllAsync()).Select(MapToDto));
+
+    public async Task<ServiceResult<MonedaSelectDto>> ObtenerMonedaLocalAsync()
     {
-        return ServiceValidation.ValidateRequiredString<MonedaSelectDto>(nombre, "El nombre de la moneda") ??
-            ServiceValidation.ValidateMaxLength<MonedaSelectDto>(nombre, 100, "El nombre de la moneda") ??
-            ServiceValidation.ValidateRequiredString<MonedaSelectDto>(codigoIso, "El codigo ISO de la moneda") ??
-            ServiceValidation.ValidateExactLength<MonedaSelectDto>(codigoIso, 3, "El codigo ISO de la moneda") ??
-            ServiceValidation.ValidateRequiredString<MonedaSelectDto>(simbolo, "El simbolo") ??
-            ServiceValidation.ValidateMaxLength<MonedaSelectDto>(simbolo, 10, "El simbolo");
+        var moneda = await _repository.GetLocalCurrencyAsync();
+        return moneda is null
+            ? ServiceResult<MonedaSelectDto>.Fail("No existe una moneda local activa configurada.")
+            : ServiceResult<MonedaSelectDto>.Ok(MapToDto(moneda));
     }
+
+    private static ServiceResult<MonedaSelectDto>? ValidateMoneda(string? nombre, string? codigoIso, string? simbolo) =>
+        ServiceValidation.ValidateRequiredString<MonedaSelectDto>(nombre, "El nombre de la moneda") ??
+        ServiceValidation.ValidateMaxLength<MonedaSelectDto>(nombre, 100, "El nombre de la moneda") ??
+        ServiceValidation.ValidateRequiredString<MonedaSelectDto>(codigoIso, "El codigo ISO") ??
+        ServiceValidation.ValidateExactLength<MonedaSelectDto>(codigoIso, 3, "El codigo ISO") ??
+        ServiceValidation.ValidateRequiredString<MonedaSelectDto>(simbolo, "El simbolo") ??
+        ServiceValidation.ValidateMaxLength<MonedaSelectDto>(simbolo, 5, "El simbolo");
+
+    private static MonedaSelectDto MapToDto(Moneda moneda) => new()
+    {
+        Id = moneda.Id,
+        Nombre = moneda.Nombre,
+        CodigoISO = moneda.CodigoISO,
+        Simbolo = moneda.Simbolo,
+        EsMonedaLocal = moneda.EsMonedaLocal,
+        Activa = moneda.Activa
+    };
 }
