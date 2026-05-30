@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Application.DTOs.DetalleProductos;
-using Application.ViewModels;
+using Application.Validators;
 using Application.DTOs.Productos;
 
 namespace Application.ViewModels.DetallesProducto;

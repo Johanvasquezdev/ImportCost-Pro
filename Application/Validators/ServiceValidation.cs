@@ -1,6 +1,6 @@
 using System.Net.Mail;
 
-namespace Application.Services;
+namespace Application.Validators;
 
 // Centraliza validaciones comunes internas usadas por los servicios de aplicacion.
 internal static class ServiceValidation

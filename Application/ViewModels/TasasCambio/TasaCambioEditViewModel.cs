@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Application.DTOs.Monedas;
-using Application.ViewModels;
+using Application.Validators;
 using Application.DTOs.TasasCambio;
 
 namespace Application.ViewModels.TasasCambio;

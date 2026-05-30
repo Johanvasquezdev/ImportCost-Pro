@@ -12,7 +12,7 @@ using Application.DTOs.Productos;
 using Application.DTOs.Proveedores;
 using Application.DTOs.TasasCambio;
 
-namespace Application.ViewModels;
+namespace Application.Validators;
 
 /// <summary>
 /// Reglas de validacion MVC reutilizables para ViewModels de entrada.

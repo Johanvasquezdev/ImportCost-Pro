@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Application.DTOs.Importadores;
-using Application.ViewModels;
+using Application.Validators;
 using Application.DTOs.Monedas;
 using Application.DTOs.OrdenesImportacion;
 using Application.DTOs.Paises;

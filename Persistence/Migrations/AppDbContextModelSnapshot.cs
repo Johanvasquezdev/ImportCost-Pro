@@ -88,6 +88,10 @@ namespace Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Activo")
+                        .IsUnique()
+                        .HasFilter("[Activo] = 1");
+
                     b.ToTable("ConfiguracionesImpuestos", (string)null);
                 });
 
@@ -396,6 +400,10 @@ namespace Persistence.Migrations
                     b.HasIndex("CodigoISO")
                         .IsUnique();
 
+                    b.HasIndex("EsMonedaLocal")
+                        .IsUnique()
+                        .HasFilter("[EsMonedaLocal] = 1 AND [Activo] = 1");
+
                     b.ToTable("Monedas", (string)null);
                 });
 
@@ -677,7 +685,7 @@ namespace Persistence.Migrations
                         .IsRequired();
 
                     b.HasOne("Persistence.Entities.Producto", "Producto")
-                        .WithMany()
+                        .WithMany("LandedCostDetalles")
                         .HasForeignKey("ProductoId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -846,6 +854,8 @@ namespace Persistence.Migrations
             modelBuilder.Entity("Persistence.Entities.Producto", b =>
                 {
                     b.Navigation("DetallesOrden");
+
+                    b.Navigation("LandedCostDetalles");
                 });
 
             modelBuilder.Entity("Persistence.Entities.Proveedor", b =>

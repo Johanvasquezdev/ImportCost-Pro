@@ -19,5 +19,8 @@ public class MonedaConfiguration : IEntityTypeConfiguration<Moneda>
         builder.Property(entity => entity.EsMonedaLocal).IsRequired();
         builder.Property(entity => entity.Activo).IsRequired();
         builder.HasIndex(entity => entity.CodigoISO).IsUnique();
+        builder.HasIndex(entity => entity.EsMonedaLocal)
+            .IsUnique()
+            .HasFilter("[EsMonedaLocal] = 1 AND [Activo] = 1");
     }
 }

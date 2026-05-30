@@ -19,4 +19,5 @@ public class Producto : BaseEntity
     public CategoriaArancelaria? CategoriaArancelaria { get; set; }
     public Pais? Pais { get; set; }
     public ICollection<DetalleProducto> DetallesOrden { get; set; } = new List<DetalleProducto>();
+    public ICollection<LandedCostDetalle> LandedCostDetalles { get; set; } = new List<LandedCostDetalle>();
 }

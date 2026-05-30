@@ -16,5 +16,8 @@ public class ConfiguracionImpuestosConfiguration : IEntityTypeConfiguration<Conf
         builder.Property(entity => entity.PorcentajeITBISDefecto).HasColumnType("decimal(18,2)").IsRequired();
         builder.Property(entity => entity.PorcentajeArancelDefecto).HasColumnType("decimal(18,2)").IsRequired();
         builder.Property(entity => entity.Activo).IsRequired();
+        builder.HasIndex(entity => entity.Activo)
+            .IsUnique()
+            .HasFilter("[Activo] = 1");
     }
 }

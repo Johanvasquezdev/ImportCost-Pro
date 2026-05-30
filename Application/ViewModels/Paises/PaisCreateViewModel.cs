@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Application.DTOs.Paises;
-using Application.ViewModels;
+using Application.Validators;
 
 namespace Application.ViewModels.Paises;
 

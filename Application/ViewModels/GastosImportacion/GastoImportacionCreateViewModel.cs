@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Application.DTOs.GastosImportacion;
-using Application.ViewModels;
+using Application.Validators;
 using Application.DTOs.Monedas;
 
 namespace Application.ViewModels.GastosImportacion;

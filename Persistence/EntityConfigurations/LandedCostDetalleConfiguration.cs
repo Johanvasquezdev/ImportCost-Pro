@@ -39,7 +39,7 @@ public class LandedCostDetalleConfiguration : IEntityTypeConfiguration<LandedCos
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(entity => entity.Producto)
-            .WithMany()
+            .WithMany(entity => entity.LandedCostDetalles)
             .HasForeignKey(entity => entity.ProductoId)
             .OnDelete(DeleteBehavior.Restrict);
     }

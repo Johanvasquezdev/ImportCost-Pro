@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Application.DTOs.CategoriasArancelarias;
-using Application.ViewModels;
+using Application.Validators;
 
 namespace Application.ViewModels.CategoriasArancelarias;
 
