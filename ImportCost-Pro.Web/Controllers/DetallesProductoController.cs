@@ -73,7 +73,7 @@ public class DetallesProductoController( IDetalleProductoService detalleService,
             return View(viewModel);
         }
 
-        var result = await _detalleService.AgregarAsync(viewModel.DetalleDto);
+        var result = await _detalleService.AgregarAsync(viewModel.OrdenId, viewModel.DetalleDto);
         if (!result.Success)
         {
             ModelState.AddModelError(string.Empty, result.ErrorMessage!);
@@ -101,7 +101,7 @@ public class DetallesProductoController( IDetalleProductoService detalleService,
             return RedirectToAction("Detalle", "OrdenesImportacion", new { id = ordenId });
         }
 
-        var result = await _detalleService.ObtenerPorIdAsync(id); // aqui me falta obtener por id, no por orden
+        var result = await _detalleService.ObtenerPorIdAsync(id); // solo es una sola cosa que sea por id la que agregues
         if (!result.Success)
         {
             TempData["Error"] = result.ErrorMessage;

@@ -1,11 +1,125 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Application.Contracts;
+using Application.DTOs.Monedas;
+using Application.ViewModels.Monedas;
+using Microsoft.AspNetCore.Mvc;
 
 namespace ImportCost_Pro.Controllers;
 
-public class MonedasController : Controller
+public class MonedasController(IMonedaService monedaService) : Controller
 {
-    public IActionResult Index()
+    private readonly IMonedaService _monedaService = monedaService;
+
+    public async Task<IActionResult> Index()
     {
-        return View();
+        var result = await _monedaService.ObtenerTodas();
+        if (!result.Success)
+        {
+            TempData["Error"] = result.ErrorMessage;
+            return View(new MonedaListViewModel());
+        }
+
+        var monedas = result.Data!;
+        var local = monedas.FirstOrDefault(m => m.EsMonedaLocal);
+
+        var viewModel = new MonedaListViewModel
+        {
+            Monedas = monedas,
+            TotalMonedas = monedas.Count(),
+            MonedasActivas = monedas.Count(m => m.Activo),
+            MonedaLocalNombre = local?.Nombre ?? string.Empty
+        };
+
+        return View(viewModel);
+    }
+
+    public IActionResult Crear()
+    {
+        return View(new MonedaCreateViewModel());
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Crear(MonedaCreateViewModel viewModel)
+    {
+        if (!ModelState.IsValid)
+            return View(viewModel);
+
+        var result = await _monedaService.CrearAsync(viewModel.MonedaDto);
+        if (!result.Success)
+        {
+            ModelState.AddModelError(string.Empty, result.ErrorMessage!);
+            return View(viewModel);
+        }
+
+        TempData["Success"] = "Moneda creada exitosamente.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    public async Task<IActionResult> Editar(int id)
+    {
+        var result = await _monedaService.ObtenerPorIdAsync(id);
+        if (!result.Success)
+        {
+            TempData["Error"] = result.ErrorMessage;
+            return RedirectToAction(nameof(Index));
+        }
+
+        var moneda = result.Data!;
+        var viewModel = new MonedaEditViewModel
+        {
+            MonedaDto = new MonedaEditDto
+            {
+                Id = moneda.Id,
+                Nombre = moneda.Nombre,
+                CodigoISO = moneda.CodigoISO,
+                Simbolo = moneda.Simbolo,
+                EsMonedaLocal = moneda.EsMonedaLocal,
+                Activo = moneda.Activo
+            }
+        };
+
+        return View(viewModel);
+    }
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Editar(MonedaEditViewModel viewModel)
+    {
+        if (!ModelState.IsValid)
+            return View(viewModel);
+
+        var result = await _monedaService.ActualizarAsync(viewModel.MonedaDto);
+        if (!result.Success)
+        {
+            ModelState.AddModelError(string.Empty, result.ErrorMessage!);
+            return View(viewModel);
+        }
+
+        TempData["Success"] = "Moneda actualizada exitosamente.";
+        return RedirectToAction(nameof(Index));
+    }
+    public async Task<IActionResult> Eliminar(int id)
+    {
+        var result = await _monedaService.ObtenerPorIdAsync(id);
+        if (!result.Success)
+        {
+            TempData["Error"] = result.ErrorMessage;
+            return RedirectToAction(nameof(Index));
+        }
+
+        return View(result.Data);
+    }
+    [HttpPost, ActionName("Eliminar")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EliminarConfirmado(int id)
+    {
+        var result = await _monedaService.EliminarAsync(id);
+        if (!result.Success)
+        {
+            TempData["Error"] = result.ErrorMessage;
+            return RedirectToAction(nameof(Eliminar), new { id });
+        }
+
+        TempData["Success"] = "Moneda eliminada exitosamente.";
+        return RedirectToAction(nameof(Index));
     }
 }

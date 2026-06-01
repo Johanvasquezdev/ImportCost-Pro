@@ -62,7 +62,7 @@ public class CategoriasArancelariasController(ICategoriaArancelariaService categ
         }
 
         var categoria = result.Data!;
-        //var tieneProductos = await _categoriaService.TieneProductosAsync(id);
+        var tieneProductos = await _categoriaService.TieneProductosAsync(id);
 
         var viewModel = new CategoriaArancelariaEditViewModel
         {
@@ -77,9 +77,9 @@ public class CategoriasArancelariasController(ICategoriaArancelariaService categ
                 PorcentajeITBIS = categoria.PorcentajeITBIS,
                 PorcentajeImpuestoSelectivo = categoria.PorcentajeImpuestoSelectivo,
                 Activa = categoria.Activa,
-                //EstaEnUso = tieneProductos.IsSuccess && tieneProductos.Value.Count > 0
+                EstaEnUso = tieneProductos.IsSuccess && tieneProductos.Value.Count > 0
             },
-           // PuedeCambiarPorcentajes = !tieneProductos.IsSuccess || !tieneProductos.Value
+           PuedeCambiarPorcentajes = !tieneProductos.IsSuccess || !tieneProductos.Value
         };
 
         return View(viewModel);

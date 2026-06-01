@@ -1,13 +1,13 @@
 ﻿using Application.Contracts;
 using Application.DTOs.Paises;
-using ImportCost_Pro.ViewModels.PaisesViewModel;
+using Application.ViewModels.Paises;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ImportCost_Pro.Controllers;
 
 public class PaisesController(IPaisService paisService) : Controller
 {
-    private IPaisService _paisService = paisService;
+    private readonly IPaisService _paisService = paisService;
 
     public async Task<IActionResult> Index()
     {
@@ -28,18 +28,11 @@ public class PaisesController(IPaisService paisService) : Controller
             return View(model);
         }
 
-        var dto = new PaisCreateDto
-        {
-            Nombre = model.Nombre,
-            CodigoISO = model.CodigoISO,
-            Activo = true
-        };
-
-        var resultado = await _paisService.CrearAsync(dto);
+        var resultado = await _paisService.CrearAsync(model.PaisDto);
 
         if (!resultado.Success)
         {
-            ModelState.AddModelError(string.Empty, resultado.ErrorMessage ?? "Error desconocido.");
+            ModelState.AddModelError(string.Empty, resultado.ErrorMessage ?? "Error al guardar el pais.");
             return View(model);
         }
 
@@ -53,10 +46,13 @@ public class PaisesController(IPaisService paisService) : Controller
 
         var viewModel = new PaisEditViewModel
         {
-            Id = pais.Id,
-            Nombre = pais.Nombre,
-            CodigoISO = pais.CodigoISO,
-            Estado = pais.Estado
+            PaisDto = new PaisEditDto
+            {
+                Id = pais.Data!.Id,
+                Nombre = pais.Data!.Nombre,
+                CodigoISO = pais.Data!.CodigoISO,
+                Activo = pais.Data!.Activo
+            }
         };
 
         return View(viewModel);

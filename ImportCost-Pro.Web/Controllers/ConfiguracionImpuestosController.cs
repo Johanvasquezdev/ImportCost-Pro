@@ -5,14 +5,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ImportCost_Pro.Controllers;
 
-public class ConfiguracionController : Controller
+public class ConfiguracionController(IConfiguracionImpuestosService configuracionService) : Controller
 {
-    private readonly IConfiguracionImpuestosService _configuracionService;
-
-    public ConfiguracionController(IConfiguracionImpuestosService configuracionService)
-    {
-        _configuracionService = configuracionService;
-    }
+    private readonly IConfiguracionImpuestosService _configuracionService = configuracionService;
 
     public async Task<IActionResult> Index()
     {
@@ -31,7 +26,7 @@ public class ConfiguracionController : Controller
                 PorcentajeTasaServicioAduanal = result.Data.PorcentajeTasaServicioAduanal,
                 PorcentajeArancelDefecto = result.Data.PorcentajeArancelDefecto
             };
-            //ultimaActualizacion = result.Data.UltimaActualizacion;
+            ultimaActualizacion = result.Data.UltimaActualizacion;
         }
 
         var viewModel = new ConfiguracionImpuestosViewModel
