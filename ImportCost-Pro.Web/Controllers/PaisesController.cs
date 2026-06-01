@@ -1,6 +1,6 @@
 ﻿using Application.Contracts;
 using Application.DTOs.Paises;
-using ImportCost_Pro.ViewModels.PaisesViewModel;
+using Application.ViewModels.Paises;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ImportCost_Pro.Controllers;
@@ -11,8 +11,8 @@ public class PaisesController(IPaisService paisService) : Controller
 
     public async Task<IActionResult> Index()
     {
-        var paises = await _paisService.ObtenerTodosAsync();
-        return View(paises);
+        var result = await _paisService.ObtenerTodosAsync();
+        return View(result.Data);
     }
 
     public IActionResult Create()
@@ -28,14 +28,7 @@ public class PaisesController(IPaisService paisService) : Controller
             return View(model);
         }
 
-        var dto = new PaisCreateDto
-        {
-            Nombre = model.Nombre,
-            CodigoISO = model.CodigoISO,
-            Activo = true
-        };
-
-        var resultado = await _paisService.CrearAsync(dto);
+        var resultado = await _paisService.CrearAsync(model.PaisDto);
 
         if (!resultado.Success)
         {
@@ -49,14 +42,17 @@ public class PaisesController(IPaisService paisService) : Controller
     public async Task<IActionResult> Edit(int id)
     {
         var pais = await _paisService.ObtenerPorIdAsync(id);
-        if (pais == null) return NotFound();
+        if (!pais.Success || pais.Data is null) return NotFound();
 
         var viewModel = new PaisEditViewModel
         {
-            Id = pais.Id,
-            Nombre = pais.Nombre,
-            CodigoISO = pais.CodigoISO,
-            Estado = pais.Estado
+            PaisDto = new PaisEditDto
+            {
+                Id = pais.Data.Id,
+                Nombre = pais.Data.Nombre,
+                CodigoISO = pais.Data.CodigoISO,
+                Activo = pais.Data.Activo
+            }
         };
 
         return View(viewModel);
