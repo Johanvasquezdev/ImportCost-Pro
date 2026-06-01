@@ -29,7 +29,7 @@ public class CategoriaArancelariaCreateDto
     public bool Activa { get; set; } = true;
 }
 
-// Recibe los datos necesarios para actualizar un registro existente de CategoriaArancelaria.
+// Recibe los datos necesarios para actualizar un registro existente de CategoriaArancelaria..
 public class CategoriaArancelariaEditDto
 {
     public int Id { get; set; }
