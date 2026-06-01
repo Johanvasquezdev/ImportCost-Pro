@@ -13,6 +13,7 @@ public class CategoriaArancelariaSelectDto
     public decimal PorcentajeITBIS { get; set; }
     public bool AplicaImpuestoSelectivo { get; set; }
 
+    public bool Activa { get; set; } = true;
     public decimal PorcentajeImpuestoSelectivo { get; set; }
 }
 
