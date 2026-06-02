@@ -19,9 +19,13 @@ public static class ServiceExtensions
             if (provider.Equals("MySql", StringComparison.OrdinalIgnoreCase))
             {
                 var connectionString = configuration.GetConnectionString("MySqlConnection") ?? string.Empty;
-                options.UseMySQL(connectionString,
-                m => m.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName));
-    }
+                var serverVersion = new MySqlServerVersion(new Version(8, 0, 0));
+
+                options.UseMySql(connectionString, serverVersion, m =>
+                {
+                    m.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName);
+                });
+            }
             else
             {
                 var connectionString = configuration.GetConnectionString("DefaultConnection");
