@@ -25,21 +25,21 @@ public class MonedasController(IMonedaService monedaService) : Controller
         {
             Monedas = monedas,
             TotalMonedas = monedas.Count(),
-            MonedasActivas = monedas.Count(m => m.Activo),
+            MonedasActivas = monedas.Count(m => m.Activa),
             MonedaLocalNombre = local?.Nombre ?? string.Empty
         };
 
         return View(viewModel);
     }
 
-    public IActionResult Crear()
+    public IActionResult Create()
     {
         return View(new MonedaCreateViewModel());
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Crear(MonedaCreateViewModel viewModel)
+    public async Task<IActionResult> Create(MonedaCreateViewModel viewModel)
     {
         if (!ModelState.IsValid)
             return View(viewModel);
@@ -55,7 +55,7 @@ public class MonedasController(IMonedaService monedaService) : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    public async Task<IActionResult> Editar(int id)
+    public async Task<IActionResult> Edit(int id)
     {
         var result = await _monedaService.ObtenerPorIdAsync(id);
         if (!result.Success)
@@ -74,7 +74,7 @@ public class MonedasController(IMonedaService monedaService) : Controller
                 CodigoISO = moneda.CodigoISO,
                 Simbolo = moneda.Simbolo,
                 EsMonedaLocal = moneda.EsMonedaLocal,
-                Activo = moneda.Activo
+                Activa = moneda.Activa
             }
         };
 
@@ -82,7 +82,7 @@ public class MonedasController(IMonedaService monedaService) : Controller
     }
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Editar(MonedaEditViewModel viewModel)
+    public async Task<IActionResult> Edit(MonedaEditViewModel viewModel)
     {
         if (!ModelState.IsValid)
             return View(viewModel);
@@ -97,7 +97,7 @@ public class MonedasController(IMonedaService monedaService) : Controller
         TempData["Success"] = "Moneda actualizada exitosamente.";
         return RedirectToAction(nameof(Index));
     }
-    public async Task<IActionResult> Eliminar(int id)
+    public async Task<IActionResult> Delete(int id)
     {
         var result = await _monedaService.ObtenerPorIdAsync(id);
         if (!result.Success)
@@ -108,15 +108,15 @@ public class MonedasController(IMonedaService monedaService) : Controller
 
         return View(result.Data);
     }
-    [HttpPost, ActionName("Eliminar")]
+    [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> EliminarConfirmado(int id)
+    public async Task<IActionResult> DeleteConfirmed(int id)
     {
         var result = await _monedaService.EliminarAsync(id);
         if (!result.Success)
         {
             TempData["Error"] = result.ErrorMessage;
-            return RedirectToAction(nameof(Eliminar), new { id });
+            return RedirectToAction(nameof(Delete), new { id });
         }
 
         TempData["Success"] = "Moneda eliminada exitosamente.";

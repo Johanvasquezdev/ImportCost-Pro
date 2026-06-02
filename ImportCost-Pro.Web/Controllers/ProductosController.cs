@@ -5,9 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ImportCost_Pro.Controllers;
 
-public class ProductosController(
-    IProductoService productoService,
-    ICategoriaArancelariaService categoriaService) : Controller
+public class ProductosController( IProductoService productoService, ICategoriaArancelariaService categoriaService) : Controller
 {
     private readonly IProductoService _productoService = productoService;
     private readonly ICategoriaArancelariaService _categoriaService = categoriaService;
@@ -33,7 +31,7 @@ public class ProductosController(
         return View(viewModel);
     }
 
-    public async Task<IActionResult> Crear()
+    public async Task<IActionResult> Create()
     {
         var categorias = await _categoriaService.ObtenerActivasAsync();
         var viewModel = new ProductoCreateViewModel
@@ -45,11 +43,12 @@ public class ProductosController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Crear(ProductoCreateViewModel viewModel)
+    public async Task<IActionResult> Create(ProductoCreateViewModel viewModel)
     {
         if (!ModelState.IsValid)
         {
-            await RellenarListasAsync(viewModel);
+            var categorias = await _categoriaService.ObtenerActivasAsync();
+            viewModel.CategoriasArancelarias = categorias.Success ? categorias.Data! : [];
             return View(viewModel);
         }
 
@@ -57,7 +56,8 @@ public class ProductosController(
         if (!result.Success)
         {
             ModelState.AddModelError(string.Empty, result.ErrorMessage!);
-            await RellenarListasAsync(viewModel);
+            var categorias = await _categoriaService.ObtenerActivasAsync();
+            viewModel.CategoriasArancelarias = categorias.Success ? categorias.Data! : [];
             return View(viewModel);
         }
 
@@ -65,7 +65,7 @@ public class ProductosController(
         return RedirectToAction(nameof(Index));
     }
 
-    public async Task<IActionResult> Editar(int id)
+    public async Task<IActionResult> Edit(int id)
     {
         var result = await _productoService.ObtenerPorIdAsync(id);
         if (!result.Success)
@@ -103,11 +103,16 @@ public class ProductosController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Editar(ProductoEditViewModel viewModel)
+    public async Task<IActionResult> Edit(ProductoEditViewModel viewModel)
     {
         if (!ModelState.IsValid)
         {
-            await RellenarListasAsync(viewModel);
+            var categorias = await _categoriaService.ObtenerActivasAsync();
+            viewModel.CategoriasArancelarias = categorias.Success ? categorias.Data! : [];
+
+            var tieneOrdenes = await _productoService.TieneOrdenesAsync(viewModel.ProductoDto.Id);
+            viewModel.PuedeCambiarCategoria = !tieneOrdenes.Success || !tieneOrdenes.Data;
+
             return View(viewModel);
         }
 
@@ -115,7 +120,13 @@ public class ProductosController(
         if (!result.Success)
         {
             ModelState.AddModelError(string.Empty, result.ErrorMessage!);
-            await RellenarListasAsync(viewModel);
+
+            var categorias = await _categoriaService.ObtenerActivasAsync();
+            viewModel.CategoriasArancelarias = categorias.Success ? categorias.Data! : [];
+
+            var tieneOrdenes = await _productoService.TieneOrdenesAsync(viewModel.ProductoDto.Id);
+            viewModel.PuedeCambiarCategoria = !tieneOrdenes.Success || !tieneOrdenes.Data;
+
             return View(viewModel);
         }
 
@@ -123,7 +134,8 @@ public class ProductosController(
         return RedirectToAction(nameof(Index));
     }
 
-    public async Task<IActionResult> Eliminar(int id)
+
+    public async Task<IActionResult> Delete(int id)
     {
         var result = await _productoService.ObtenerPorIdAsync(id);
         if (!result.Success)
@@ -135,30 +147,18 @@ public class ProductosController(
         return View(result.Data);
     }
 
-    [HttpPost, ActionName("Eliminar")]
+    [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> EliminarConfirmado(int id)
+    public async Task<IActionResult> DeleteConfirmed(int id)
     {
         var result = await _productoService.EliminarAsync(id);
         if (!result.Success)
         {
             TempData["Error"] = result.ErrorMessage;
-            return RedirectToAction(nameof(Eliminar), new { id });
+            return RedirectToAction(nameof(Delete), new { id });
         }
 
         TempData["Success"] = "Producto eliminado exitosamente.";
         return RedirectToAction(nameof(Index));
-    }
-
-    private async Task RellenarListasAsync(ProductoCreateViewModel viewModel)
-    {
-        var categorias = await _categoriaService.ObtenerActivasAsync();
-        viewModel.CategoriasArancelarias = categorias.Success ? categorias.Data ! : [];
-    }
-
-    private async Task RellenarListasAsync(ProductoEditViewModel viewModel)
-    {
-        var categorias = await _categoriaService.ObtenerActivasAsync();
-        viewModel.CategoriasArancelarias = categorias.Success ? categorias.Data ! : [];
     }
 }

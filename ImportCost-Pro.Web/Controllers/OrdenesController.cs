@@ -42,7 +42,7 @@ public class OrdenesImportacionController( IOrdenImportacionService ordenService
         return View(viewModel);
     }
 
-    public async Task<IActionResult> Detalle(int id)
+    public async Task<IActionResult> Detail(int id)
     {
         var ordenResult = await _ordenService.ObtenerPorIdAsync(id);
         if (!ordenResult.Success)
@@ -74,7 +74,7 @@ public class OrdenesImportacionController( IOrdenImportacionService ordenService
         return View(viewModel);
     }
 
-    public async Task<IActionResult> Crear()
+    public async Task<IActionResult> Create()
     {
         var viewModel = new OrdenImportacionCreateViewModel();
         await RellenarListasAsync(viewModel);
@@ -83,7 +83,7 @@ public class OrdenesImportacionController( IOrdenImportacionService ordenService
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Crear(OrdenImportacionCreateViewModel viewModel)
+    public async Task<IActionResult> Create(OrdenImportacionCreateViewModel viewModel)
     {
         if (!ModelState.IsValid)
         {
@@ -100,10 +100,10 @@ public class OrdenesImportacionController( IOrdenImportacionService ordenService
         }
 
         TempData["Success"] = "Orden de importación creada exitosamente.";
-        return RedirectToAction(nameof(Detalle), new { id = result.Data!.Id });
+        return RedirectToAction(nameof(Detail), new { id = result.Data!.Id });
     }
 
-    public async Task<IActionResult> Editar(int id)
+    public async Task<IActionResult> Edit(int id)
     {
         var result = await _ordenService.ObtenerPorIdAsync(id);
         if (!result.Success)
@@ -117,7 +117,7 @@ public class OrdenesImportacionController( IOrdenImportacionService ordenService
         if (orden.Estado.ToString() is "Cerrada" or "Cancelada")
         {
             TempData["Error"] = "No se puede editar esta orden porque está cerrada o cancelada.";
-            return RedirectToAction(nameof(Detalle), new { id });
+            return RedirectToAction(nameof(Detail), new { id });
         }
 
         var viewModel = new OrdenImportacionEditViewModel
@@ -142,7 +142,7 @@ public class OrdenesImportacionController( IOrdenImportacionService ordenService
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Editar(OrdenImportacionEditViewModel viewModel)
+    public async Task<IActionResult> Edit(OrdenImportacionEditViewModel viewModel)
     {
         if (!ModelState.IsValid)
         {
@@ -162,7 +162,7 @@ public class OrdenesImportacionController( IOrdenImportacionService ordenService
         return RedirectToAction(nameof(Index));
     }
 
-    public async Task<IActionResult> Eliminar(int id)
+    public async Task<IActionResult> Delete(int id)
     {
         var result = await _ordenService.ObtenerPorIdAsync(id);
         if (!result.Success)
@@ -174,22 +174,22 @@ public class OrdenesImportacionController( IOrdenImportacionService ordenService
         return View(result.Data);
     }
 
-    [HttpPost, ActionName("Eliminar")]
+    [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> EliminarConfirmado(int id)
+    public async Task<IActionResult> DeleteConfirmed(int id)
     {
         var result = await _ordenService.EliminarAsync(id);
         if (!result.Success)
         {
             TempData["Error"] = result.ErrorMessage;
-            return RedirectToAction(nameof(Eliminar), new { id });
+            return RedirectToAction(nameof(Delete), new { id });
         }
 
         TempData["Success"] = "Orden de importación eliminada exitosamente.";
         return RedirectToAction(nameof(Index));
     }
 
-    public async Task<IActionResult> Cancelar(int id)
+    public async Task<IActionResult> Cancelled(int id)
     {
         var result = await _ordenService.ObtenerPorIdAsync(id);
         if (!result.Success)
@@ -201,15 +201,15 @@ public class OrdenesImportacionController( IOrdenImportacionService ordenService
         return View(result.Data);
     }
 
-    [HttpPost, ActionName("Cancelar")]
+    [HttpPost, ActionName("Cancelled")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> CancelarConfirmado(int id)
+    public async Task<IActionResult> CancelledConfirmed(int id)
     {
         var result = await _ordenService.CancelarAsync(id);
         if (!result.Success)
         {
             TempData["Error"] = result.ErrorMessage;
-            return RedirectToAction(nameof(Detalle), new { id });
+            return RedirectToAction(nameof(Detail), new { id });
         }
 
         TempData["Success"] = "Orden cancelada exitosamente.";
@@ -228,7 +228,7 @@ public class OrdenesImportacionController( IOrdenImportacionService ordenService
         if (result.Data!.Estado.ToString() != "Calculada")
         {
             TempData["Error"] = "Solo se puede cerrar una orden en estado Calculada.";
-            return RedirectToAction(nameof(Detalle), new { id });
+            return RedirectToAction(nameof(Detail), new { id });
         }
 
         return View(result.Data);
@@ -242,11 +242,11 @@ public class OrdenesImportacionController( IOrdenImportacionService ordenService
         if (!result.Success)
         {
             TempData["Error"] = result.ErrorMessage;
-            return RedirectToAction(nameof(Detalle), new { id });
+            return RedirectToAction(nameof(Detail), new { id });
         }
 
         TempData["Success"] = "Orden cerrada exitosamente.";
-        return RedirectToAction(nameof(Detalle), new { id });
+        return RedirectToAction(nameof(Detail), new { id });
     }
 
     private async Task RellenarListasAsync(OrdenImportacionCreateViewModel viewModel)
@@ -254,7 +254,7 @@ public class OrdenesImportacionController( IOrdenImportacionService ordenService
         var importadores = await _importadorService.ObtenerActivosAsync();
         var proveedores = await _proveedorService.ObtenerActivosAsync();
         var paises = await _paisService.ObtenerActivosAsync();
-        var monedas = await _monedaService.ObtenerActivasAsync();
+        var monedas = await _monedaService.ObtenerActivosAsync();
 
         viewModel.Importadores = importadores.Success ? importadores.Data! : [];
         viewModel.Proveedores = proveedores.Success ? proveedores.Data! : [];
@@ -267,7 +267,7 @@ public class OrdenesImportacionController( IOrdenImportacionService ordenService
         var importadores = await _importadorService.ObtenerActivosAsync();
         var proveedores = await _proveedorService.ObtenerActivosAsync();
         var paises = await _paisService.ObtenerActivosAsync();
-        var monedas = await _monedaService.ObtenerActivasAsync();
+        var monedas = await _monedaService.ObtenerActivosAsync();
 
         viewModel.Importadores = importadores.Success ? importadores.Data! : [];
         viewModel.Proveedores = proveedores.Success ? proveedores.Data! : [];

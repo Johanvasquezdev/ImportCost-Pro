@@ -15,25 +15,22 @@ public class ConfiguracionController(IConfiguracionImpuestosService configuracio
 
         ConfiguracionImpuestosSelectDto configuracionActual = new();
         ConfiguracionImpuestosCreateDto configuracionDto = new();
-        string ultimaActualizacion = string.Empty;
 
         if (result.Success && result.Data is not null)
         {
             configuracionActual = result.Data;
             configuracionDto = new ConfiguracionImpuestosCreateDto
             {
-                PorcentajeITBISDefecto = result.Data.PorcentajeITBISDefecto,
-                PorcentajeTasaServicioAduanal = result.Data.PorcentajeTasaServicioAduanal,
-                PorcentajeArancelDefecto = result.Data.PorcentajeArancelDefecto
+                PorcentajeITBISDefecto = configuracionActual.PorcentajeITBISDefecto,
+                PorcentajeTasaServicioAduanal = configuracionActual.PorcentajeTasaServicioAduanal,
+                PorcentajeArancelDefecto = configuracionActual.PorcentajeArancelDefecto
             };
-            ultimaActualizacion = result.Data.UltimaActualizacion;
         }
 
         var viewModel = new ConfiguracionImpuestosViewModel
         {
             ConfiguracionActual = configuracionActual,
-            ConfiguracionDto = configuracionDto,
-            UltimaActualizacion = ultimaActualizacion
+            ConfiguracionDto = configuracionDto
         };
 
         return View(viewModel);

@@ -29,14 +29,14 @@ public class CategoriasArancelariasController(ICategoriaArancelariaService categ
         return View(viewModel);
     }
 
-    public IActionResult Crear()
+    public IActionResult Create()
     {
         return View(new CategoriaArancelariaCreateViewModel());
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Crear(CategoriaArancelariaCreateViewModel viewModel)
+    public async Task<IActionResult> Create(CategoriaArancelariaCreateViewModel viewModel)
     {
         if (!ModelState.IsValid)
             return View(viewModel);
@@ -52,7 +52,7 @@ public class CategoriasArancelariasController(ICategoriaArancelariaService categ
         return RedirectToAction(nameof(Index));
     }
 
-    public async Task<IActionResult> Editar(int id)
+    public async Task<IActionResult> Edit(int id)
     {
         var result = await _categoriaService.ObtenerPorIdAsync(id);
         if (!result.Success)
@@ -87,7 +87,7 @@ public class CategoriasArancelariasController(ICategoriaArancelariaService categ
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Editar(CategoriaArancelariaEditViewModel viewModel)
+    public async Task<IActionResult> Edit(CategoriaArancelariaEditViewModel viewModel)
     {
         if (!ModelState.IsValid)
             return View(viewModel);
@@ -103,7 +103,7 @@ public class CategoriasArancelariasController(ICategoriaArancelariaService categ
         return RedirectToAction(nameof(Index));
     }
 
-    public async Task<IActionResult> Eliminar(int id)
+    public async Task<IActionResult> Delete(int id)
     {
         var result = await _categoriaService.ObtenerPorIdAsync(id);
         if (!result.Success)
@@ -115,15 +115,15 @@ public class CategoriasArancelariasController(ICategoriaArancelariaService categ
         return View(result.Data!);
     }
 
-    [HttpPost, ActionName("Eliminar")]
+    [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> EliminarConfirmado(int id)
+    public async Task<IActionResult> DeleteConfirmed(int id)
     {
         var result = await _categoriaService.EliminarAsync(id);
         if (!result.Success)
         {
             TempData["Error"] = result.ErrorMessage;
-            return RedirectToAction(nameof(Eliminar), new { id });
+            return RedirectToAction(nameof(Delete), new { id });
         }
 
         TempData["Success"] = "Categoría arancelaria eliminada exitosamente.";

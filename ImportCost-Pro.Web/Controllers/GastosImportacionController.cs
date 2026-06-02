@@ -36,7 +36,7 @@ public class GastosImportacionController( IGastoImportacionService gastoService,
         return View(viewModel);
     }
 
-    public async Task<IActionResult> Crear(int ordenId)
+    public async Task<IActionResult> Create(int ordenId)
     {
         var ordenResult = await _ordenService.ObtenerPorIdAsync(ordenId);
         if (!ordenResult.Success)
@@ -55,7 +55,7 @@ public class GastosImportacionController( IGastoImportacionService gastoService,
 
         var viewModel = new GastoImportacionCreateViewModel
         {
-            GastoDto = new GastoImportacionCreateDto { OrdenImportacionId = ordenId },
+            GastoDto = new GastoImportacionCreateDto {  MonedaId = ordenId },
             Monedas = monedasResult.Success ? monedasResult.Data! : [],
             OrdenId = ordenId
         };
@@ -65,19 +65,22 @@ public class GastosImportacionController( IGastoImportacionService gastoService,
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Crear(GastoImportacionCreateViewModel viewModel)
+    public async Task<IActionResult> Create(GastoImportacionCreateViewModel viewModel)
     {
         if (!ModelState.IsValid)
         {
-            await RellenarListasAsync(viewModel);
+            var monedasResult = await _monedaService.ObtenerActivas();
+            viewModel.Monedas = monedasResult.Success ? monedasResult.Data! : [];
             return View(viewModel);
         }
 
-        var result = await _gastoService.AgregarAsync(viewModel.GastoDto);
+        var result = await _gastoService.AgregarAsync(viewModel.OrdenId, viewModel.GastoDto);
         if (!result.Success)
         {
-            ModelState.AddModelError(string.Empty, result.ErrorMessage);
-            await RellenarListasAsync(viewModel);
+            ModelState.AddModelError("", result.ErrorMessage!);
+
+            var monedasResult = await _monedaService.ObtenerActivas();
+            viewModel.Monedas = monedasResult.Success ? monedasResult.Data! : [];
             return View(viewModel);
         }
 
@@ -85,7 +88,7 @@ public class GastosImportacionController( IGastoImportacionService gastoService,
         return RedirectToAction("Detalle", "OrdenesImportacion", new { id = viewModel.OrdenId });
     }
 
-    public async Task<IActionResult> Editar(int id, int ordenId)
+    public async Task<IActionResult> Edit(int id, int ordenId)
     {
         var ordenResult = await _ordenService.ObtenerPorIdAsync(ordenId);
         if (!ordenResult.Success)
@@ -100,14 +103,14 @@ public class GastosImportacionController( IGastoImportacionService gastoService,
             return RedirectToAction("Detalle", "OrdenesImportacion", new { id = ordenId });
         }
 
-        var result = await _gastoService.ObtenerPorOrdenAsync(id); // es por id que lo necesito aqui.
-        if (!result.Success)
+        var result = await _gastoService.ObtenerPorIdAsync(id);
+        if (!result.Success || result.Data == null)
         {
-            TempData["Error"] = result.ErrorMessage;
+            TempData["Error"] = result.ErrorMessage ?? "No se encontró el gasto solicitado.";
             return RedirectToAction("Detalle", "OrdenesImportacion", new { id = ordenId });
         }
 
-        var gasto = result.Data!;
+        var gasto = result.Data;
         var monedasResult = await _monedaService.ObtenerActivas();
 
         var viewModel = new GastoImportacionEditViewModel
@@ -130,11 +133,12 @@ public class GastosImportacionController( IGastoImportacionService gastoService,
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Editar(GastoImportacionEditViewModel viewModel)
+    public async Task<IActionResult> Edit(GastoImportacionEditViewModel viewModel)
     {
         if (!ModelState.IsValid)
         {
-            await RellenarListasAsync(viewModel);
+            var monedasResult = await _monedaService.ObtenerActivas();
+            viewModel.Monedas = monedasResult.Success ? monedasResult.Data! : [];
             return View(viewModel);
         }
 
@@ -142,7 +146,9 @@ public class GastosImportacionController( IGastoImportacionService gastoService,
         if (!result.Success)
         {
             ModelState.AddModelError(string.Empty, result.ErrorMessage!);
-            await RellenarListasAsync(viewModel);
+
+            var monedasResult = await _monedaService.ObtenerActivas();
+            viewModel.Monedas = monedasResult.Success ? monedasResult.Data! : [];
             return View(viewModel);
         }
 
@@ -150,43 +156,31 @@ public class GastosImportacionController( IGastoImportacionService gastoService,
         return RedirectToAction("Detalle", "OrdenesImportacion", new { id = viewModel.OrdenId });
     }
 
-    public async Task<IActionResult> Eliminar(int id, int ordenId)
+    public async Task<IActionResult> Delete(int id, int ordenId)
     {
-        var result = await _gastoService.ObtenerPorOrdenAsync(id);
-        if (!result.Success)
+        var result = await _gastoService.ObtenerPorIdAsync(id);
+        if (!result.Success || result.Data == null)
         {
-            TempData["Error"] = result.ErrorMessage!;
+            TempData["Error"] = result.ErrorMessage ?? "No se encontró el gasto.";
             return RedirectToAction("Detalle", "OrdenesImportacion", new { id = ordenId });
         }
 
         ViewBag.OrdenId = ordenId;
-        return View(result.Data!);
+        return View(result.Data);
     }
 
-    [HttpPost, ActionName("Eliminar")]
+    [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> EliminarConfirmado(int id, int ordenId)
+    public async Task<IActionResult> DeleteConfirmed(int id, int ordenId)
     {
         var result = await _gastoService.EliminarAsync(id);
         if (!result.Success)
         {
             TempData["Error"] = result.ErrorMessage!;
-            return RedirectToAction(nameof(Eliminar), new { id, ordenId });
+            return RedirectToAction(nameof(Delete), new { id, ordenId });
         }
 
         TempData["Success"] = "Gasto eliminado exitosamente.";
         return RedirectToAction("Detalle", "OrdenesImportacion", new { id = ordenId });
-    }
-
-    private async Task RellenarListasAsync(GastoImportacionCreateViewModel viewModel)
-    {
-        var monedas = await _monedaService.ObtenerActivas();
-        viewModel.Monedas = monedas.Success ? monedas.Data! : [];
-    }
-
-    private async Task RellenarListasAsync(GastoImportacionEditViewModel viewModel)
-    {
-        var monedas = await _monedaService.ObtenerActivas();
-        viewModel.Monedas = monedas.Success ? monedas.Data! : [];
     }
 }

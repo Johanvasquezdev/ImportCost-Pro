@@ -35,7 +35,7 @@ public class DetallesProductoController( IDetalleProductoService detalleService,
         return View(viewModel);
     }
 
-    public async Task<IActionResult> Crear(int ordenId)
+    public async Task<IActionResult> Create(int ordenId)
     {
         var ordenResult = await _ordenService.ObtenerPorIdAsync(ordenId);
         if (!ordenResult.Success)
@@ -54,7 +54,7 @@ public class DetallesProductoController( IDetalleProductoService detalleService,
 
         var viewModel = new DetalleProductoCreateViewModel
         {
-            DetalleDto = new DetalleProductoCreateDto { OrdenImportacionId = ordenId },
+            DetalleDto = new DetalleProductoCreateDto { ProductoId = ordenId },
             Productos = productosResult.Success ? productosResult.Data! : [],
             OrdenId = ordenId
         };
@@ -64,7 +64,7 @@ public class DetallesProductoController( IDetalleProductoService detalleService,
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Crear(DetalleProductoCreateViewModel viewModel)
+    public async Task<IActionResult> Create(DetalleProductoCreateViewModel viewModel)
     {
         if (!ModelState.IsValid)
         {
@@ -86,7 +86,7 @@ public class DetallesProductoController( IDetalleProductoService detalleService,
         return RedirectToAction("Detalle", "OrdenesImportacion", new { id = viewModel.OrdenId });
     }
 
-    public async Task<IActionResult> Editar(int id, int ordenId)
+    public async Task<IActionResult> Edit(int id, int ordenId)
     {
         var ordenResult = await _ordenService.ObtenerPorIdAsync(ordenId);
         if (!ordenResult.Success)
@@ -127,7 +127,7 @@ public class DetallesProductoController( IDetalleProductoService detalleService,
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Editar(DetalleProductoEditViewModel viewModel)
+    public async Task<IActionResult> Edit(int id, int ordenId, DetalleProductoEditViewModel viewModel)
     {
         if (!ModelState.IsValid)
             return View(viewModel);
@@ -143,7 +143,7 @@ public class DetallesProductoController( IDetalleProductoService detalleService,
         return RedirectToAction("Detalle", "OrdenesImportacion", new { id = viewModel.OrdenId });
     }
 
-    public async Task<IActionResult> Eliminar(int id, int ordenId)
+    public async Task<IActionResult> Delete(int id, int ordenId)
     {
         var result = await _detalleService.ObtenerPorIdAsync(id); 
         if (!result.Success)
@@ -156,15 +156,15 @@ public class DetallesProductoController( IDetalleProductoService detalleService,
         return View(result.Data);
     }
 
-    [HttpPost, ActionName("Eliminar")]
+    [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> EliminarConfirmado(int id, int ordenId)
+    public async Task<IActionResult> DeleteConfirmed(int id, int ordenId)
     {
         var result = await _detalleService.EliminarAsync(id);
         if (!result.Success)
         {
             TempData["Error"] = result.ErrorMessage;
-            return RedirectToAction(nameof(Eliminar), new { id, ordenId });
+            return RedirectToAction(nameof(Delete), new { id, ordenId });
         }
 
         TempData["Success"] = "Producto eliminado de la orden exitosamente.";

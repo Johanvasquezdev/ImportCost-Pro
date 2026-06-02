@@ -30,7 +30,7 @@ public class TasasCambioController(ITasaCambioService tasaService, IMonedaServic
         return View(viewModel);
     }
 
-    public async Task<IActionResult> Crear()
+    public async Task<IActionResult> Create()
     {
         var monedas = await _monedaService.ObtenerActivas();
         var viewModel = new TasaCambioCreateViewModel
@@ -42,11 +42,12 @@ public class TasasCambioController(ITasaCambioService tasaService, IMonedaServic
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Crear(TasaCambioCreateViewModel viewModel)
+    public async Task<IActionResult> Create(TasaCambioCreateViewModel viewModel)
     {
         if (!ModelState.IsValid)
         {
-            await RellenarListasAsync(viewModel);
+            var monedas = await _monedaService.ObtenerActivas();
+            viewModel.Monedas = monedas.Success ? monedas.Data! : [];
             return View(viewModel);
         }
 
@@ -54,7 +55,9 @@ public class TasasCambioController(ITasaCambioService tasaService, IMonedaServic
         if (!result.Success)
         {
             ModelState.AddModelError(string.Empty, result.ErrorMessage!);
-            await RellenarListasAsync(viewModel);
+
+            var monedas = await _monedaService.ObtenerActivas();
+            viewModel.Monedas = monedas.Success ? monedas.Data! : [];
             return View(viewModel);
         }
 
@@ -62,7 +65,7 @@ public class TasasCambioController(ITasaCambioService tasaService, IMonedaServic
         return RedirectToAction(nameof(Index));
     }
 
-    public async Task<IActionResult> Editar(int id)
+    public async Task<IActionResult> Edit(int id)
     {
         var result = await _tasaService.ObtenerPorIdAsync(id);
         if (!result.Success)
@@ -93,11 +96,12 @@ public class TasasCambioController(ITasaCambioService tasaService, IMonedaServic
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Editar(TasaCambioEditViewModel viewModel)
+    public async Task<IActionResult> Edit(TasaCambioEditViewModel viewModel)
     {
         if (!ModelState.IsValid)
         {
-            await RellenarListasAsync(viewModel);
+            var monedas = await _monedaService.ObtenerActivas();
+            viewModel.Monedas = monedas.Success ? monedas.Data! : [];
             return View(viewModel);
         }
 
@@ -105,7 +109,9 @@ public class TasasCambioController(ITasaCambioService tasaService, IMonedaServic
         if (!result.Success)
         {
             ModelState.AddModelError(string.Empty, result.ErrorMessage!);
-            await RellenarListasAsync(viewModel);
+
+            var monedas = await _monedaService.ObtenerActivas();
+            viewModel.Monedas = monedas.Success ? monedas.Data! : [];
             return View(viewModel);
         }
 
@@ -113,7 +119,7 @@ public class TasasCambioController(ITasaCambioService tasaService, IMonedaServic
         return RedirectToAction(nameof(Index));
     }
 
-    public async Task<IActionResult> Eliminar(int id)
+    public async Task<IActionResult> Delete(int id)
     {
         var result = await _tasaService.ObtenerPorIdAsync(id);
         if (!result.Success)
@@ -125,30 +131,18 @@ public class TasasCambioController(ITasaCambioService tasaService, IMonedaServic
         return View(result.Data!);
     }
 
-    [HttpPost, ActionName("Eliminar")]
+    [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> EliminarConfirmado(int id)
+    public async Task<IActionResult> DeleteConfirmed(int id)
     {
         var result = await _tasaService.EliminarAsync(id);
         if (!result.Success)
         {
             TempData["Error"] = result.ErrorMessage;
-            return RedirectToAction(nameof(Eliminar), new { id });
+            return RedirectToAction(nameof(Delete), new { id });
         }
 
         TempData["Success"] = "Tasa de cambio eliminada exitosamente.";
         return RedirectToAction(nameof(Index));
-    }
-
-    private async Task RellenarListasAsync(TasaCambioCreateViewModel viewModel)
-    {
-        var monedas = await _monedaService.ObtenerActivas();
-        viewModel.Monedas = monedas.Success ? monedas.Data! : [];
-    }
-
-    private async Task RellenarListasAsync(TasaCambioEditViewModel viewModel)
-    {
-        var monedas = await _monedaService.ObtenerActivas();
-        viewModel.Monedas = monedas.Success ? monedas.Data! : [];
     }
 }

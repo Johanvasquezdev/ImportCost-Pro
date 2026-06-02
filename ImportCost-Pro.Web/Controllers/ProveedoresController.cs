@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ImportCost_Pro.Controllers;
 
-public class ProveedoresController( IProveedorService proveedorService, IPaisService paisService, IMonedaService monedaService) : Controller
+public class ProveedoresController(IProveedorService proveedorService, IPaisService paisService, IMonedaService monedaService) : Controller
 {
     private readonly IProveedorService _proveedorService = proveedorService;
     private readonly IPaisService _paisService = paisService;
@@ -31,7 +31,7 @@ public class ProveedoresController( IProveedorService proveedorService, IPaisSer
         return View(viewModel);
     }
 
-    public async Task<IActionResult> Crear()
+    public async Task<IActionResult> Create()
     {
         var paises = await _paisService.ObtenerActivosAsync();
         var monedas = await _monedaService.ObtenerActivas();
@@ -47,11 +47,15 @@ public class ProveedoresController( IProveedorService proveedorService, IPaisSer
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Crear(ProveedorCreateViewModel viewModel)
+    public async Task<IActionResult> Create(ProveedorCreateViewModel viewModel)
     {
         if (!ModelState.IsValid)
         {
-            await RellenarListasAsync(viewModel);
+            var paises = await _paisService.ObtenerActivosAsync();
+            var monedas = await _monedaService.ObtenerActivas();
+            viewModel.Paises = paises.Success ? paises.Data! : [];
+            viewModel.Monedas = monedas.Success ? monedas.Data! : [];
+
             return View(viewModel);
         }
 
@@ -59,7 +63,12 @@ public class ProveedoresController( IProveedorService proveedorService, IPaisSer
         if (!result.Success)
         {
             ModelState.AddModelError(string.Empty, result.ErrorMessage!);
-            await RellenarListasAsync(viewModel);
+
+            var paises = await _paisService.ObtenerActivosAsync();
+            var monedas = await _monedaService.ObtenerActivas();
+            viewModel.Paises = paises.Success ? paises.Data! : [];
+            viewModel.Monedas = monedas.Success ? monedas.Data! : [];
+
             return View(viewModel);
         }
 
@@ -67,7 +76,7 @@ public class ProveedoresController( IProveedorService proveedorService, IPaisSer
         return RedirectToAction(nameof(Index));
     }
 
-    public async Task<IActionResult> Editar(int id)
+    public async Task<IActionResult> Edit(int id)
     {
         var result = await _proveedorService.ObtenerPorIdAsync(id);
         if (!result.Success)
@@ -102,11 +111,15 @@ public class ProveedoresController( IProveedorService proveedorService, IPaisSer
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Editar(ProveedorEditViewModel viewModel)
+    public async Task<IActionResult> Edit(ProveedorEditViewModel viewModel)
     {
         if (!ModelState.IsValid)
         {
-            await RellenarListasAsync(viewModel);
+            var paises = await _paisService.ObtenerActivosAsync();
+            var monedas = await _monedaService.ObtenerActivas();
+            viewModel.Paises = paises.Success ? paises.Data! : [];
+            viewModel.Monedas = monedas.Success ? monedas.Data! : [];
+
             return View(viewModel);
         }
 
@@ -114,7 +127,12 @@ public class ProveedoresController( IProveedorService proveedorService, IPaisSer
         if (!result.Success)
         {
             ModelState.AddModelError(string.Empty, result.ErrorMessage!);
-            await RellenarListasAsync(viewModel);
+
+            var paises = await _paisService.ObtenerActivosAsync();
+            var monedas = await _monedaService.ObtenerActivas();
+            viewModel.Paises = paises.Success ? paises.Data! : [];
+            viewModel.Monedas = monedas.Success ? monedas.Data! : [];
+
             return View(viewModel);
         }
 
@@ -122,7 +140,7 @@ public class ProveedoresController( IProveedorService proveedorService, IPaisSer
         return RedirectToAction(nameof(Index));
     }
 
-    public async Task<IActionResult> Eliminar(int id)
+    public async Task<IActionResult> Delete(int id)
     {
         var result = await _proveedorService.ObtenerPorIdAsync(id);
         if (!result.Success)
@@ -134,34 +152,18 @@ public class ProveedoresController( IProveedorService proveedorService, IPaisSer
         return View(result.Data);
     }
 
-    [HttpPost, ActionName("Eliminar")]
+    [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> EliminarConfirmado(int id)
+    public async Task<IActionResult> DeleteConfirmed(int id)
     {
         var result = await _proveedorService.EliminarAsync(id);
         if (!result.Success)
         {
             TempData["Error"] = result.ErrorMessage;
-            return RedirectToAction(nameof(Eliminar), new { id });
+            return RedirectToAction(nameof(Delete), new { id });
         }
 
         TempData["Success"] = "Proveedor eliminado exitosamente.";
         return RedirectToAction(nameof(Index));
-    }
-
-    private async Task RellenarListasAsync(ProveedorCreateViewModel viewModel)
-    {
-        var paises = await _paisService.ObtenerActivosAsync();
-        var monedas = await _monedaService.ObtenerActivas();
-        viewModel.Paises = paises.Success ? paises.Data! : [];
-        viewModel.Monedas = monedas.Success ? monedas.Data! : [];
-    }
-
-    private async Task RellenarListasAsync(ProveedorEditViewModel viewModel)
-    {
-        var paises = await _paisService.ObtenerActivosAsync();
-        var monedas = await _monedaService.ObtenerActivas();
-        viewModel.Paises = paises.Success ? paises.Data! : [];
-        viewModel.Monedas = monedas.Success ? monedas.Data! : [];
     }
 }

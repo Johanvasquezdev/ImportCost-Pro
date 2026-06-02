@@ -24,13 +24,13 @@ public class ImportadoresController(IImportadorService importadorService, IPaisS
         {
             Importadores = importadores,
             TotalImportadores = importadores.Count(),
-            ImportadoresActivos = importadores.Count(i => i.Activa)
+            ImportadoresActivos = importadores.Count(i => i.Activo)
         };
 
         return View(viewModel);
     }
 
-    public async Task<IActionResult> Crear()
+    public async Task<IActionResult> Create()
     {
         var paises = await _paisService.ObtenerActivosAsync();
         var viewModel = new ImportadorCreateViewModel
@@ -42,7 +42,7 @@ public class ImportadoresController(IImportadorService importadorService, IPaisS
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Crear(ImportadorCreateViewModel viewModel)
+    public async Task<IActionResult> Create(ImportadorCreateViewModel viewModel)
     {
         if (!ModelState.IsValid)
         {
@@ -64,7 +64,7 @@ public class ImportadoresController(IImportadorService importadorService, IPaisS
         return RedirectToAction(nameof(Index));
     }
 
-    public async Task<IActionResult> Editar(int id)
+    public async Task<IActionResult> Edit(int id)
     {
         var result = await _importadorService.ObtenerPorIdAsync(id);
         if (!result.Success)
@@ -97,7 +97,7 @@ public class ImportadoresController(IImportadorService importadorService, IPaisS
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Editar(ImportadorEditViewModel viewModel)
+    public async Task<IActionResult> Edit(ImportadorEditViewModel viewModel)
     {
         if (!ModelState.IsValid)
         {
@@ -119,7 +119,7 @@ public class ImportadoresController(IImportadorService importadorService, IPaisS
         return RedirectToAction(nameof(Index));
     }
 
-    public async Task<IActionResult> Eliminar(int id)
+    public async Task<IActionResult> Delete(int id)
     {
         var result = await _importadorService.ObtenerPorIdAsync(id);
         if (!result.Success)
@@ -131,15 +131,15 @@ public class ImportadoresController(IImportadorService importadorService, IPaisS
         return View(result.Data);
     }
 
-    [HttpPost, ActionName("Eliminar")]
+    [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> EliminarConfirmado(int id)
+    public async Task<IActionResult> DeleteConfirmed(int id)
     {
         var result = await _importadorService.EliminarAsync(id);
         if (!result.Success)
         {
             TempData["Error"] = result.ErrorMessage;
-            return RedirectToAction(nameof(Eliminar), new { id });
+            return RedirectToAction(nameof(Delete), new { id });
         }
 
         TempData["Success"] = "Importador eliminado exitosamente.";
