@@ -142,6 +142,20 @@ public class DetalleProductoService : IDetalleProductoService
         return ServiceResult<IEnumerable<DetalleProductoSelectDto>>.Ok((await _repository.GetByOrderAsync(ordenId)).Select(MapToDto));
     }
 
+    public async Task<ServiceResult<DetalleProductoSelectDto>> ObtenerPorIdAsync(int id)
+    {
+        var validation = ServiceValidation.ValidateId<DetalleProductoSelectDto>(id, "detalle de producto");
+        if (validation is not null)
+        {
+            return validation;
+        }
+
+        var detalle = await _repository.GetByIdAsync(id);
+        return detalle is null
+            ? ServiceResult<DetalleProductoSelectDto>.Fail("Detalle no encontrado.")
+            : ServiceResult<DetalleProductoSelectDto>.Ok(MapToDto(detalle));
+    }
+
     private static ServiceResult<DetalleProductoSelectDto>? ValidateDetalle(int? productoId, decimal cantidad, decimal precioUnitarioFob, decimal margenDeseado)
     {
         var validation = productoId.HasValue
@@ -173,6 +187,7 @@ public class DetalleProductoService : IDetalleProductoService
     private static DetalleProductoSelectDto MapToDto(DetalleProducto detalle) => new()
     {
         Id = detalle.Id,
+        OrdenImportacionId = detalle.OrdenImportacionId,
         ProductoId = detalle.ProductoId,
         ProductoNombre = detalle.Producto?.Nombre ?? string.Empty,
         Cantidad = detalle.Cantidad,

@@ -8,6 +8,7 @@ public class GastoImportacionSelectDto
     public int Id { get; set; }
     public TipoGasto Tipo { get; set; }
     public string TipoNombre => Tipo.ToString();
+    public int MonedaId { get; set; }
     public string MonedaNombre { get; set; } = string.Empty;
 
     public decimal Monto { get; set; }
@@ -19,6 +20,7 @@ public class GastoImportacionSelectDto
 // Recibe los datos necesarios para crear un registro de GastoImportacion desde la capa web.
 public class GastoImportacionCreateDto
 {
+    public int OrdenImportacionId { get; set; }
     public TipoGasto Tipo { get; set; }
     public int MonedaId { get; set; }
     public decimal Monto { get; set; }
@@ -30,6 +32,8 @@ public class GastoImportacionCreateDto
 public class GastoImportacionEditDto
 {
     public int Id { get; set; }
+    public TipoGasto Tipo { get; set; }
+    public int MonedaId { get; set; }
     public decimal Monto { get; set; }
     public DateTime Fecha { get; set; } = DateTime.Today;
     public MetodoDistribucion MetodoDistribucion { get; set; }

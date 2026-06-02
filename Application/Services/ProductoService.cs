@@ -128,6 +128,8 @@ public class ProductoService : IProductoService
         return ServiceResult.Ok();
     }
 
+    public Task<bool> TieneOrdenesAsync(int id) => _repository.HasOrderDetailsAsync(id);
+
     public async Task<ServiceResult<ProductoSelectDto>> ObtenerPorIdAsync(int id)
     {
         var validation = ServiceValidation.ValidateId<ProductoSelectDto>(id, "producto");
@@ -172,6 +174,9 @@ public class ProductoService : IProductoService
         Id = producto.Id,
         Nombre = producto.Nombre,
         Codigo = producto.Codigo,
+        Descripcion = producto.Descripcion,
+        CategoriaArancelariaId = producto.CategoriaArancelariaId,
+        Activo = producto.Activo,
         Peso = producto.Peso,
         Largo = producto.Largo,
         Ancho = producto.Ancho,

@@ -58,6 +58,7 @@ public class OrdenImportacionService : IOrdenImportacionService
             PaisOrigenId = dto.PaisOrigenId,
             MonedaId = dto.MonedaId,
             FechaOrden = dto.FechaOrden,
+            ModalidadTransporte = dto.ModalidadTransporte,
             Observaciones = dto.Observaciones,
             Estado = EstadoOrden.Abierta,
             FOBTotal = 0m,
@@ -110,6 +111,7 @@ public class OrdenImportacionService : IOrdenImportacionService
         orden.PaisOrigenId = dto.PaisOrigenId;
         orden.MonedaId = dto.MonedaId;
         orden.FechaOrden = dto.FechaOrden;
+        orden.ModalidadTransporte = dto.ModalidadTransporte;
         orden.Observaciones = dto.Observaciones;
         orden.FechaModificacion = DateTime.Now;
 
@@ -260,11 +262,17 @@ public class OrdenImportacionService : IOrdenImportacionService
     {
         Id = orden.Id,
         NumeroOrden = orden.NumeroOrden,
+        ImportadorId = orden.ImportadorId,
         ImportadorNombre = orden.Importador?.Nombre ?? string.Empty,
+        ProveedorId = orden.ProveedorId,
         ProveedorNombre = orden.Proveedor?.Nombre ?? string.Empty,
+        PaisOrigenId = orden.PaisOrigenId,
         PaisOrigenNombre = orden.PaisOrigen?.Nombre ?? string.Empty,
+        MonedaId = orden.MonedaId,
         MonedaNombre = orden.Moneda?.Nombre ?? string.Empty,
         FechaOrden = orden.FechaOrden,
+        ModalidadTransporte = orden.ModalidadTransporte,
+        Observaciones = orden.Observaciones,
         FOBTotal = orden.FOBTotal,
         Estado = orden.Estado,
         TieneCalculoOficial = orden.TieneCalculoOficial

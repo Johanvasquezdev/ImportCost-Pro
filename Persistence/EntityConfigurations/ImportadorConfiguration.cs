@@ -19,5 +19,10 @@ public class ImportadorConfiguration : IEntityTypeConfiguration<Importador>
         builder.Property(entity => entity.Direccion).HasMaxLength(200);
         builder.Property(entity => entity.Activo).IsRequired();
         builder.HasIndex(entity => entity.RNC).IsUnique();
+
+        builder.HasOne(entity => entity.Pais)
+            .WithMany()
+            .HasForeignKey(entity => entity.PaisId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -11,5 +11,6 @@ public interface ITasaCambioService
     Task<ServiceResult> EliminarAsync(int id);
     Task<ServiceResult<TasaCambioSelectDto>> ObtenerPorIdAsync(int id);
     Task<ServiceResult<IEnumerable<TasaCambioSelectDto>>> ObtenerActivas();
+    Task<ServiceResult<IEnumerable<TasaCambioSelectDto>>> ObtenerTodas();
     Task<ServiceResult<TasaCambioSelectDto>> ObtenerTasaVigenteAsync(int monedaOrigenId, int monedaDestinoId, DateTime fecha);
 }

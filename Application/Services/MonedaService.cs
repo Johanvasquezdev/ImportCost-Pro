@@ -128,6 +128,8 @@ public class MonedaService : IMonedaService
     public async Task<ServiceResult<IEnumerable<MonedaSelectDto>>> ObtenerActivas() =>
         ServiceResult<IEnumerable<MonedaSelectDto>>.Ok((await _repository.GetActiveAsync()).Select(MapToDto));
 
+    public Task<ServiceResult<IEnumerable<MonedaSelectDto>>> ObtenerActivasAsync() => ObtenerActivas();
+
     public async Task<ServiceResult<IEnumerable<MonedaSelectDto>>> ObtenerTodas() =>
         ServiceResult<IEnumerable<MonedaSelectDto>>.Ok((await _repository.GetAllAsync()).Select(MapToDto));
 

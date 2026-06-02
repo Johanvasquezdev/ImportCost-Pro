@@ -18,6 +18,9 @@ public class TasaCambioRepository : ITasaCambioRepository
     public Task<TasaCambio?> GetByIdAsync(int id) =>
         _context.TasasCambio.Include(t => t.MonedaOrigen).Include(t => t.MonedaDestino).FirstOrDefaultAsync(t => t.Id == id);
 
+    public async Task<IReadOnlyList<TasaCambio>> GetAllAsync() =>
+        await _context.TasasCambio.Include(t => t.MonedaOrigen).Include(t => t.MonedaDestino).OrderByDescending(t => t.FechaVigencia).ToListAsync();
+
     public async Task<IReadOnlyList<TasaCambio>> GetActiveAsync() =>
         await _context.TasasCambio.Include(t => t.MonedaOrigen).Include(t => t.MonedaDestino).Where(t => t.Activa).OrderByDescending(t => t.FechaVigencia).ToListAsync();
 

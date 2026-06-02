@@ -10,6 +10,8 @@ public class ConfiguracionImpuestosSelectDto
     public decimal PorcentajeITBISDefecto { get; set; }
 
     public decimal PorcentajeArancelDefecto { get; set; }
+
+    public DateTime UltimaActualizacion { get; set; }
 }
 
 // Recibe los datos necesarios para crear un registro de ConfiguracionImpuestos desde la capa web.
