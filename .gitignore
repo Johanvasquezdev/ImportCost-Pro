@@ -44,3 +44,4 @@ Desktop.ini
 
 Persistence/Migrations/20260602043905_InitialSqlCleanMigration.cs
 Persistence/Migrations/20260602043905_InitialSqlCleanMigration.Designer.cs
+Persistence/Migrations/AppDbContextModelSnapshot.cs
