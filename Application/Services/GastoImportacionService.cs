@@ -129,6 +129,20 @@ public class GastoImportacionService : IGastoImportacionService
         return ServiceResult.Ok();
     }
 
+    public async Task<ServiceResult<GastoImportacionSelectDto>> ObtenerPorIdAsync(int id)
+    {
+        var validation = ServiceValidation.ValidateId<GastoImportacionSelectDto>(id, "gasto de importacion");
+        if (validation is not null)
+        {
+            return validation;
+        }
+
+        var gasto = await _repository.GetByIdAsync(id);
+        return gasto is null
+            ? ServiceResult<GastoImportacionSelectDto>.Fail("Gasto no encontrado.")
+            : ServiceResult<GastoImportacionSelectDto>.Ok(MapToDto(gasto));
+    }
+
     public async Task<ServiceResult<IEnumerable<GastoImportacionSelectDto>>> ObtenerPorOrdenAsync(int ordenId)
     {
         var validation = ServiceValidation.ValidateId<IEnumerable<GastoImportacionSelectDto>>(ordenId, "orden");
