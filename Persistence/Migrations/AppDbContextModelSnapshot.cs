@@ -88,7 +88,11 @@ namespace Persistence.Migrations
 
                     b.Property<DateTime>("UltimaActualizacion")
                         .ValueGeneratedOnAdd()
+<<<<<<< HEAD
                         .HasColumnType("datetime(6)")
+=======
+                        .HasColumnType("datetime2")
+>>>>>>> 220c95a639c51e4e2840ba6f2d6410d0e7f57b00
                         .HasDefaultValueSql("GETUTCDATE()");
 
                     b.HasKey("Id");
@@ -153,6 +157,9 @@ namespace Persistence.Migrations
                     b.Property<DateTime>("Fecha")
                         .HasColumnType("date");
 
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("date");
+
                     b.Property<int>("MetodoDistribucion")
                         .HasColumnType("int");
 
@@ -200,6 +207,9 @@ namespace Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("varchar(150)");
+
+                    b.Property<int>("PaisId")
+                        .HasColumnType("int");
 
                     b.Property<int>("PaisId")
                         .HasColumnType("int");
@@ -312,10 +322,17 @@ namespace Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
+<<<<<<< HEAD
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<bool>("Activo")
                         .HasColumnType("tinyint(1)");
+=======
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("bit");
+>>>>>>> 220c95a639c51e4e2840ba6f2d6410d0e7f57b00
 
                     b.Property<DateTime>("Fecha")
                         .HasColumnType("date");
@@ -498,7 +515,11 @@ namespace Persistence.Migrations
                     b.Property<string>("ModalidadTransporte")
                         .IsRequired()
                         .HasMaxLength(50)
+<<<<<<< HEAD
                         .HasColumnType("varchar(50)");
+=======
+                        .HasColumnType("nvarchar(50)");
+>>>>>>> 220c95a639c51e4e2840ba6f2d6410d0e7f57b00
 
                     b.Property<int>("MonedaId")
                         .HasColumnType("int");
