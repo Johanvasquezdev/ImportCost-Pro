@@ -44,3 +44,5 @@ Desktop.ini
 
 
 Persistence/Migrations/AppDbContextModelSnapshot.cs
+Persistence/Migrations/20260602062651_createwithMysql.Design.cs
+Persistence/Migrations/20260602062651_createwithMysql.cs
