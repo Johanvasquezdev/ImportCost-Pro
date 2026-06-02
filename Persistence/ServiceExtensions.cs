@@ -19,7 +19,7 @@ public static class ServiceExtensions
             if (provider.Equals("MySql", StringComparison.OrdinalIgnoreCase))
             {
                 var connectionString = configuration.GetConnectionString("MySqlConnection") ?? string.Empty;
-                var serverVersion = new MySqlServerVersion(new Version(8, 0, 0));
+                var serverVersion = new MySqlServerVersion(new Version(9, 0, 0));
 
                 options.UseMySql(connectionString, serverVersion, m =>
                 {

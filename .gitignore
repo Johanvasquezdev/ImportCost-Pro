@@ -41,3 +41,6 @@ packages/
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+
+Persistence/Migrations/AppDbContextModelSnapshot.cs
