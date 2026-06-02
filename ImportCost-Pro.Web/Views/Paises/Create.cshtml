@@ -1,0 +1,37 @@
+﻿@model PaisCreateViewModel
+@{
+    ViewData["Title"] = "Crear País";
+}
+<div class="form-card">
+    <div class="mod-header-stripe" style="--mod-color: var(--clr-blue);"></div>
+    <h2>Registrar Nuevo País</h2>
+
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="mb-3">
+            <label asp-for="PaisDto.Nombre" class="form-label-mod">Nombre del País</label>
+            <input asp-for="PaisDto.Nombre" class="form-control-mod" placeholder="Ej. República Dominicana" />
+            <span asp-validation-for="PaisDto.Nombre" class="field-error"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="PaisDto.CodigoISO" class="form-label-mod">Código ISO</label>
+            <input asp-for="PaisDto.CodigoISO" class="form-control-mod" placeholder="Ej. DO" />
+            <span asp-validation-for="PaisDto.CodigoISO" class="field-error"></span>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary-mod" style="--mod-color: var(--clr-blue);">
+                <i class="bi bi-save"></i> Guardar País
+            </button>
+            <a asp-action="Index" class="btn-secondary-mod">
+                Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

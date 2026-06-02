@@ -42,19 +42,63 @@ public class PaisesController(IPaisService paisService) : Controller
     public async Task<IActionResult> Edit(int id)
     {
         var pais = await _paisService.ObtenerPorIdAsync(id);
+        var paises = pais.Data!;
         if (pais == null) return NotFound();
 
         var viewModel = new PaisEditViewModel
         {
             PaisDto = new PaisEditDto
             {
-                Id = pais.Data!.Id,
-                Nombre = pais.Data!.Nombre,
-                CodigoISO = pais.Data!.CodigoISO,
-                Activo = pais.Data!.Activo
+                Id = paises.Id,
+                Nombre = paises.Nombre,
+                CodigoISO = paises.CodigoISO,
+                Activo = paises.Activo
             }
         };
 
         return View(viewModel);
     }
+
+    public async Task<IActionResult> Delete(int id)
+    {
+        var pais = await _paisService.ObtenerPorIdAsync(id);
+        var paises = pais.Data!;
+        if (pais == null || pais.Data == null) return NotFound();
+
+        var paisDto = new PaisSelectDto
+        {
+            Id = paises.Id,
+            Nombre = paises.Nombre,
+            CodigoISO = paises.CodigoISO,
+            Activo = paises.Activo
+        };
+
+        return View(paisDto);
+    }
+
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        var resultado = await _paisService.EliminarAsync(id);
+
+        if (!resultado.Success)
+        {
+            var pais = await _paisService.ObtenerPorIdAsync(id);
+            var paises = pais.Data!;
+            ModelState.AddModelError(string.Empty, resultado.ErrorMessage ?? "No se pudo eliminar el país.");
+
+            var paisDto = pais?.Data != null ? new PaisSelectDto
+            {
+                Id = paises.Id,
+                Nombre = paises.Nombre,
+                CodigoISO = paises.CodigoISO
+            } : new PaisSelectDto();
+
+            return View(paisDto);
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
+
 }
