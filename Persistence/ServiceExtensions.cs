@@ -24,12 +24,16 @@ public static class ServiceExtensions
                 options.UseMySql(connectionString, serverVersion, m =>
                 {
                     m.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName);
+                    m.MigrationsHistoryTable("__EFMigrationsHistory_MySql");
                 });
             }
             else
             {
                 var connectionString = configuration.GetConnectionString("DefaultConnection");
-                options.UseSqlServer(connectionString);
+                options.UseSqlServer(connectionString, m => {
+                    m.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName);
+                    m.MigrationsHistoryTable("__EFMigrationsHistory_SqlServer");
+                });
             }
         });
 

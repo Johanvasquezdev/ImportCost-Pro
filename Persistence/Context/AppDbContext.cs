@@ -29,5 +29,53 @@ public class AppDbContext : DbContext
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
         base.OnModelCreating(modelBuilder);
+
+        var dbProvider = Database.ProviderName!;
+        ConfiguracionesComunes(modelBuilder);
+
+        if (dbProvider.Contains("MySql"))
+        {
+            ConfiguracionMysql(modelBuilder);
+            modelBuilder.HasDefaultSchema("ImportCostProMysql");
+        }
+        else if (dbProvider.Contains("SqlServer"))
+        {
+            ConfiguracionSqlServer(modelBuilder);
+            modelBuilder.HasDefaultSchema("ImportCostProSqlServer");
+        }
     }
+
+        #region private methods
+        private void ConfiguracionesComunes(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<ConfiguracionImpuestos>().HasKey(x => x.Id);
+        }
+
+        private void ConfiguracionMysql(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<ConfiguracionImpuestos>()
+                .Property(x => x.UltimaActualizacion)
+                .HasColumnType("datetime(6)")
+                .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+
+            modelBuilder.Entity<OrdenImportacion>()
+                .Property(x => x.FechaCreacion)
+                .HasColumnType("datetime(6)")
+                .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+
+        }
+
+        private void ConfiguracionSqlServer(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<ConfiguracionImpuestos>()
+                .Property(x => x.UltimaActualizacion)
+                .HasColumnType("datetime2")
+                .HasDefaultValueSql("GETUTCDATE()");
+
+            modelBuilder.Entity<OrdenImportacion>()
+                .Property(x => x.FechaCreacion)
+                .HasColumnType("datetime2")
+                .HasDefaultValueSql("GETUTCDATE()");
+        }
+        #endregion
 }
