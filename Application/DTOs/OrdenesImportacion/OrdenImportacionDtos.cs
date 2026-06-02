@@ -7,11 +7,17 @@ public class OrdenImportacionSelectDto
 {
     public int Id { get; set; }
     public string NumeroOrden { get; set; } = string.Empty;
+    public int ImportadorId { get; set; }
     public string ImportadorNombre { get; set; } = string.Empty;
+    public int ProveedorId { get; set; }
     public string ProveedorNombre { get; set; } = string.Empty;
+    public int PaisOrigenId { get; set; }
     public string PaisOrigenNombre { get; set; } = string.Empty;
+    public int MonedaId { get; set; }
     public string MonedaNombre { get; set; } = string.Empty;
     public DateTime FechaOrden { get; set; }
+    public string ModalidadTransporte { get; set; } = string.Empty;
+    public string? Observaciones { get; set; }
 
     public decimal FOBTotal { get; set; }
     public EstadoOrden Estado { get; set; }
@@ -33,6 +39,7 @@ public class OrdenImportacionCreateDto
     public int PaisOrigenId { get; set; }
     public int MonedaId { get; set; }
     public DateTime FechaOrden { get; set; } = DateTime.Today;
+    public string ModalidadTransporte { get; set; } = string.Empty;
     public string? Observaciones { get; set; }
 }
 
@@ -46,6 +53,7 @@ public class OrdenImportacionEditDto
     public int PaisOrigenId { get; set; }
     public int MonedaId { get; set; }
     public DateTime FechaOrden { get; set; }
+    public string ModalidadTransporte { get; set; } = string.Empty;
     public string? Observaciones { get; set; }
 
     public EstadoOrden Estado { get; set; }

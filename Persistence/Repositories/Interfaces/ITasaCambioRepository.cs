@@ -6,6 +6,7 @@ namespace Persistence.Repositories.Interfaces;
 public interface ITasaCambioRepository
 {
     Task<TasaCambio?> GetByIdAsync(int id);
+    Task<IReadOnlyList<TasaCambio>> GetAllAsync();
     Task<IReadOnlyList<TasaCambio>> GetActiveAsync();
     Task<TasaCambio?> GetCurrentRateAsync(int monedaOrigenId, int monedaDestinoId, DateTime fecha);
     Task AddAsync(TasaCambio entity);

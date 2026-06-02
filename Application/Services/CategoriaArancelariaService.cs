@@ -138,6 +138,8 @@ public class CategoriaArancelariaService : ICategoriaArancelariaService
             : ServiceResult<CategoriaArancelariaSelectDto>.Ok(MapToDto(categoria));
     }
 
+    public Task<bool> TieneProductosAsync(int id) => _repository.HasProductsAsync(id);
+
     public async Task<ServiceResult<IEnumerable<CategoriaArancelariaSelectDto>>> ObtenerActivasAsync() =>
         ServiceResult<IEnumerable<CategoriaArancelariaSelectDto>>.Ok((await _repository.GetActiveAsync()).Select(MapToDto));
 

@@ -9,10 +9,12 @@ namespace Application.Services;
 public class ImportadorService : IImportadorService
 {
     private readonly IImportadorRepository _repository;
+    private readonly IPaisRepository _paisRepository;
 
-    public ImportadorService(IImportadorRepository repository)
+    public ImportadorService(IImportadorRepository repository, IPaisRepository paisRepository)
     {
         _repository = repository;
+        _paisRepository = paisRepository;
     }
 
     public async Task<ServiceResult<ImportadorSelectDto>> CrearAsync(ImportadorCreateDto dto)
@@ -30,10 +32,17 @@ public class ImportadorService : IImportadorService
             return ServiceResult<ImportadorSelectDto>.Fail("Ya existe un importador registrado con este RNC.");
         }
 
+        validation = await ValidatePaisAsync(dto.PaisId);
+        if (validation is not null)
+        {
+            return validation;
+        }
+
         var importador = new Importador
         {
             Nombre = dto.Nombre.Trim(),
             RNC = rnc,
+            PaisId = dto.PaisId,
             Telefono = dto.Telefono,
             Email = dto.Email,
             Direccion = dto.Direccion,
@@ -67,8 +76,15 @@ public class ImportadorService : IImportadorService
             return ServiceResult<ImportadorSelectDto>.Fail("Ya existe un importador registrado con este RNC.");
         }
 
+        validation = await ValidatePaisAsync(dto.PaisId);
+        if (validation is not null)
+        {
+            return validation;
+        }
+
         importador.Nombre = dto.Nombre.Trim();
         importador.RNC = rnc;
+        importador.PaisId = dto.PaisId;
         importador.Telefono = dto.Telefono;
         importador.Email = dto.Email;
         importador.Direccion = dto.Direccion;
@@ -133,10 +149,29 @@ public class ImportadorService : IImportadorService
         ServiceValidation.ValidateEmail<ImportadorSelectDto>(email, "El email") ??
         ServiceValidation.ValidateMaxLength<ImportadorSelectDto>(direccion, 250, "La direccion");
 
+    private async Task<ServiceResult<ImportadorSelectDto>?> ValidatePaisAsync(int paisId)
+    {
+        var validation = ServiceValidation.ValidateId<ImportadorSelectDto>(paisId, "pais");
+        if (validation is not null)
+        {
+            return validation;
+        }
+
+        var pais = await _paisRepository.GetByIdAsync(paisId);
+        return pais is null || !pais.Activo
+            ? ServiceResult<ImportadorSelectDto>.Fail("El pais seleccionado no existe o no esta activo.")
+            : null;
+    }
+
     private static ImportadorSelectDto MapToDto(Importador importador) => new()
     {
         Id = importador.Id,
         Nombre = importador.Nombre,
-        RNC = importador.RNC
+        RNC = importador.RNC,
+        PaisId = importador.PaisId,
+        Telefono = importador.Telefono,
+        Email = importador.Email,
+        Direccion = importador.Direccion,
+        Activo = importador.Activo
     };
 }

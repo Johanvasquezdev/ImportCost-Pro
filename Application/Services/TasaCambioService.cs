@@ -117,6 +117,9 @@ public class TasaCambioService : ITasaCambioService
     public async Task<ServiceResult<IEnumerable<TasaCambioSelectDto>>> ObtenerActivas() =>
         ServiceResult<IEnumerable<TasaCambioSelectDto>>.Ok((await _repository.GetActiveAsync()).Select(MapToDto));
 
+    public async Task<ServiceResult<IEnumerable<TasaCambioSelectDto>>> ObtenerTodas() =>
+        ServiceResult<IEnumerable<TasaCambioSelectDto>>.Ok((await _repository.GetAllAsync()).Select(MapToDto));
+
     public async Task<ServiceResult<TasaCambioSelectDto>> ObtenerTasaVigenteAsync(int monedaOrigenId, int monedaDestinoId, DateTime fecha)
     {
         var validation = ValidateCurrencyPair(monedaOrigenId, monedaDestinoId);
@@ -161,8 +164,10 @@ public class TasaCambioService : ITasaCambioService
     private static TasaCambioSelectDto MapToDto(TasaCambio tasa) => new()
     {
         Id = tasa.Id,
+        MonedaOrigenId = tasa.MonedaOrigenId,
         MonedaOrigenNombre = tasa.MonedaOrigen?.Nombre ?? string.Empty,
         MonedaOrigenCodigo = tasa.MonedaOrigen?.CodigoISO ?? string.Empty,
+        MonedaDestinoId = tasa.MonedaDestinoId,
         MonedaDestinoNombre = tasa.MonedaDestino?.Nombre ?? string.Empty,
         MonedaDestinoCodigo = tasa.MonedaDestino?.CodigoISO ?? string.Empty,
         Tasa = tasa.Tasa,

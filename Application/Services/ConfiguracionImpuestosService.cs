@@ -44,6 +44,7 @@ public class ConfiguracionImpuestosService : IConfiguracionImpuestosService
                 PorcentajeTasaServicioAduanal = dto!.PorcentajeTasaServicioAduanal,
                 PorcentajeITBISDefecto = dto.PorcentajeITBISDefecto,
                 PorcentajeArancelDefecto = dto.PorcentajeArancelDefecto,
+                UltimaActualizacion = DateTime.UtcNow,
                 Activo = true
             };
 
@@ -54,6 +55,7 @@ public class ConfiguracionImpuestosService : IConfiguracionImpuestosService
             config.PorcentajeTasaServicioAduanal = dto!.PorcentajeTasaServicioAduanal;
             config.PorcentajeITBISDefecto = dto.PorcentajeITBISDefecto;
             config.PorcentajeArancelDefecto = dto.PorcentajeArancelDefecto;
+            config.UltimaActualizacion = DateTime.UtcNow;
             config.Activo = true;
             _repository.Update(config);
         }
@@ -78,6 +80,7 @@ public class ConfiguracionImpuestosService : IConfiguracionImpuestosService
         Id = config.Id,
         PorcentajeTasaServicioAduanal = config.PorcentajeTasaServicioAduanal,
         PorcentajeITBISDefecto = config.PorcentajeITBISDefecto,
-        PorcentajeArancelDefecto = config.PorcentajeArancelDefecto
+        PorcentajeArancelDefecto = config.PorcentajeArancelDefecto,
+        UltimaActualizacion = config.UltimaActualizacion
     };
 }

@@ -9,6 +9,7 @@ public class MonedaSelectDto
     public string Simbolo { get; set; } = string.Empty;
     public bool EsMonedaLocal { get; set; }
     public bool Activa { get; set; }
+    public bool Activo { get => Activa; set => Activa = value; }
     public string EstadoTexto => Activa ? "Activa" : "Inactiva";
     public string EsLocalTexto => EsMonedaLocal ? "Sí" : "No";
 }
@@ -32,4 +33,5 @@ public class MonedaEditDto
     public string Simbolo { get; set; } = string.Empty;
     public bool EsMonedaLocal { get; set; }
     public bool Activa { get; set; }
+    public bool Activo { get => Activa; set => Activa = value; }
 }

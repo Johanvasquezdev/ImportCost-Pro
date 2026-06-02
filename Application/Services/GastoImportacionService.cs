@@ -20,6 +20,9 @@ public class GastoImportacionService : IGastoImportacionService
         _monedaRepository = monedaRepository;
     }
 
+    public Task<ServiceResult<GastoImportacionSelectDto>> AgregarAsync(GastoImportacionCreateDto dto) =>
+        AgregarAsync(dto.OrdenImportacionId, dto);
+
     public async Task<ServiceResult<GastoImportacionSelectDto>> AgregarAsync(int ordenId, GastoImportacionCreateDto dto)
     {
         var validation = ServiceValidation.ValidateId<GastoImportacionSelectDto>(ordenId, "orden") ??
@@ -73,7 +76,7 @@ public class GastoImportacionService : IGastoImportacionService
     {
         var validation = ServiceValidation.ValidateDto<GastoImportacionSelectDto>(dto) ??
             ServiceValidation.ValidateId<GastoImportacionSelectDto>(dto?.Id ?? 0, "gasto de importacion") ??
-            ValidateGasto(null, dto?.Monto ?? 0, dto?.Fecha ?? default, dto?.MetodoDistribucion ?? default, null);
+            ValidateGasto(dto?.MonedaId, dto?.Monto ?? 0, dto?.Fecha ?? default, dto?.MetodoDistribucion ?? default, dto?.Tipo);
         if (validation is not null)
         {
             return validation;
@@ -91,6 +94,8 @@ public class GastoImportacionService : IGastoImportacionService
         }
 
         gasto.Monto = dto.Monto;
+        gasto.Tipo = dto.Tipo;
+        gasto.MonedaId = dto.MonedaId;
         gasto.Fecha = dto.Fecha;
         gasto.MetodoDistribucion = dto.MetodoDistribucion;
 
@@ -164,6 +169,7 @@ public class GastoImportacionService : IGastoImportacionService
     {
         Id = gasto.Id,
         Tipo = gasto.Tipo,
+        MonedaId = gasto.MonedaId,
         MonedaNombre = gasto.Moneda?.Nombre ?? string.Empty,
         Monto = gasto.Monto,
         Fecha = gasto.Fecha,

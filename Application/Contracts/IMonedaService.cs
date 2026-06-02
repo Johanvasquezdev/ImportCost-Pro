@@ -11,6 +11,7 @@ public interface IMonedaService
     Task<ServiceResult> EliminarAsync(int id);
     Task<ServiceResult<MonedaSelectDto>> ObtenerPorIdAsync(int id);
     Task<ServiceResult<IEnumerable<MonedaSelectDto>>> ObtenerActivas();
+    Task<ServiceResult<IEnumerable<MonedaSelectDto>>> ObtenerActivasAsync();
     Task<ServiceResult<IEnumerable<MonedaSelectDto>>> ObtenerTodas();
     Task<ServiceResult<MonedaSelectDto>> ObtenerMonedaLocalAsync();
 }

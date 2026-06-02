@@ -175,6 +175,13 @@ public class ProveedorService : IProveedorService
     {
         Id = proveedor.Id,
         Nombre = proveedor.Nombre,
-        PaisNombre = proveedor.Pais?.Nombre ?? string.Empty
+        PaisId = proveedor.PaisId,
+        PaisNombre = proveedor.Pais?.Nombre ?? string.Empty,
+        MonedaId = proveedor.MonedaId,
+        MonedaNombre = proveedor.Moneda?.Nombre ?? string.Empty,
+        Contacto = proveedor.Contacto,
+        Email = proveedor.Email,
+        Telefono = proveedor.Telefono,
+        Activo = proveedor.Activo
     };
 }

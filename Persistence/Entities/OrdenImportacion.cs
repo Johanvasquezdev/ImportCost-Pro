@@ -11,6 +11,7 @@ public class OrdenImportacion : BaseEntity
     public int PaisOrigenId { get; set; }
     public int MonedaId { get; set; }
     public DateTime FechaOrden { get; set; }
+    public string ModalidadTransporte { get; set; } = string.Empty;
     public decimal FOBTotal { get; set; }
     public EstadoOrden Estado { get; set; }
     public string? Observaciones { get; set; }
