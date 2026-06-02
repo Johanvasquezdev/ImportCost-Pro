@@ -95,7 +95,7 @@ public class ProductosController( IProductoService productoService, ICategoriaAr
                 Activo = producto.Activo
             },
             CategoriasArancelarias = categorias.Success ? categorias.Data! : [],
-            PuedeCambiarCategoria = !tieneOrdenes.Success || !tieneOrdenes.Data
+            PuedeCambiarCategoria = !tieneOrdenes
         };
 
         return View(viewModel);
@@ -111,7 +111,7 @@ public class ProductosController( IProductoService productoService, ICategoriaAr
             viewModel.CategoriasArancelarias = categorias.Success ? categorias.Data! : [];
 
             var tieneOrdenes = await _productoService.TieneOrdenesAsync(viewModel.ProductoDto.Id);
-            viewModel.PuedeCambiarCategoria = !tieneOrdenes.Success || !tieneOrdenes.Data;
+            viewModel.PuedeCambiarCategoria = !tieneOrdenes;
 
             return View(viewModel);
         }
@@ -125,7 +125,7 @@ public class ProductosController( IProductoService productoService, ICategoriaAr
             viewModel.CategoriasArancelarias = categorias.Success ? categorias.Data! : [];
 
             var tieneOrdenes = await _productoService.TieneOrdenesAsync(viewModel.ProductoDto.Id);
-            viewModel.PuedeCambiarCategoria = !tieneOrdenes.Success || !tieneOrdenes.Data;
+            viewModel.PuedeCambiarCategoria = !tieneOrdenes;
 
             return View(viewModel);
         }

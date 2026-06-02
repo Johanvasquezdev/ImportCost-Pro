@@ -8,7 +8,7 @@ namespace ImportCost_Pro.Controllers;
 public class OrdenesImportacionController( IOrdenImportacionService ordenService, IImportadorService importadorService, IProveedorService proveedorService, IPaisService paisService, 
     IMonedaService monedaService, IDetalleProductoService detalleService, IGastoImportacionService gastoService, ILandedCostService landedCostService) : Controller
 {
-    #region private
+    #region private fields
     private readonly IOrdenImportacionService _ordenService = ordenService;
     private readonly IImportadorService _importadorService = importadorService;
     private readonly IProveedorService _proveedorService = proveedorService;
@@ -248,13 +248,13 @@ public class OrdenesImportacionController( IOrdenImportacionService ordenService
         TempData["Success"] = "Orden cerrada exitosamente.";
         return RedirectToAction(nameof(Detail), new { id });
     }
-
+    #region private methods
     private async Task RellenarListasAsync(OrdenImportacionCreateViewModel viewModel)
     {
         var importadores = await _importadorService.ObtenerActivosAsync();
         var proveedores = await _proveedorService.ObtenerActivosAsync();
         var paises = await _paisService.ObtenerActivosAsync();
-        var monedas = await _monedaService.ObtenerActivosAsync();
+        var monedas = await _monedaService.ObtenerActivasAsync();
 
         viewModel.Importadores = importadores.Success ? importadores.Data! : [];
         viewModel.Proveedores = proveedores.Success ? proveedores.Data! : [];
@@ -267,11 +267,12 @@ public class OrdenesImportacionController( IOrdenImportacionService ordenService
         var importadores = await _importadorService.ObtenerActivosAsync();
         var proveedores = await _proveedorService.ObtenerActivosAsync();
         var paises = await _paisService.ObtenerActivosAsync();
-        var monedas = await _monedaService.ObtenerActivosAsync();
+        var monedas = await _monedaService.ObtenerActivasAsync();
 
         viewModel.Importadores = importadores.Success ? importadores.Data! : [];
         viewModel.Proveedores = proveedores.Success ? proveedores.Data! : [];
         viewModel.Paises = paises.Success ? paises.Data! : [];
         viewModel.Monedas = monedas.Success ? monedas.Data! : [];
     }
+    #endregion
 }

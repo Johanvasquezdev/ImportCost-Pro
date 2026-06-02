@@ -101,7 +101,7 @@ public class DetallesProductoController( IDetalleProductoService detalleService,
             return RedirectToAction("Detalle", "OrdenesImportacion", new { id = ordenId });
         }
 
-        var result = await _detalleService.ObtenerPorIdAsync(id); // solo es una sola cosa que sea por id la que agregues
+        var result = await _detalleService.ObtenerPorIdAsync(id);
         if (!result.Success)
         {
             TempData["Error"] = result.ErrorMessage;
@@ -127,7 +127,7 @@ public class DetallesProductoController( IDetalleProductoService detalleService,
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, int ordenId, DetalleProductoEditViewModel viewModel)
+    public async Task<IActionResult> Edit(DetalleProductoEditViewModel viewModel)
     {
         if (!ModelState.IsValid)
             return View(viewModel);

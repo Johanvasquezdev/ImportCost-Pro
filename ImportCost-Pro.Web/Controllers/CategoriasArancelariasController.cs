@@ -77,11 +77,10 @@ public class CategoriasArancelariasController(ICategoriaArancelariaService categ
                 PorcentajeITBIS = categoria.PorcentajeITBIS,
                 PorcentajeImpuestoSelectivo = categoria.PorcentajeImpuestoSelectivo,
                 Activa = categoria.Activa,
-                EstaEnUso = tieneProductos.IsSuccess && tieneProductos.Value.Count > 0
+                EstaEnUso = tieneProductos
             },
-           PuedeCambiarPorcentajes = !tieneProductos.IsSuccess || !tieneProductos.Value
+           PuedeCambiarPorcentajes = !tieneProductos
         };
-
         return View(viewModel);
     }
 
