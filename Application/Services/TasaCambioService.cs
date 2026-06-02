@@ -128,6 +128,12 @@ public class TasaCambioService : ITasaCambioService
             return validation;
         }
 
+        validation = await ValidateCurrenciesAsync(monedaOrigenId, monedaDestinoId);
+        if (validation is not null)
+        {
+            return validation;
+        }
+
         var tasa = await _repository.GetCurrentRateAsync(monedaOrigenId, monedaDestinoId, fecha);
         return tasa is null
             ? ServiceResult<TasaCambioSelectDto>.Fail("No existe una tasa de cambio vigente para los criterios especificados.")
@@ -139,8 +145,19 @@ public class TasaCambioService : ITasaCambioService
         var origen = await _monedaRepository.GetByIdAsync(monedaOrigenId);
         var destino = await _monedaRepository.GetByIdAsync(monedaDestinoId);
 
-        return origen is null || !origen.Activa || destino is null || !destino.Activa
-            ? ServiceResult<TasaCambioSelectDto>.Fail("Las monedas de origen y destino deben existir y estar activas.")
+        if (origen is null || !origen.Activa || destino is null || !destino.Activa)
+        {
+            return ServiceResult<TasaCambioSelectDto>.Fail("Las monedas de origen y destino deben existir y estar activas.");
+        }
+
+        var monedaLocal = await _monedaRepository.GetLocalCurrencyAsync();
+        if (monedaLocal is null)
+        {
+            return ServiceResult<TasaCambioSelectDto>.Fail("Debe existir una moneda local activa antes de registrar tasas de cambio.");
+        }
+
+        return destino.Id != monedaLocal.Id
+            ? ServiceResult<TasaCambioSelectDto>.Fail($"La moneda destino de la tasa de cambio debe ser la moneda local activa ({monedaLocal.CodigoISO}).")
             : null;
     }
 
