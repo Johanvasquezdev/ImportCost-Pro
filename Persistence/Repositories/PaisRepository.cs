@@ -15,7 +15,7 @@ public class PaisRepository : IPaisRepository
         _context = context;
     }
 
-    public Task<Pais?> GetByIdAsync(int id) => _context.Paises.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id);
+    public Task<Pais?> GetByIdAsync(int id) => _context.Paises.FirstOrDefaultAsync(p => p.Id == id);
 
     public async Task<IReadOnlyList<Pais>> GetAllAsync() =>
         await _context.Paises.OrderBy(p => p.Nombre).AsNoTracking().ToListAsync();

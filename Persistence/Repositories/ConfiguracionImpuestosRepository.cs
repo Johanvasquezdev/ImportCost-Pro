@@ -16,7 +16,7 @@ public class ConfiguracionImpuestosRepository : IConfiguracionImpuestosRepositor
     }
 
     public Task<ConfiguracionImpuestos?> GetCurrentAsync() =>
-        _context.ConfiguracionesImpuestos.Where(c => c.Activo).OrderBy(c => c.Id).FirstOrDefaultAsync();
+        _context.ConfiguracionesImpuestos.AsNoTracking().Where(c => c.Activo).OrderBy(c => c.Id).FirstOrDefaultAsync();
 
     public async Task<IReadOnlyList<ConfiguracionImpuestos>> GetAllAsync() =>
         await _context.ConfiguracionesImpuestos.OrderBy(c => c.Id).ToListAsync();

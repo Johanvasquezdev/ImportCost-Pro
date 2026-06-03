@@ -19,10 +19,10 @@ public class ProductoRepository : IProductoRepository
         _context.Productos.Include(p => p.CategoriaArancelaria).Include(p => p.Pais).FirstOrDefaultAsync(p => p.Id == id);
 
     public async Task<IReadOnlyList<Producto>> GetAllAsync() =>
-        await _context.Productos.Include(p => p.CategoriaArancelaria).Include(p => p.Pais).OrderBy(p => p.Nombre).ToListAsync();
+        await _context.Productos.AsNoTracking().Include(p => p.CategoriaArancelaria).Include(p => p.Pais).OrderBy(p => p.Nombre).ToListAsync();
 
     public async Task<IReadOnlyList<Producto>> GetActiveAsync() =>
-        await _context.Productos.Include(p => p.CategoriaArancelaria).Include(p => p.Pais).Where(p => p.Activo).OrderBy(p => p.Nombre).ToListAsync();
+        await _context.Productos.AsNoTracking().Include(p => p.CategoriaArancelaria).Include(p => p.Pais).Where(p => p.Activo).OrderBy(p => p.Nombre).ToListAsync();
 
     public Task<bool> ExistsCodigoAsync(string codigo, int? excludeId = null) =>
         _context.Productos.AnyAsync(p => p.Codigo == codigo && (!excludeId.HasValue || p.Id != excludeId.Value));

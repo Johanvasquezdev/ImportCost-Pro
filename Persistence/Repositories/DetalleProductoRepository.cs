@@ -20,7 +20,7 @@ public class DetalleProductoRepository : IDetalleProductoRepository
         _context.DetallesProducto.Include(d => d.OrdenImportacion).Include(d => d.Producto).FirstOrDefaultAsync(d => d.Id == id);
 
     public async Task<IReadOnlyList<DetalleProducto>> GetByOrderAsync(int ordenId) =>
-        await _context.DetallesProducto.Include(d => d.Producto).Where(d => d.OrdenImportacionId == ordenId).OrderBy(d => d.Id).ToListAsync();
+        await _context.DetallesProducto.AsNoTracking().Include(d => d.Producto).Where(d => d.OrdenImportacionId == ordenId).OrderBy(d => d.Id).ToListAsync();
 
     public Task<EstadoOrden?> GetOrderStateByDetailAsync(int id) =>
         _context.DetallesProducto.Where(d => d.Id == id).Select(d => (EstadoOrden?)d.OrdenImportacion!.Estado).FirstOrDefaultAsync();

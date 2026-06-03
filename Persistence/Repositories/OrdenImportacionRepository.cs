@@ -25,6 +25,7 @@ public class OrdenImportacionRepository : IOrdenImportacionRepository
 
     public async Task<IReadOnlyList<OrdenImportacion>> GetAllAsync() =>
         await _context.OrdenesImportacion
+            .AsNoTracking()
             .Include(o => o.Importador)
             .Include(o => o.Proveedor)
             .Include(o => o.PaisOrigen)

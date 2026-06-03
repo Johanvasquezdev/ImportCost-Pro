@@ -19,13 +19,14 @@ public class TasaCambioRepository : ITasaCambioRepository
         _context.TasasCambio.Include(t => t.MonedaOrigen).Include(t => t.MonedaDestino).FirstOrDefaultAsync(t => t.Id == id);
 
     public async Task<IReadOnlyList<TasaCambio>> GetAllAsync() =>
-        await _context.TasasCambio.Include(t => t.MonedaOrigen).Include(t => t.MonedaDestino).OrderByDescending(t => t.FechaVigencia).ToListAsync();
+        await _context.TasasCambio.AsNoTracking().Include(t => t.MonedaOrigen).Include(t => t.MonedaDestino).OrderByDescending(t => t.FechaVigencia).ToListAsync();
 
     public async Task<IReadOnlyList<TasaCambio>> GetActiveAsync() =>
-        await _context.TasasCambio.Include(t => t.MonedaOrigen).Include(t => t.MonedaDestino).Where(t => t.Activo).OrderByDescending(t => t.FechaVigencia).ToListAsync();
+        await _context.TasasCambio.AsNoTracking().Include(t => t.MonedaOrigen).Include(t => t.MonedaDestino).Where(t => t.Activo).OrderByDescending(t => t.FechaVigencia).ToListAsync();
 
     public Task<TasaCambio?> GetCurrentRateAsync(int monedaOrigenId, int monedaDestinoId, DateTime fecha) =>
         _context.TasasCambio
+            .AsNoTracking()
             .Include(t => t.MonedaOrigen)
             .Include(t => t.MonedaDestino)
             .Where(t => t.MonedaOrigenId == monedaOrigenId && t.MonedaDestinoId == monedaDestinoId && t.Activo && t.FechaVigencia <= fecha)

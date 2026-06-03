@@ -20,7 +20,7 @@ public class GastoImportacionRepository : IGastoImportacionRepository
         _context.GastosImportacion.Include(g => g.OrdenImportacion).Include(g => g.Moneda).FirstOrDefaultAsync(g => g.Id == id);
 
     public async Task<IReadOnlyList<GastoImportacion>> GetByOrderAsync(int ordenId) =>
-        await _context.GastosImportacion.Include(g => g.Moneda).Where(g => g.OrdenImportacionId == ordenId).OrderBy(g => g.Id).ToListAsync();
+        await _context.GastosImportacion.AsNoTracking().Include(g => g.Moneda).Where(g => g.OrdenImportacionId == ordenId).OrderBy(g => g.Id).ToListAsync();
 
     public Task<EstadoOrden?> GetOrderStateByExpenseAsync(int id) =>
         _context.GastosImportacion.Where(g => g.Id == id).Select(g => (EstadoOrden?)g.OrdenImportacion!.Estado).FirstOrDefaultAsync();

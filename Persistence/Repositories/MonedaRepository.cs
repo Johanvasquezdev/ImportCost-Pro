@@ -18,13 +18,13 @@ public class MonedaRepository : IMonedaRepository
     public Task<Moneda?> GetByIdAsync(int id) => _context.Monedas.FirstOrDefaultAsync(m => m.Id == id);
 
     public async Task<IReadOnlyList<Moneda>> GetAllAsync() =>
-        await _context.Monedas.OrderBy(m => m.Nombre).ToListAsync();
+        await _context.Monedas.AsNoTracking().OrderBy(m => m.Nombre).ToListAsync();
 
     public async Task<IReadOnlyList<Moneda>> GetActiveAsync() =>
-        await _context.Monedas.Where(m => m.Activo).OrderBy(m => m.Nombre).ToListAsync();
+        await _context.Monedas.AsNoTracking().Where(m => m.Activo).OrderBy(m => m.Nombre).ToListAsync();
 
     public Task<Moneda?> GetLocalCurrencyAsync() =>
-        _context.Monedas.FirstOrDefaultAsync(m => m.EsMonedaLocal && m.Activo);
+        _context.Monedas.AsNoTracking().FirstOrDefaultAsync(m => m.EsMonedaLocal && m.Activo);
 
     public Task<bool> ExistsCodigoIsoAsync(string codigoIso, int? excludeId = null) =>
         _context.Monedas.AnyAsync(m => m.CodigoISO == codigoIso && (!excludeId.HasValue || m.Id != excludeId.Value));
