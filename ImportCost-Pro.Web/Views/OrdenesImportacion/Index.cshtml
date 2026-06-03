@@ -1,0 +1,51 @@
+@model OrdenImportacionListViewModel
+@{
+    ViewData["Title"] = "Ordenes de Importacion";
+}
+
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>Gestión de Órdenes</h1>
+    </div>
+    <a asp-action="Create" class="btn-primary-mod" style="--mod-color: var(--clr-indigo);">
+        <i class="bi bi-plus-lg"></i> Nueva Orden
+    </a>
+</div>
+
+<div class="summary-cards">
+    <div class="stat-card"><span>@Model.OrdenesAbiertas</span><label>Abiertas</label></div>
+    <div class="stat-card"><span>@Model.OrdenesCalculadas</span><label>Calculadas</label></div>
+    <div class="stat-card"><span>@Model.OrdenesCerradas</span><label>Cerradas</label></div>
+</div>
+
+<div class="data-table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Nº Orden</th>
+                <th>Importador</th>
+                <th>Proveedor</th>
+                <th>Estado</th>
+                <th class="text-end">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Ordenes)
+            {
+                <tr>
+                    <td><strong>@item.NumeroOrden</strong><br /><small>@item.FechaOrden.ToShortDateString()</small></td>
+                    <td>@item.ImportadorNombre</td>
+                    <td>@item.ProveedorNombre</td>
+                    <td>
+                        <span class="badge-estado state-@item.Estado.ToString().ToLower()">
+                            @item.Estado
+                        </span>
+                    </td>
+                    <td class="table-actions">
+                        <a asp-action="Detail" asp-route-id="@item.Id" class="btn-action" style="background: var(--clr-indigo);">Detalle</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

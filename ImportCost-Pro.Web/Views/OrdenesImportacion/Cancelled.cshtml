@@ -1,0 +1,24 @@
+﻿@model OrdenImportacionSelectDto
+@{
+    ViewData["Title"] = "Cancelar Orden";
+}
+
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>Cancelar Orden</h1>
+    </div>
+</div>
+
+<div class="delete-card">
+    <div class="delete-icon" style="background: #fff7ed; color: #f97316;"><i class="bi bi-x-circle"></i></div>
+    <h2>¿Cancelar esta orden?</h2>
+    <p>La orden <strong>@Model.NumeroOrden</strong> será marcada como <em>Cancelada</em>. Esta acción es irreversible.</p>
+
+    <form asp-action="Cancelled" method="post">
+        <input type="hidden" asp-for="Id" />
+        <div class="form-actions" style="border-top:none; margin-top:0;">
+            <button type="submit" class="btn-danger-lg" style="--mod-color: var(--clr-orange);">Confirmar Cancelación</button>
+            <a asp-action="Detail" asp-route-id="@Model.Id" class="btn-secondary-mod">Regresar</a>
+        </div>
+    </form>
+</div>

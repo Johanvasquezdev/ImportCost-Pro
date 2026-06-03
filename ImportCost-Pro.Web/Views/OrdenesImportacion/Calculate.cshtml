@@ -1,0 +1,35 @@
+﻿@model OrdenImportacionSelectDto
+@{
+    ViewData["Title"] = "Confirmar Cálculo de Costos";
+}
+
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>Confirmar Cálculo</h1>
+        <p>Preparando el cálculo de Landed Cost para la orden: <strong>@Model.NumeroOrden</strong></p>
+    </div>
+</div>
+
+<div class="delete-card">
+    <div class="delete-icon" style="background: #eef2ff; color: #4f46e5;"><i class="bi bi-calculator"></i></div>
+    <h2>¿Proceder con el cálculo?</h2>
+    <p>El sistema procesará los costos logísticos, aranceles y gastos asociados a esta orden.</p>
+
+    <div class="delete-info" style="margin: 20px 0;">
+        <p><strong>Detalles de la orden:</strong></p>
+        <ul>
+            <li>Importador: @Model.ImportadorNombre</li>
+            <li>Fecha: @Model.FechaOrden.ToShortDateString()</li>
+            <li>Modalidad: @Model.ModalidadTransporte</li>
+        </ul>
+    </div>
+
+    <form asp-action="Calculate" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <div class="form-actions" style="border-top:none; margin-top:0;">
+            <button type="submit" class="btn-primary-mod" style="--mod-color: var(--clr-indigo);">Ejecutar Cálculo</button>
+            <a asp-action="Detail" asp-route-id="@Model.Id" class="btn-secondary-mod">Cancelar</a>
+        </div>
+    </form>
+</div>

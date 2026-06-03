@@ -36,4 +36,7 @@ public class DetalleProductoRepository : IDetalleProductoRepository
 
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) =>
         _context.SaveChangesAsync(cancellationToken);
+
+    public Task<bool> ExistsByOrdenAsync(int ordenId) =>
+    _context.DetallesProducto.AnyAsync(d => d.OrdenImportacionId == ordenId);
 }

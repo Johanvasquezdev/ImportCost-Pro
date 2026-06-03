@@ -1,5 +1,66 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model OrdenImportacionEditViewModel
 @{
+    ViewData["Title"] = "Editar Orden";
 }
+
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>Editar Orden @Model.OrdenDto.NumeroOrden</h1>
+    </div>
+</div>
+
+<div class="form-card">
+    <div class="mod-header-stripe" style="--mod-color: var(--clr-indigo);"></div>
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="OrdenDto.Id" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="OrdenDto.NumeroOrden" class="form-label-mod">Número de Orden</label>
+                <input asp-for="OrdenDto.NumeroOrden" class="form-control-mod" />
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="OrdenDto.FechaOrden" class="form-label-mod">Fecha</label>
+                <input asp-for="OrdenDto.FechaOrden" class="form-control-mod" type="date" />
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="OrdenDto.ImportadorId" class="form-label-mod">Importador</label>
+                <select asp-for="OrdenDto.ImportadorId" class="form-select-mod" asp-items="@(new SelectList(Model.Importadores, "Id", "Nombre", Model.OrdenDto.ImportadorId))"></select>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="OrdenDto.ProveedorId" class="form-label-mod">Proveedor</label>
+                <select asp-for="OrdenDto.ProveedorId" class="form-select-mod" asp-items="@(new SelectList(Model.Proveedores, "Id", "Nombre", Model.OrdenDto.ProveedorId))"></select>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="OrdenDto.PaisOrigenId" class="form-label-mod">País Origen</label>
+                <select asp-for="OrdenDto.PaisOrigenId" class="form-select-mod" asp-items="@(new SelectList(Model.Paises, "Id", "Nombre", Model.OrdenDto.PaisOrigenId))"></select>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="OrdenDto.MonedaId" class="form-label-mod">Moneda</label>
+                <select asp-for="OrdenDto.MonedaId" class="form-select-mod" asp-items="@(new SelectList(Model.Monedas, "Id", "Nombre", Model.OrdenDto.MonedaId))"></select>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="OrdenDto.ModalidadTransporte" class="form-label-mod">Modalidad</label>
+            <input asp-for="OrdenDto.ModalidadTransporte" class="form-control-mod" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="OrdenDto.Observaciones" class="form-label-mod">Observaciones</label>
+            <textarea asp-for="OrdenDto.Observaciones" class="form-control-mod" rows="2"></textarea>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary-mod" style="--mod-color: var(--clr-indigo);">Guardar Cambios</button>
+            <a asp-action="Detail" asp-route-id="@Model.OrdenDto.Id" class="btn-secondary-mod">Cancelar</a>
+        </div>
+    </form>
+</div>

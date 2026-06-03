@@ -170,8 +170,55 @@ public class OrdenesImportacionController( IOrdenImportacionService ordenService
             TempData["Error"] = result.ErrorMessage;
             return RedirectToAction(nameof(Index));
         }
+        if (await _ordenService.TieneProductosAsync(id))
+        {
+            TempData["Error"] = "No se puede eliminar una orden con productos.";
+            return RedirectToAction(nameof(Detail), new { id });
+        }
+        return View(result.Data);
+    }
+
+    public async Task<IActionResult> Calculate(int id)
+    {
+        var result = await _ordenService.ObtenerPorIdAsync(id);
+        var datos = result.Data!;
+        if (!result.Success)
+        {
+            TempData["Error"] = result.ErrorMessage;
+            return RedirectToAction(nameof(Index));
+        }
+
+        if (datos.Estado.ToString() != "Abierta")
+        {
+            TempData["Error"] = "La orden no puede ser calculada en su estado actual.";
+            return RedirectToAction(nameof(Detail), new { id });
+        }
 
         return View(result.Data);
+    }
+
+    [HttpPost, ActionName("Calculate")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CalculateConfirmed(int id)
+    {
+        var ordenResult = await _ordenService.ObtenerPorIdAsync(id);
+        if (!ordenResult.Success || ordenResult.Data!.Estado.ToString() != "Abierta")
+        {
+            TempData["Error"] = "La orden no puede ser calculada en su estado actual.";
+            return RedirectToAction(nameof(Detail), new { id });
+        }
+        var result = await _landedCostService.CalcularAsync(id);
+
+        if (!result.Success)
+        {
+            TempData["Error"] = result.ErrorMessage ?? "Ocurrió un error al calcular los costos.";
+        }
+        else
+        {
+            TempData["Success"] = "Cálculo realizado exitosamente.";
+        }
+
+        return RedirectToAction(nameof(Detail), new { id });
     }
 
     [HttpPost, ActionName("Delete")]
@@ -216,7 +263,7 @@ public class OrdenesImportacionController( IOrdenImportacionService ordenService
         return RedirectToAction(nameof(Index));
     }
 
-    public async Task<IActionResult> Cerrar(int id)
+    public async Task<IActionResult> Closed(int id)
     {
         var result = await _ordenService.ObtenerPorIdAsync(id);
         if (!result.Success)
@@ -234,9 +281,9 @@ public class OrdenesImportacionController( IOrdenImportacionService ordenService
         return View(result.Data);
     }
 
-    [HttpPost, ActionName("Cerrar")]
+    [HttpPost, ActionName("Closed")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> CerrarConfirmado(int id)
+    public async Task<IActionResult> ClosedConfirmado(int id)
     {
         var result = await _ordenService.CerrarAsync(id);
         if (!result.Success)

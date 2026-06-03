@@ -13,4 +13,5 @@ public interface IOrdenImportacionService
     Task<ServiceResult<IEnumerable<OrdenImportacionSelectDto>>> ObtenerTodas();
     Task<ServiceResult> CancelarAsync(int id);
     Task<ServiceResult> CerrarAsync(int id);
+    Task<bool> TieneProductosAsync(int id);
 }

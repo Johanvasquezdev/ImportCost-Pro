@@ -575,3 +575,55 @@ footer {
   padding: 32px; 
   max-width: 520px; 
 }
+/* Estilos para Resumen de Estados */
+.summary-cards {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background: #fff;
+    border: 1px solid var(--clr-border);
+    border-radius: 10px;
+    padding: 16px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 140px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.stat-card span {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--clr-navy);
+}
+
+.stat-card label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #64748b;
+    font-weight: 600;
+}
+
+/* Mejora visual para la tabla de órdenes */
+.data-table-wrap {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+
+.badge-estado {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+/* Colores dinámicos para estados (basado en el código de tu controlador) */
+.state-abierta { background: #dbeafe; color: #1e40af; }
+.state-calculada { background: #fef3c7; color: #92400e; }
+.state-cerrada { background: #dcfce7; color: #065f46; }
+.state-cancelada { background: #fee2e2; color: #991b1b; }

@@ -10,6 +10,7 @@ public interface IDetalleProductoRepository
     Task<IReadOnlyList<DetalleProducto>> GetByOrderAsync(int ordenId);
     Task<EstadoOrden?> GetOrderStateByDetailAsync(int id);
     Task<bool> ExistsProductInOrderAsync(int ordenId, int productoId);
+    Task<bool> ExistsByOrdenAsync(int ordenId);
     Task AddAsync(DetalleProducto entity);
     void Update(DetalleProducto entity);
     void Remove(DetalleProducto entity);

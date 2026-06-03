@@ -1,5 +1,64 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model ProductoCreateViewModel
 @{
+    ViewData["Title"] = "Nuevo Producto";
 }
+
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>Registrar Producto</h1>
+    </div>
+</div>
+
+<div class="form-card">
+    <div class="mod-header-stripe" style="--mod-color: var(--clr-yellow);"></div>
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="ProductoDto.Nombre" class="form-label-mod">Nombre</label>
+                <input asp-for="ProductoDto.Nombre" class="form-control-mod" />
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="ProductoDto.Codigo" class="form-label-mod">Código Interno</label>
+                <input asp-for="ProductoDto.Codigo" class="form-control-mod" />
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ProductoDto.CategoriaArancelariaId" class="form-label-mod">Categoría Arancelaria</label>
+            <select asp-for="ProductoDto.CategoriaArancelariaId" class="form-select-mod" asp-items="@(new SelectList(Model.CategoriasArancelarias, "Id", "Nombre"))">
+                <option value="">-- Seleccione categoría --</option>
+            </select>
+        </div>
+
+        <div class="row">
+            <div class="col-md-3 mb-3">
+                <label asp-for="ProductoDto.Peso" class="form-label-mod">Peso (kg)</label>
+                <input asp-for="ProductoDto.Peso" class="form-control-mod" type="number" step="0.01" />
+            </div>
+            <div class="col-md-3 mb-3">
+                <label asp-for="ProductoDto.Largo" class="form-label-mod">Largo (cm)</label>
+                <input asp-for="ProductoDto.Largo" class="form-control-mod" type="number" />
+            </div>
+            <div class="col-md-3 mb-3">
+                <label asp-for="ProductoDto.Ancho" class="form-label-mod">Ancho (cm)</label>
+                <input asp-for="ProductoDto.Ancho" class="form-control-mod" type="number" />
+            </div>
+            <div class="col-md-3 mb-3">
+                <label asp-for="ProductoDto.Alto" class="form-label-mod">Alto (cm)</label>
+                <input asp-for="ProductoDto.Alto" class="form-control-mod" type="number" />
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ProductoDto.Descripcion" class="form-label-mod">Descripción</label>
+            <textarea asp-for="ProductoDto.Descripcion" class="form-control-mod" rows="2"></textarea>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary-mod" style="--mod-color: var(--clr-yellow);">Guardar Producto</button>
+            <a asp-action="Index" class="btn-secondary-mod">Cancelar</a>
+        </div>
+    </form>
+</div>

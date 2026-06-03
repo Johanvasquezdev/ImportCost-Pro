@@ -176,6 +176,7 @@ public class ProductoService : IProductoService
         Codigo = producto.Codigo,
         Descripcion = producto.Descripcion,
         CategoriaArancelariaId = producto.CategoriaArancelariaId,
+        NombreCategoriaArancelaria = producto.CategoriaArancelaria?.Nombre ?? string.Empty,
         Activo = producto.Activo,
         Peso = producto.Peso,
         Largo = producto.Largo,

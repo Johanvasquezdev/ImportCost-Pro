@@ -1,5 +1,33 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model ProveedorSelectDto
 @{
+    ViewData["Title"] = "Eliminar Proveedor";
 }
+
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>Eliminar Proveedor</h1>
+    </div>
+</div>
+
+<div class="delete-card">
+    <div class="delete-icon" style="background: #fee2e2;"><i class="bi bi-trash"></i></div>
+    <h2>¿Confirmar eliminación?</h2>
+    <p>El proveedor <strong>@Model.Nombre</strong> será eliminado permanentemente del sistema.</p>
+
+    <div class="delete-info">
+        <dl>
+            <dt>Contacto</dt>
+            <dd>@Model.Contacto</dd>
+            <dt>Email</dt>
+            <dd>@Model.Email</dd>
+        </dl>
+    </div>
+
+    <form asp-action="Delete" method="post">
+        <input type="hidden" asp-for="Id" />
+        <div class="form-actions" style="border-top:none; margin-top:0;">
+            <button type="submit" class="btn-danger-lg">Confirmar Eliminación</button>
+            <a asp-action="Index" class="btn-secondary-mod">Cancelar</a>
+        </div>
+    </form>
+</div>

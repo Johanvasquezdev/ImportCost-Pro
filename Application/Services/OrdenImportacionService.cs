@@ -2,6 +2,7 @@ using Application.Contracts;
 using Application.DTOs.OrdenesImportacion;
 using Persistence.Common;
 using Persistence.Entities;
+using Persistence.Repositories;
 using Persistence.Repositories.Interfaces;
 
 namespace Application.Services;
@@ -14,19 +15,22 @@ public class OrdenImportacionService : IOrdenImportacionService
     private readonly IProveedorRepository _proveedorRepository;
     private readonly IPaisRepository _paisRepository;
     private readonly IMonedaRepository _monedaRepository;
+    private readonly IDetalleProductoRepository _detalleProductoRepository;
 
     public OrdenImportacionService(
         IOrdenImportacionRepository repository,
         IImportadorRepository importadorRepository,
         IProveedorRepository proveedorRepository,
         IPaisRepository paisRepository,
-        IMonedaRepository monedaRepository)
+        IMonedaRepository monedaRepository,
+        IDetalleProductoRepository detalleProductoRepository)
     {
         _repository = repository;
         _importadorRepository = importadorRepository;
         _proveedorRepository = proveedorRepository;
         _paisRepository = paisRepository;
         _monedaRepository = monedaRepository;
+        _detalleProductoRepository = detalleProductoRepository;
     }
 
     public async Task<ServiceResult<OrdenImportacionSelectDto>> CrearAsync(OrdenImportacionCreateDto dto)
@@ -277,4 +281,9 @@ public class OrdenImportacionService : IOrdenImportacionService
         Estado = orden.Estado,
         TieneCalculoOficial = orden.TieneCalculoOficial
     };
+
+    public async Task<bool> TieneProductosAsync(int id)
+    {
+        return await _detalleProductoRepository.ExistsByOrdenAsync(id);
+    }
 }

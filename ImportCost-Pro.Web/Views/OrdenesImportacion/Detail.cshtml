@@ -1,0 +1,78 @@
+﻿@model OrdenImportacionDetailViewModel
+@{
+    ViewData["Title"] = "Detalle de Orden";
+}
+
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>Orden @Model.Orden.NumeroOrden</h1>
+        <p>Estado: <strong>@Model.Orden.Estado</strong> | Importador: @Model.Orden.ImportadorNombre</p>
+    </div>
+    <div class="page-actions">
+        @if (Model.PuedeCalcular)
+        {
+            <a asp-action="Calculate" asp-route-id="@Model.Orden.Id" class="btn-action">Calcular</a>
+        }
+        @if (Model.PuedeCerrar)
+        {
+            <a asp-action="Closed" asp-route-id="@Model.Orden.Id" class="btn-action" style="background:var(--clr-green)">Cerrar</a>
+        }
+        @if (Model.PuedeCancelar)
+        {
+            <a asp-action="Cancelled" asp-route-id="@Model.Orden.Id" class="btn-delete">Cancelar</a>
+        }
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-7">
+        <div class="data-table-wrap">
+            <div class="mod-header-stripe" style="--mod-color: var(--clr-indigo);"></div>
+            <h3>
+                Productos
+                @if (Model.PuedeAgregarProductos)
+                {
+                    <a asp-controller="DetalleProducto" asp-action="Create" asp-route-ordenId="@Model.Orden.Id" class="btn-sm">+</a>
+                }
+            </h3>
+            <table>
+                <thead>
+                    <tr><th>Producto</th><th>Cantidad</th><th>Precio</th><th>Total</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Productos)
+                    {
+                        <tr>
+                            <td>@item.ProductoNombre</td>
+                            <td>@item.Cantidad</td>
+                            <td>@item.PrecioUnitarioFOB.ToString("C")</td>
+                            <td>@((item.Cantidad * item.PrecioUnitarioFOB).ToString("C"))</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-md-5">
+        <div class="data-table-wrap">
+            <div class="mod-header-stripe" style="--mod-color: var(--clr-orange);"></div>
+            <h3>
+                Gastos
+                @if (Model.PuedeAgregarGastos)
+                {
+                    <a asp-controller="GastoImportacion" asp-action="Create" asp-route-ordenId="@Model.Orden.Id" class="btn-sm">+</a>
+                }
+            </h3>
+            <table>
+                <thead><tr><th>Gasto</th><th>Monto</th></tr></thead>
+                <tbody>
+                    @foreach (var item in Model.Gastos)
+                    {
+                        <tr><td>@item.Tipo</td><td>@item.Monto.ToString("C")</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
