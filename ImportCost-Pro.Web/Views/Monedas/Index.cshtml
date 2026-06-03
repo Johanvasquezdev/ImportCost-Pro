@@ -1,0 +1,49 @@
+@model MonedaListViewModel
+@{
+    ViewData["Title"] = "Monedas";
+}
+
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>Gestión de Monedas</h1>
+        <p>Moneda local actual: <strong>@Model.MonedaLocalNombre</strong></p>
+    </div>
+    <a asp-action="Create" class="btn-primary-mod" style="--mod-color: var(--clr-purple);">
+        <i class="bi bi-plus-lg"></i> Nueva Moneda
+    </a>
+</div>
+
+<div class="data-table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Código</th>
+                <th>Símbolo</th>
+                <th>Local</th>
+                <th>Estado</th>
+                <th class="text-end">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Monedas)
+            {
+                <tr>
+                    <td>@item.Nombre</td>
+                    <td>@item.CodigoISO</td>
+                    <td>@item.Simbolo</td>
+                    <td>@(item.EsMonedaLocal ? "Si" : "No")</td>
+                    <td>
+                        <span class="@(item.Activo ? "badge-activo" : "badge-inactivo")">
+                            @(item.Activo ? "Activo" : "Inactivo")
+                        </span>
+                    </td>
+                    <td class="table-actions">
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn-action" style="background: var(--clr-blue-lt);">Editar</a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn-delete">Eliminar</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

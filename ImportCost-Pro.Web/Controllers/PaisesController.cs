@@ -64,6 +64,28 @@ public class PaisesController(IPaisService paisService) : Controller
         return View(viewModel);
     }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, PaisEditViewModel model)
+    {
+        if (id != model.PaisDto.Id) return NotFound();
+
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var resultado = await _paisService.ActualizarAsync(model.PaisDto);
+
+        if (!resultado.Success)
+        {
+            ModelState.AddModelError(string.Empty, resultado.ErrorMessage ?? "Error al actualizar el país.");
+            return View(model);
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
+
     public async Task<IActionResult> Delete(int id)
     {
         var pais = await _paisService.ObtenerPorIdAsync(id);

@@ -1,5 +1,53 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model MonedaEditViewModel
 @{
+    ViewData["Title"] = "Editar Moneda";
 }
+
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>Editar Moneda</h1>
+    </div>
+</div>
+
+<div class="form-card">
+    <div class="mod-header-stripe" style="--mod-color: var(--clr-purple);"></div>
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="MonedaDto.Id" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="mb-3">
+            <label asp-for="MonedaDto.Nombre" class="form-label-mod">Nombre</label>
+            <input asp-for="MonedaDto.Nombre" class="form-control-mod" />
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="MonedaDto.CodigoISO" class="form-label-mod">Código ISO</label>
+                <input asp-for="MonedaDto.CodigoISO" class="form-control-mod" />
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="MonedaDto.Simbolo" class="form-label-mod">Símbolo</label>
+                <input asp-for="MonedaDto.Simbolo" class="form-control-mod" />
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-check-mod">
+                <input asp-for="MonedaDto.EsMonedaLocal" type="checkbox" />
+                <span>¿Es la moneda local?</span>
+            </label>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-check-mod">
+                <input asp-for="MonedaDto.Activo" type="checkbox" />
+                <span>¿Está activa?</span>
+            </label>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary-mod" style="--mod-color: var(--clr-purple);">Guardar Cambios</button>
+            <a asp-action="Index" class="btn-secondary-mod">Cancelar</a>
+        </div>
+    </form>
+</div>

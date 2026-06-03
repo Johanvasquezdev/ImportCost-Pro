@@ -1,5 +1,41 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model PaisEditViewModel
 @{
+    ViewData["Title"] = "Editar Pais";
 }
+
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>Editar Pais</h1>
+    </div>
+</div>
+
+<div class="form-card">
+    <div class="mod-header-stripe" style="--mod-color: var(--clr-blue);"></div>
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="PaisDto.Id" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="mb-3">
+            <label asp-for="PaisDto.Nombre" class="form-label-mod">Nombre</label>
+            <input asp-for="PaisDto.Nombre" class="form-control-mod" />
+            <span asp-validation-for="PaisDto.Nombre" class="field-error"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="PaisDto.CodigoISO" class="form-label-mod">Código ISO</label>
+            <input asp-for="PaisDto.CodigoISO" class="form-control-mod" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-check-mod">
+                <input asp-for="PaisDto.Activo" type="checkbox" />
+                <span>Estado Activo</span>
+            </label>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary-mod">Guardar Cambios</button>
+            <a asp-action="Index" class="btn-secondary-mod">Cancelar</a>
+        </div>
+    </form>
+</div>

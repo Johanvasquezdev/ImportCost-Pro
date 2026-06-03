@@ -1,5 +1,35 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model TasaCambioSelectDto
 @{
+    ViewData["Title"] = "Eliminar Tasa";
 }
+
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>Eliminar Tasa</h1>
+    </div>
+</div>
+
+<div class="delete-card">
+    <div class="delete-icon" style="background: #fee2e2;"><i class="bi bi-trash"></i></div>
+    <h2>¿Confirmar eliminación?</h2>
+    <p>Esta tasa de cambio será eliminada permanentemente.</p>
+
+    <div class="delete-info">
+        <dl>
+            <dt>Paridad</dt>
+            <dd>@Model.MonedaOrigenNombre a @Model.MonedaDestinoNombre</dd>
+            <dt>Valor</dt>
+            <dd>@Model.Tasa.ToString("N4")</dd>
+            <dt>Fecha</dt>
+            <dd>@Model.FechaVigencia.ToShortDateString()</dd>
+        </dl>
+    </div>
+
+    <form asp-action="Delete" method="post">
+        <input type="hidden" asp-for="Id" />
+        <div class="form-actions" style="border-top:none; margin-top:0;">
+            <button type="submit" class="btn-danger-lg">Confirmar</button>
+            <a asp-action="Index" class="btn-secondary-mod">Cancelar</a>
+        </div>
+    </form>
+</div>
