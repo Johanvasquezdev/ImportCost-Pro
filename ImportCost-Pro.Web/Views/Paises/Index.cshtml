@@ -1,13 +1,14 @@
 ﻿@model PaisListViewModel
 @{
-    ViewData["Title"] = "Países";
+    ViewData["Title"] = "Gestión de Países";
 }
+
 <div class="page-header">
     <div class="page-header-left">
-        <h2>Gestor de Países</h2>
+        <h1>Gestor de Países</h1>
     </div>
     <a asp-action="Create" class="btn-primary-mod" style="--mod-color: var(--clr-blue);">
-        <i class="bi bi-plus-lg"></i> Nuevo País
+        <i class="bi bi-plus-lg"></i> Registrar Nuevo
     </a>
 </div>
 
@@ -21,20 +22,32 @@
             </tr>
         </thead>
         <tbody>
-            @foreach (var pais in Model.Paises)
+            @if (Model.Paises != null && Model.Paises.Any())
+            {
+                @foreach (var pais in Model.Paises)
+                {
+                    <tr>
+                        <td style="font-weight: 600;">@pais.Nombre</td>
+                        <td><span class="mono-val">@pais.CodigoISO</span></td>
+                        <td class="text-end">
+                            <div class="table-actions justify-content-end">
+                                <a asp-action="Edit" asp-route-id="@pais.Id" class="btn-action" style="background: var(--clr-blue-lt);">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@pais.Id" class="btn-delete">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+            else
             {
                 <tr>
-                    <td>@pais.Nombre</td>
-                    <td><span class="mono-val">@pais.CodigoISO</span></td>
-                    <td class="text-end">
-                        <div class="table-actions justify-content-end">
-                            <a asp-action="Edit" asp-route-id="@pais.Id" class="btn-action" style="background: var(--clr-blue-lt);">
-                                <i class="bi bi-pencil"></i>
-                            </a>
-                            <a asp-action="Delete" asp-route-id="@pais.Id" class="btn-delete">
-                                <i class="bi bi-trash"></i>
-                            </a>
-                        </div>
+                    <td colspan="3" style="text-align: center; padding: 40px; color: #64748b;">
+                        <i class="bi bi-inbox" style="font-size: 2rem; display: block; margin-bottom: 8px;"></i>
+                        No hay países registrados actualmente.
                     </td>
                 </tr>
             }

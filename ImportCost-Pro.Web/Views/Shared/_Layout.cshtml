@@ -11,91 +11,91 @@
     <link rel="stylesheet" href="~/ImportCost_Pro.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm">
-            <div class="container-fluid px-3 px-lg-4">
+    <div class="main-wrap">
+        <header>
+            <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm">
+                <div class="container-fluid px-3 px-lg-4">
 
-                <a class="navbar-brand text-primary fw-bold" asp-controller="Home" asp-action="Index">
-                    <i class="bi bi-calculator-fill me-2"></i>ImportCost Pro
-                </a>
+                    <a class="navbar-brand text-primary fw-bold" asp-controller="Home" asp-action="Index">
+                        <i class="bi bi-calculator-fill me-2"></i>ImportCost Pro
+                    </a>
 
-                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
+                    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
 
-                <div id="mainNavigation" class="navbar-collapse collapse">
-                    <ul class="navbar-nav ms-auto gap-lg-2">
+                    <div id="mainNavigation" class="navbar-collapse collapse">
+                        <ul class="navbar-nav ms-auto gap-lg-2">
 
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Home" asp-action="Index">
-                                <i class="bi bi-house-door me-1"></i> Inicio
-                            </a>
-                        </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Home" asp-action="Index">
+                                    <i class="bi bi-house-door me-1"></i> Inicio
+                                </a>
+                            </li>
 
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
-                                <i class="bi bi-globe me-1"></i> Regiones
-                            </a>
-                            <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" asp-controller="Paises" asp-action="Index" data-mod="pais"><i class="bi bi-map me-2"></i> Países</a></li>
-                                <li><a class="dropdown-item" asp-controller="Monedas" asp-action="Index" data-mod="moneda"><i class="bi bi-cash-coin me-2"></i> Monedas</a></li>
-                                <li><a class="dropdown-item" asp-controller="TasasCambio" asp-action="Index" data-mod="tasa"><i class="bi bi-graph-up-arrow me-2"></i> Tasas de Cambio</a></li>
-                            </ul>
-                        </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                                    <i class="bi bi-globe me-1"></i> Regiones
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="Paises" asp-action="Index" data-mod="pais"><i class="bi bi-map me-2"></i> Países</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Monedas" asp-action="Index" data-mod="moneda"><i class="bi bi-cash-coin me-2"></i> Monedas</a></li>
+                                    <li><a class="dropdown-item" asp-controller="TasasCambio" asp-action="Index" data-mod="tasa"><i class="bi bi-graph-up-arrow me-2"></i> Tasas de Cambio</a></li>
+                                </ul>
+                            </li>
 
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
-                                <i class="bi bi-people me-1"></i> Socios Comerciales
-                            </a>
-                            <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" asp-controller="Importadores" asp-action="Index" data-mod="importador"><i class="bi bi-building me-2"></i> Importadores</a></li>
-                                <li><a class="dropdown-item" asp-controller="Proveedores" asp-action="Index" data-mod="proveedor"><i class="bi bi-truck me-2"></i> Proveedores</a></li>
-                            </ul>
-                        </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                                    <i class="bi bi-people me-1"></i> Socios Comerciales
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="Importadores" asp-action="Index" data-mod="importador"><i class="bi bi-building me-2"></i> Importadores</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Proveedores" asp-action="Index" data-mod="proveedor"><i class="bi bi-truck me-2"></i> Proveedores</a></li>
+                                </ul>
+                            </li>
 
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
-                                <i class="bi bi-box-seam me-1"></i> Logística
-                            </a>
-                            <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" asp-controller="Productos" asp-action="Index" data-mod="producto"><i class="bi bi-boxes me-2"></i> Productos</a></li>
-                                <li><a class="dropdown-item" asp-controller="CategoriasArancelarias" asp-action="Index" data-mod="categoria"><i class="bi bi-file-earmark-text me-2"></i> Aranceles</a></li>
-                            </ul>
-                        </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                                    <i class="bi bi-box-seam me-1"></i> Logística
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="Productos" asp-action="Index" data-mod="producto"><i class="bi bi-boxes me-2"></i> Productos</a></li>
+                                    <li><a class="dropdown-item" asp-controller="CategoriasArancelarias" asp-action="Index" data-mod="categoria"><i class="bi bi-file-earmark-text me-2"></i> Aranceles</a></li>
+                                </ul>
+                            </li>
 
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
-                                <i class="bi bi-wallet2 me-1"></i> Costos
-                            </a>
-                            <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" asp-controller="GastosImportacion" asp-action="Index" data-mod="gasto"><i class="bi bi-receipt me-2"></i> Gastos</a></li>
-                                <li><a class="dropdown-item" asp-controller="ConfiguracionImpuestos" asp-action="Index" data-mod="config"><i class="bi bi-percent me-2"></i> Impuestos</a></li>
-                            </ul>
-                        </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                                    <i class="bi bi-wallet2 me-1"></i> Costos
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="GastosImportacion" asp-action="Index" data-mod="gasto"><i class="bi bi-receipt me-2"></i> Gastos</a></li>
+                                    <li><a class="dropdown-item" asp-controller="ConfiguracionImpuestos" asp-action="Index" data-mod="config"><i class="bi bi-percent me-2"></i> Impuestos</a></li>
+                                </ul>
+                            </li>
 
-                        <li class="nav-item ms-lg-2">
-                            <a class="btn btn-primary btn-sm px-3 text-white" asp-controller="Ordenes" asp-action="Create">
-                                <i class="bi bi-plus-lg me-1"></i> Nueva Orden
-                            </a>
-                        </li>
+                            <li class="nav-item ms-lg-2">
+                                <a class="btn btn-primary btn-sm px-3 text-white" asp-controller="Ordenes" asp-action="Create">
+                                    <i class="bi bi-plus-lg me-1"></i> Nueva Orden
+                                </a>
+                            </li>
 
-                    </ul>
+                        </ul>
+                    </div>
                 </div>
-            </div>
-        </nav>
-    </header>
+            </nav>
+        </header>
 
-    <div class="container-fluid px-3 px-lg-4">
-        <main role="main">
+        <div class="page-content">
             @RenderBody()
-        </main>
-    </div>
-
-    <footer class="border-top text-muted bg-white py-3">
-        <div class="container-fluid px-3 px-lg-4">
-            &copy; @DateTime.Now.Year - ImportCost Pro - Sistema de cálculo para importaciones.
         </div>
-    </footer>
+
+        <footer class="border-top text-muted bg-white py-3">
+            <div class="container-fluid px-3 px-lg-4">
+                &copy; @DateTime.Now.Year - ImportCost Pro - Sistema de cálculo para importaciones.
+            </div>
+        </footer>
+    </div>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
