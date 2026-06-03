@@ -15,13 +15,13 @@ public class PaisRepository : IPaisRepository
         _context = context;
     }
 
-    public Task<Pais?> GetByIdAsync(int id) => _context.Paises.FirstOrDefaultAsync(p => p.Id == id);
+    public Task<Pais?> GetByIdAsync(int id) => _context.Paises.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id);
 
     public async Task<IReadOnlyList<Pais>> GetAllAsync() =>
-        await _context.Paises.OrderBy(p => p.Nombre).ToListAsync();
+        await _context.Paises.OrderBy(p => p.Nombre).AsNoTracking().ToListAsync();
 
     public async Task<IReadOnlyList<Pais>> GetActiveAsync() =>
-        await _context.Paises.Where(p => p.Activo).OrderBy(p => p.Nombre).ToListAsync();
+        await _context.Paises.Where(p => p.Activo).OrderBy(p => p.Nombre).AsNoTracking().ToListAsync();
 
     public Task<bool> ExistsCodigoIsoAsync(string codigoIso, int? excludeId = null) =>
         _context.Paises.AnyAsync(p => p.CodigoISO == codigoIso && (!excludeId.HasValue || p.Id != excludeId.Value));

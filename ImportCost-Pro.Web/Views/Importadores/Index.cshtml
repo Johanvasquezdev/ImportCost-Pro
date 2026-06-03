@@ -1,5 +1,53 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model ImportadorListViewModel
 @{
+    ViewData["Title"] = "Importadores";
 }
+
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>Gestión de Importadores</h1>
+        <p>Listado de entidades registradas para importación.</p>
+    </div>
+    <a asp-action="Create" class="btn-primary-mod" style="--mod-color: var(--clr-blue-lt);">
+        <i class="bi bi-plus-lg"></i> Nuevo Importador
+    </a>
+</div>
+
+<div class="data-table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Nombre / RNC</th>
+                <th>País</th>
+                <th>Contacto</th>
+                <th>Estado</th>
+                <th class="text-end">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Importadores)
+            {
+                <tr>
+                    <td>
+                        <strong>@item.Nombre</strong><br />
+                        <small style="color: #64748b;">RNC: @item.RNC</small>
+                    </td>
+                    <td>@item.PaisNombre</td>
+                    <td>
+                        <small>Tel: @item.Telefono</small><br />
+                        <small>@item.Email</small>
+                    </td>
+                    <td>
+                        <span class="@(item.Activo ? "badge-activo" : "badge-inactivo")">
+                            @(item.Activo ? "Activo" : "Inactivo")
+                        </span>
+                    </td>
+                    <td class="table-actions">
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn-action" style="background: var(--clr-blue-lt);">Editar</a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn-delete">Eliminar</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

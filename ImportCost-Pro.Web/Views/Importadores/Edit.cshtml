@@ -1,5 +1,63 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model ImportadorEditViewModel
 @{
+    ViewData["Title"] = "Editar Importador";
 }
+
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>Editar Importador</h1>
+    </div>
+</div>
+
+<div class="form-card">
+    <div class="mod-header-stripe" style="--mod-color: var(--clr-blue-lt);"></div>
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="ImportadorDto.Id" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="ImportadorDto.Nombre" class="form-label-mod">Nombre</label>
+                <input asp-for="ImportadorDto.Nombre" class="form-control-mod" />
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="ImportadorDto.RNC" class="form-label-mod">RNC</label>
+                <input asp-for="ImportadorDto.RNC" class="form-control-mod" />
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ImportadorDto.PaisId" class="form-label-mod">País</label>
+            <select asp-for="ImportadorDto.PaisId" class="form-select-mod" asp-items="@(new SelectList(Model.Paises, "Id", "Nombre", Model.ImportadorDto.PaisId))">
+            </select>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="ImportadorDto.Telefono" class="form-label-mod">Teléfono</label>
+                <input asp-for="ImportadorDto.Telefono" class="form-control-mod" />
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="ImportadorDto.Email" class="form-label-mod">Email</label>
+                <input asp-for="ImportadorDto.Email" class="form-control-mod" type="email" />
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ImportadorDto.Direccion" class="form-label-mod">Dirección</label>
+            <textarea asp-for="ImportadorDto.Direccion" class="form-control-mod" rows="2"></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-check-mod">
+                <input asp-for="ImportadorDto.Activo" type="checkbox" />
+                <span>¿Importador activo?</span>
+            </label>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary-mod" style="--mod-color: var(--clr-blue-lt);">Guardar Cambios</button>
+            <a asp-action="Index" class="btn-secondary-mod">Cancelar</a>
+        </div>
+    </form>
+</div>

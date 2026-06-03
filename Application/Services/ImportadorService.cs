@@ -169,6 +169,7 @@ public class ImportadorService : IImportadorService
         Nombre = importador.Nombre,
         RNC = importador.RNC,
         PaisId = importador.PaisId,
+        PaisNombre = importador.Pais?.Nombre ?? string.Empty,
         Telefono = importador.Telefono,
         Email = importador.Email,
         Direccion = importador.Direccion,

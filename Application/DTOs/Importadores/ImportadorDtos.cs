@@ -7,6 +7,7 @@ public class ImportadorSelectDto
     public string Nombre { get; set; } = string.Empty;
     public string RNC { get; set; } = string.Empty;
     public int PaisId { get; set; }
+    public string PaisNombre { get; set; } = string.Empty;
     public string? Telefono { get; set; }
     public string? Email { get; set; }
     public string? Direccion { get; set; }
