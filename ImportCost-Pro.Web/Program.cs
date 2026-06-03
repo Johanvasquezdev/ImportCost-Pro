@@ -1,12 +1,15 @@
 using Application;
+using Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Configura los servicios MVC que usara la aplicacion web.
 builder.Services.AddControllersWithViews();
 
-// Registra los servicios expuestos por la capa Application.
-builder.Services.AddApplicationServices(builder.Configuration);
+// IoC application
+builder.Services.AddApplicationServices();
+// IoC persistence
+builder.Services.AddPersistenceServices(builder.Configuration);
 
 var app = builder.Build();
 

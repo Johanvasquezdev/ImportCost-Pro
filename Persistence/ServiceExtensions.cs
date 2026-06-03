@@ -10,7 +10,6 @@ namespace Persistence;
 // Centraliza el registro de dependencias de persistencia, DbContext y repositorios.
 public static class ServiceExtensions
 {
-    // Agrega al contenedor los servicios necesarios para acceder a SQL Server y repositorios.
     public static IServiceCollection AddPersistenceServices(this IServiceCollection services, IConfiguration configuration)
     {
         var provider = configuration["DatabaseProvider"] ?? "SqlServer";
