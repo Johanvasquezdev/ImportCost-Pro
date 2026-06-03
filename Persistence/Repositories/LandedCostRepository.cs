@@ -26,7 +26,7 @@ public class LandedCostRepository : ILandedCostRepository
             .FirstOrDefaultAsync(o => o.Id == ordenId);
 
     public Task<Moneda?> GetActiveLocalCurrencyAsync() =>
-        _context.Monedas.FirstOrDefaultAsync(m => m.EsMonedaLocal && m.Activa);
+        _context.Monedas.FirstOrDefaultAsync(m => m.EsMonedaLocal && m.Activo);
 
     public Task<ConfiguracionImpuestos?> GetActiveTaxConfigurationAsync() =>
         _context.ConfiguracionesImpuestos.Where(c => c.Activo).OrderBy(c => c.Id).FirstOrDefaultAsync();

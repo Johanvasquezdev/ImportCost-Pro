@@ -22,13 +22,13 @@ public class TasaCambioRepository : ITasaCambioRepository
         await _context.TasasCambio.Include(t => t.MonedaOrigen).Include(t => t.MonedaDestino).OrderByDescending(t => t.FechaVigencia).ToListAsync();
 
     public async Task<IReadOnlyList<TasaCambio>> GetActiveAsync() =>
-        await _context.TasasCambio.Include(t => t.MonedaOrigen).Include(t => t.MonedaDestino).Where(t => t.Activa).OrderByDescending(t => t.FechaVigencia).ToListAsync();
+        await _context.TasasCambio.Include(t => t.MonedaOrigen).Include(t => t.MonedaDestino).Where(t => t.Activo).OrderByDescending(t => t.FechaVigencia).ToListAsync();
 
     public Task<TasaCambio?> GetCurrentRateAsync(int monedaOrigenId, int monedaDestinoId, DateTime fecha) =>
         _context.TasasCambio
             .Include(t => t.MonedaOrigen)
             .Include(t => t.MonedaDestino)
-            .Where(t => t.MonedaOrigenId == monedaOrigenId && t.MonedaDestinoId == monedaDestinoId && t.Activa && t.FechaVigencia <= fecha)
+            .Where(t => t.MonedaOrigenId == monedaOrigenId && t.MonedaDestinoId == monedaDestinoId && t.Activo && t.FechaVigencia <= fecha)
             .OrderByDescending(t => t.FechaVigencia)
             .FirstOrDefaultAsync();
 

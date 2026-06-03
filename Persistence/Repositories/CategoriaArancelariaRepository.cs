@@ -22,7 +22,7 @@ public class CategoriaArancelariaRepository : ICategoriaArancelariaRepository
         await _context.CategoriasArancelarias.OrderBy(c => c.Nombre).ToListAsync();
 
     public async Task<IReadOnlyList<CategoriaArancelaria>> GetActiveAsync() =>
-        await _context.CategoriasArancelarias.Where(c => c.Activa).OrderBy(c => c.Nombre).ToListAsync();
+        await _context.CategoriasArancelarias.Where(c => c.Activo).OrderBy(c => c.Nombre).ToListAsync();
 
     public Task<bool> ExistsCodigoAsync(string codigo, int? excludeId = null) =>
         _context.CategoriasArancelarias.AnyAsync(c => c.Codigo == codigo && (!excludeId.HasValue || c.Id != excludeId.Value));
