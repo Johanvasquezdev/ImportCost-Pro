@@ -11,8 +11,13 @@ public class PaisesController(IPaisService paisService) : Controller
 
     public async Task<IActionResult> Index()
     {
-        var paises = await _paisService.ObtenerTodosAsync();
-        return View(paises);
+        var resultado = await _paisService.ObtenerTodosAsync();
+        var viewModel = new PaisListViewModel
+        {
+            Paises = resultado.Data.ToList()
+        };
+
+        return View(viewModel);
     }
 
     public IActionResult Create()

@@ -42,6 +42,8 @@ Thumbs.db
 Desktop.ini
 .DS_Store
 
-Persistence/Migrations/SQLSERVER/20260602043905_InitialSqlCleanMigration.cs
-Persistence/Migrations/SQLSERVER/20260602043905_InitialSqlCleanMigration.Designer.cs
+Persistence/Migrations/SqlServer/20260602043905_InitialSqlCleanMigration.cs
+Persistence/Migrations/SqlServer/20260602043905_InitialSqlCleanMigration.Designer.cs
 Persistence/Migrations/MySql/AppDbContextModelSnapshot.cs
+Persistence/Migrations/MySql/20260602062651_createwithMysql.cs
+Persistence/Migrations/MySql/20260602062651_createwithMysql.Designer.cs
