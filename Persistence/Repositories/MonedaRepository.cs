@@ -21,16 +21,16 @@ public class MonedaRepository : IMonedaRepository
         await _context.Monedas.OrderBy(m => m.Nombre).ToListAsync();
 
     public async Task<IReadOnlyList<Moneda>> GetActiveAsync() =>
-        await _context.Monedas.Where(m => m.Activa).OrderBy(m => m.Nombre).ToListAsync();
+        await _context.Monedas.Where(m => m.Activo).OrderBy(m => m.Nombre).ToListAsync();
 
     public Task<Moneda?> GetLocalCurrencyAsync() =>
-        _context.Monedas.FirstOrDefaultAsync(m => m.EsMonedaLocal && m.Activa);
+        _context.Monedas.FirstOrDefaultAsync(m => m.EsMonedaLocal && m.Activo);
 
     public Task<bool> ExistsCodigoIsoAsync(string codigoIso, int? excludeId = null) =>
         _context.Monedas.AnyAsync(m => m.CodigoISO == codigoIso && (!excludeId.HasValue || m.Id != excludeId.Value));
 
     public Task<bool> ExistsLocalCurrencyAsync(int? excludeId = null) =>
-        _context.Monedas.AnyAsync(m => m.EsMonedaLocal && m.Activa && (!excludeId.HasValue || m.Id != excludeId.Value));
+        _context.Monedas.AnyAsync(m => m.EsMonedaLocal && m.Activo && (!excludeId.HasValue || m.Id != excludeId.Value));
 
     public async Task<bool> IsInUseAsync(int id) =>
         await _context.Proveedores.AnyAsync(p => p.MonedaId == id) ||
