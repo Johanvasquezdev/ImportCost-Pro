@@ -14,7 +14,7 @@ public class PaisesController(IPaisService paisService) : Controller
         var resultado = await _paisService.ObtenerTodosAsync();
         var viewModel = new PaisListViewModel
         {
-            Paises = resultado.Data.ToList()
+            Paises = resultado.Data!.ToList()
         };
 
         return View(viewModel);

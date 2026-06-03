@@ -60,6 +60,7 @@
                                 </a>
                                 <ul class="dropdown-menu">
                                     <li><a class="dropdown-item" asp-controller="Productos" asp-action="Index" data-mod="producto"><i class="bi bi-boxes me-2"></i> Productos</a></li>
+                                    <li><a class="dropdown-item" asp-controller="OrdenesImportacion" asp-action="Index" data-mod="orden"><i class="bi bi-receipt me-2"></i> Órdenes de Importación</a></li>
                                     <li><a class="dropdown-item" asp-controller="CategoriasArancelarias" asp-action="Index" data-mod="categoria"><i class="bi bi-file-earmark-text me-2"></i> Aranceles</a></li>
                                 </ul>
                             </li>
@@ -73,13 +74,6 @@
                                     <li><a class="dropdown-item" asp-controller="ConfiguracionImpuestos" asp-action="Index" data-mod="config"><i class="bi bi-percent me-2"></i> Impuestos</a></li>
                                 </ul>
                             </li>
-
-                            <li class="nav-item ms-lg-2">
-                                <a class="btn btn-primary btn-sm px-3 text-white" asp-controller="Ordenes" asp-action="Create">
-                                    <i class="bi bi-plus-lg me-1"></i> Nueva Orden
-                                </a>
-                            </li>
-
                         </ul>
                     </div>
                 </div>

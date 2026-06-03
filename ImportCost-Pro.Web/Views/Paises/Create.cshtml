@@ -1,10 +1,16 @@
 ﻿@model PaisCreateViewModel
 @{
-    ViewData["Title"] = "Crear País";
+    ViewData["Title"] = "Crear Pais";
 }
+
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>Registrar Nuevo Pais</h1>
+    </div>
+</div>
+
 <div class="form-card">
     <div class="mod-header-stripe" style="--mod-color: var(--clr-blue);"></div>
-    <h2>Registrar Nuevo País</h2>
 
     <form asp-action="Create" method="post">
         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
@@ -23,7 +29,7 @@
 
         <div class="form-actions">
             <button type="submit" class="btn-primary-mod" style="--mod-color: var(--clr-blue);">
-                <i class="bi bi-save"></i> Guardar País
+                Guardar Pais
             </button>
             <a asp-action="Index" class="btn-secondary-mod">
                 Cancelar
