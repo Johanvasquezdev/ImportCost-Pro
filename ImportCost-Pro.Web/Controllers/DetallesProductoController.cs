@@ -41,13 +41,13 @@ public class DetallesProductoController( IDetalleProductoService detalleService,
         if (!ordenResult.Success)
         {
             TempData["Error"] = ordenResult.ErrorMessage;
-            return RedirectToAction("Detalle", "OrdenesImportacion", new { id = ordenId });
+            return RedirectToAction("Detail", "OrdenesImportacion", new { id = ordenId });
         }
 
         if (ordenResult.Data!.Estado.ToString() != "Abierta")
         {
             TempData["Error"] = "Solo se pueden agregar productos a órdenes en estado Abierta.";
-            return RedirectToAction("Detalle", "OrdenesImportacion", new { id = ordenId });
+            return RedirectToAction("Detail", "OrdenesImportacion", new { id = ordenId });
         }
 
         var productosResult = await _productoService.ObtenerActivosAsync();
@@ -83,7 +83,7 @@ public class DetallesProductoController( IDetalleProductoService detalleService,
         }
 
         TempData["Success"] = "Producto agregado a la orden exitosamente.";
-        return RedirectToAction("Detalle", "OrdenesImportacion", new { id = viewModel.OrdenId });
+        return RedirectToAction("Detail", "OrdenesImportacion", new { id = viewModel.OrdenId });
     }
 
     public async Task<IActionResult> Edit(int id, int ordenId)
@@ -92,20 +92,20 @@ public class DetallesProductoController( IDetalleProductoService detalleService,
         if (!ordenResult.Success)
         {
             TempData["Error"] = ordenResult.ErrorMessage;
-            return RedirectToAction("Detalle", "OrdenesImportacion", new { id = ordenId });
+            return RedirectToAction("Detail", "OrdenesImportacion", new { id = ordenId });
         }
 
         if (ordenResult.Data!.Estado.ToString() != "Abierta")
         {
             TempData["Error"] = "No se puede editar un producto en una orden que no está abierta.";
-            return RedirectToAction("Detalle", "OrdenesImportacion", new { id = ordenId });
+            return RedirectToAction("Detail", "OrdenesImportacion", new { id = ordenId });
         }
 
         var result = await _detalleService.ObtenerPorIdAsync(id);
         if (!result.Success)
         {
             TempData["Error"] = result.ErrorMessage;
-            return RedirectToAction("Detalle", "OrdenesImportacion", new { id = ordenId });
+            return RedirectToAction("Detail", "OrdenesImportacion", new { id = ordenId });
         }
 
         var detalle = result.Data!;
@@ -140,7 +140,7 @@ public class DetallesProductoController( IDetalleProductoService detalleService,
         }
 
         TempData["Success"] = "Producto actualizado exitosamente.";
-        return RedirectToAction("Detalle", "OrdenesImportacion", new { id = viewModel.OrdenId });
+        return RedirectToAction("Detail", "OrdenesImportacion", new { id = viewModel.OrdenId });
     }
 
     public async Task<IActionResult> Delete(int id, int ordenId)
@@ -149,7 +149,7 @@ public class DetallesProductoController( IDetalleProductoService detalleService,
         if (!result.Success)
         {
             TempData["Error"] = result.ErrorMessage;
-            return RedirectToAction("Detalle", "OrdenesImportacion", new { id = ordenId });
+            return RedirectToAction("Detail", "OrdenesImportacion", new { id = ordenId });
         }
 
         ViewBag.OrdenId = ordenId;
@@ -168,6 +168,6 @@ public class DetallesProductoController( IDetalleProductoService detalleService,
         }
 
         TempData["Success"] = "Producto eliminado de la orden exitosamente.";
-        return RedirectToAction("Detalle", "OrdenesImportacion", new { id = ordenId });
+        return RedirectToAction("Detail", "OrdenesImportacion", new { id = ordenId });
     }
 }

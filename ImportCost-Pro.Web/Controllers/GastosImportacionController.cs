@@ -42,13 +42,13 @@ public class GastosImportacionController( IGastoImportacionService gastoService,
         if (!ordenResult.Success)
         {
             TempData["Error"] = ordenResult.ErrorMessage;
-            return RedirectToAction("Detalle", "OrdenesImportacion", new { id = ordenId });
+            return RedirectToAction("Detail", "OrdenesImportacion", new { id = ordenId });
         }
 
         if (ordenResult.Data!.Estado.ToString() != "Abierta")
         {
             TempData["Error"] = "Solo se pueden registrar gastos en órdenes en estado Abierta.";
-            return RedirectToAction("Detalle", "OrdenesImportacion", new { id = ordenId });
+            return RedirectToAction("Detail", "OrdenesImportacion", new { id = ordenId });
         }
 
         var monedasResult = await _monedaService.ObtenerActivas();
@@ -85,7 +85,7 @@ public class GastosImportacionController( IGastoImportacionService gastoService,
         }
 
         TempData["Success"] = "Gasto registrado exitosamente.";
-        return RedirectToAction("Detalle", "OrdenesImportacion", new { id = viewModel.OrdenId });
+        return RedirectToAction("Detail", "OrdenesImportacion", new { id = viewModel.OrdenId });
     }
 
     public async Task<IActionResult> Edit(int id, int ordenId)
@@ -94,20 +94,20 @@ public class GastosImportacionController( IGastoImportacionService gastoService,
         if (!ordenResult.Success)
         {
             TempData["Error"] = ordenResult.ErrorMessage;
-            return RedirectToAction("Detalle", "OrdenesImportacion", new { id = ordenId });
+            return RedirectToAction("Detail", "OrdenesImportacion", new { id = ordenId });
         }
 
         if (ordenResult.Data!.Estado.ToString() != "Abierta")
         {
             TempData["Error"] = "No se puede editar un gasto de una orden que no está abierta.";
-            return RedirectToAction("Detalle", "OrdenesImportacion", new { id = ordenId });
+            return RedirectToAction("Detail", "OrdenesImportacion", new { id = ordenId });
         }
 
         var result = await _gastoService.ObtenerPorIdAsync(id);
         if (!result.Success || result.Data == null)
         {
             TempData["Error"] = result.ErrorMessage ?? "No se encontró el gasto solicitado.";
-            return RedirectToAction("Detalle", "OrdenesImportacion", new { id = ordenId });
+            return RedirectToAction("Detail", "OrdenesImportacion", new { id = ordenId });
         }
 
         var gasto = result.Data;
@@ -153,7 +153,7 @@ public class GastosImportacionController( IGastoImportacionService gastoService,
         }
 
         TempData["Success"] = "Gasto actualizado exitosamente.";
-        return RedirectToAction("Detalle", "OrdenesImportacion", new { id = viewModel.OrdenId });
+        return RedirectToAction("Detail", "OrdenesImportacion", new { id = viewModel.OrdenId });
     }
 
     public async Task<IActionResult> Delete(int id, int ordenId)
@@ -162,7 +162,7 @@ public class GastosImportacionController( IGastoImportacionService gastoService,
         if (!result.Success || result.Data == null)
         {
             TempData["Error"] = result.ErrorMessage ?? "No se encontró el gasto.";
-            return RedirectToAction("Detalle", "OrdenesImportacion", new { id = ordenId });
+            return RedirectToAction("Detail", "OrdenesImportacion", new { id = ordenId });
         }
 
         ViewBag.OrdenId = ordenId;
@@ -181,6 +181,6 @@ public class GastosImportacionController( IGastoImportacionService gastoService,
         }
 
         TempData["Success"] = "Gasto eliminado exitosamente.";
-        return RedirectToAction("Detalle", "OrdenesImportacion", new { id = ordenId });
+        return RedirectToAction("Detail", "OrdenesImportacion", new { id = ordenId });
     }
 }
