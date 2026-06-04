@@ -18,16 +18,19 @@
         <div class="mb-3">
             <label asp-for="MonedaDto.Nombre" class="form-label-mod">Nombre</label>
             <input asp-for="MonedaDto.Nombre" class="form-control-mod" />
+            <span asp-validation-for="MonedaDto.Nombre" class="field-error"></span>
         </div>
 
         <div class="row">
             <div class="col-md-6 mb-3">
                 <label asp-for="MonedaDto.CodigoISO" class="form-label-mod">Código ISO</label>
                 <input asp-for="MonedaDto.CodigoISO" class="form-control-mod" />
+                <span asp-validation-for="MonedaDto.CodigoISO" class="field-error"></span>
             </div>
             <div class="col-md-6 mb-3">
                 <label asp-for="MonedaDto.Simbolo" class="form-label-mod">Símbolo</label>
                 <input asp-for="MonedaDto.Simbolo" class="form-control-mod" />
+                <span asp-validation-for="MonedaDto.Simbolo" class="field-error"></span>
             </div>
         </div>
 

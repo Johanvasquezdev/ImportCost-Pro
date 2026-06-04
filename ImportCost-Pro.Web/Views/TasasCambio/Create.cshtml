@@ -17,16 +17,14 @@
         <div class="row">
             <div class="col-md-6 mb-3">
                 <label asp-for="TasaDto.MonedaOrigenId" class="form-label-mod">Moneda Origen</label>
-                <select asp-for="TasaDto.MonedaOrigenId" class="form-select-mod"
-                        asp-items="@(new SelectList(Model.Monedas, "Id", "Nombre"))" required>
+                <select asp-for="TasaDto.MonedaOrigenId" class="form-select-mod" asp-items="@(new SelectList(Model.Monedas, "Id", "Nombre"))" required>
                     <option value="">-- Seleccione --</option>
                 </select>
                 <span asp-validation-for="TasaDto.MonedaOrigenId" class="field-error"></span>
             </div>
             <div class="col-md-6 mb-3">
                 <label asp-for="TasaDto.MonedaDestinoId" class="form-label-mod">Moneda Destino</label>
-                <select asp-for="TasaDto.MonedaDestinoId" class="form-select-mod"
-                        asp-items="@(new SelectList(Model.Monedas, "Id", "Nombre"))" required>
+                <select asp-for="TasaDto.MonedaDestinoId" class="form-select-mod" asp-items="@(new SelectList(Model.Monedas, "Id", "Nombre"))" required>
                     <option value="">-- Seleccione --</option>
                 </select>
                 <span asp-validation-for="TasaDto.MonedaDestinoId" class="field-error"></span>

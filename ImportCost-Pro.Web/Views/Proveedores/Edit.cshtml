@@ -18,6 +18,7 @@
         <div class="mb-3">
             <label asp-for="ProveedorDto.Nombre" class="form-label-mod">Nombre del Proveedor</label>
             <input asp-for="ProveedorDto.Nombre" class="form-control-mod" />
+            <span asp-validation-for="ProveedorDto.Nombre" class="field-error"></span>
         </div>
 
         <div class="row">
@@ -25,11 +26,13 @@
                 <label asp-for="ProveedorDto.PaisId" class="form-label-mod">País</label>
                 <select asp-for="ProveedorDto.PaisId" class="form-select-mod" asp-items="@(new SelectList(Model.Paises, "Id", "Nombre", Model.ProveedorDto.PaisId))">
                 </select>
+                <span asp-validation-for="ProveedorDto.PaisId" class="field-error"></span>
             </div>
             <div class="col-md-6 mb-3">
                 <label asp-for="ProveedorDto.MonedaId" class="form-label-mod">Moneda</label>
                 <select asp-for="ProveedorDto.MonedaId" class="form-select-mod" asp-items="@(new SelectList(Model.Monedas, "Id", "Nombre", Model.ProveedorDto.MonedaId))">
                 </select>
+                <span asp-validation-for="ProveedorDto.MonedaId" class="field-error"></span>
             </div>
         </div>
 
@@ -37,16 +40,19 @@
             <div class="col-md-6 mb-3">
                 <label asp-for="ProveedorDto.Contacto" class="form-label-mod">Contacto</label>
                 <input asp-for="ProveedorDto.Contacto" class="form-control-mod" />
+                <span asp-validation-for="ProveedorDto.Contacto" class="field-error"></span>
             </div>
             <div class="col-md-6 mb-3">
                 <label asp-for="ProveedorDto.Telefono" class="form-label-mod">Teléfono</label>
                 <input asp-for="ProveedorDto.Telefono" class="form-control-mod" />
+                <span asp-validation-for="ProveedorDto.Telefono" class="field-error"></span>
             </div>
         </div>
 
         <div class="mb-3">
             <label asp-for="ProveedorDto.Email" class="form-label-mod">Email</label>
             <input asp-for="ProveedorDto.Email" class="form-control-mod" type="email" />
+            <span asp-validation-for="ProveedorDto.Email" class="field-error"></span>
         </div>
 
         <div class="mb-3">

@@ -19,10 +19,12 @@
             <div class="col-md-6 mb-3">
                 <label asp-for="ImportadorDto.Nombre" class="form-label-mod">Nombre</label>
                 <input asp-for="ImportadorDto.Nombre" class="form-control-mod" />
+                <span asp-validation-for="ImportadorDto.Nombre" class="field-error"></span>
             </div>
             <div class="col-md-6 mb-3">
                 <label asp-for="ImportadorDto.RNC" class="form-label-mod">RNC</label>
                 <input asp-for="ImportadorDto.RNC" class="form-control-mod" />
+                <span asp-validation-for="ImportadorDto.RNC" class="field-error"></span>
             </div>
         </div>
 
@@ -36,16 +38,19 @@
             <div class="col-md-6 mb-3">
                 <label asp-for="ImportadorDto.Telefono" class="form-label-mod">Teléfono</label>
                 <input asp-for="ImportadorDto.Telefono" class="form-control-mod" />
+                <span asp-validation-for="ImportadorDto.Telefono" class="field-error"></span>
             </div>
             <div class="col-md-6 mb-3">
                 <label asp-for="ImportadorDto.Email" class="form-label-mod">Email</label>
                 <input asp-for="ImportadorDto.Email" class="form-control-mod" type="email" />
+                <span asp-validation-for="ImportadorDto.Email" class="field-error"></span>
             </div>
         </div>
 
         <div class="mb-3">
             <label asp-for="ImportadorDto.Direccion" class="form-label-mod">Dirección</label>
             <textarea asp-for="ImportadorDto.Direccion" class="form-control-mod" rows="2"></textarea>
+            <span asp-validation-for="ImportadorDto.Direccion" class="field-error"></span>
         </div>
 
         <div class="mb-3">
