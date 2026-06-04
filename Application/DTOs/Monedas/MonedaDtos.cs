@@ -10,7 +10,7 @@ public class MonedaSelectDto
     public bool Activa { get; set; }
     public bool Activo { get => Activa; set => Activa = value; }
     public string EstadoTexto => Activa ? "Activa" : "Inactiva";
-    public string EsLocalTexto => EsMonedaLocal ? "SÃ­" : "No";
+    public string EsLocalTexto => EsMonedaLocal ? "Sí" : "No";
 }
 
 public class MonedaCreateDto
