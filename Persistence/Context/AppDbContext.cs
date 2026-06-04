@@ -36,12 +36,10 @@ public class AppDbContext : DbContext
         if (dbProvider.Contains("MySql"))
         {
             ConfiguracionMysql(modelBuilder);
-            modelBuilder.HasDefaultSchema("ImportCostProMysql");
         }
         else if (dbProvider.Contains("SqlServer"))
         {
             ConfiguracionSqlServer(modelBuilder);
-            modelBuilder.HasDefaultSchema("ImportCostProSqlServer");
         }
     }
 
