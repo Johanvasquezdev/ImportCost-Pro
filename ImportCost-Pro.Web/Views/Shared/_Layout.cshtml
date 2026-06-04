@@ -80,6 +80,12 @@
         </header>
 
         <div class="page-content">
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert-mod alert-danger-mod" style="margin-bottom: 20px; padding: 15px; border: 1px solid var(--clr-red); border-radius: 4px; background: #fff5f5;">
+                    <i class="bi bi-exclamation-triangle"></i> @TempData["Error"]
+                </div>
+            }
             @RenderBody()
         </div>
 

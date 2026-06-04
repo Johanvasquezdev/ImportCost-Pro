@@ -180,44 +180,35 @@ public class OrdenesImportacionController( IOrdenImportacionService ordenService
 
     public async Task<IActionResult> Calculate(int id)
     {
-        var result = await _ordenService.ObtenerPorIdAsync(id);
+        var result = await _landedCostService.CalcularAsync(id);
         var datos = result.Data!;
         if (!result.Success)
         {
             TempData["Error"] = result.ErrorMessage;
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Detail), new { id });
         }
-
-        if (datos.Estado.ToString() != "Abierta")
+        var ordenResult = await _ordenService.ObtenerPorIdAsync(id);
+        var orden = ordenResult.Data!;
+        if (orden.Estado.ToString() != "Abierta")
         {
             TempData["Error"] = "La orden no puede ser calculada en su estado actual.";
             return RedirectToAction(nameof(Detail), new { id });
         }
-
-        return View(result.Data);
+        return View("Calculate", result.Data);
     }
 
     [HttpPost, ActionName("Calculate")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> CalculateConfirmed(int id)
     {
-        var ordenResult = await _ordenService.ObtenerPorIdAsync(id);
-        if (!ordenResult.Success || ordenResult.Data!.Estado.ToString() != "Abierta")
-        {
-            TempData["Error"] = "La orden no puede ser calculada en su estado actual.";
-            return RedirectToAction(nameof(Detail), new { id });
-        }
-        var result = await _landedCostService.CalcularAsync(id);
-
+        var result = await _landedCostService.GuardarCalculoOficialAsync(id);
         if (!result.Success)
         {
-            TempData["Error"] = result.ErrorMessage ?? "Ocurrió un error al calcular los costos.";
-        }
-        else
-        {
-            TempData["Success"] = "Cálculo realizado exitosamente.";
+            TempData["Error"] = result.ErrorMessage;
+            return RedirectToAction(nameof(Detail), new { id });
         }
 
+        TempData["Success"] = "Calculo oficial guardado.";
         return RedirectToAction(nameof(Detail), new { id });
     }
 
