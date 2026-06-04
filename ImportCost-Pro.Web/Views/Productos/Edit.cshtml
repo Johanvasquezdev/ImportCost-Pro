@@ -30,8 +30,9 @@
 
         <div class="mb-3">
             <label asp-for="ProductoDto.CategoriaArancelariaId" class="form-label-mod">Categoría Arancelaria</label>
-            <select asp-for="ProductoDto.CategoriaArancelariaId" class="form-select-mod"
-                    asp-items="@(new SelectList(Model.CategoriasArancelarias, "Id", "Nombre", Model.ProductoDto.CategoriaArancelariaId))" disabled="@(!Model.PuedeCambiarCategoria)">
+            <input type="hidden" asp-for="ProductoDto.CategoriaArancelariaId" />
+            <select asp-for="ProductoDto.CategoriaArancelariaId" class="form-select-mod" asp-items="@(new SelectList(Model.CategoriasArancelarias, "Id", "Nombre", Model.ProductoDto.CategoriaArancelariaId))" 
+                    disabled="@(!Model.PuedeCambiarCategoria)">
             </select>
             @if (!Model.PuedeCambiarCategoria)
             {
@@ -63,6 +64,13 @@
         </div>
 
         <div class="mb-3">
+            <label class="form-label-mod">Unidad de Medida</label>
+            <input type="text" class="form-control-mod" value="@Model.ProductoDto.UnidadMedida.ToString()" readonly />
+
+            <input type="hidden" asp-for="ProductoDto.UnidadMedida" />
+        </div>
+
+        <div class="mb-3">
             <label class="form-check-mod">
                 <input asp-for="ProductoDto.Activo" type="checkbox" />
                 <span>¿Producto activo?</span>
@@ -75,3 +83,7 @@
         </div>
     </form>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

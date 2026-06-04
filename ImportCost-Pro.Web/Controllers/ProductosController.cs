@@ -134,7 +134,6 @@ public class ProductosController( IProductoService productoService, ICategoriaAr
         return RedirectToAction(nameof(Index));
     }
 
-
     public async Task<IActionResult> Delete(int id)
     {
         var result = await _productoService.ObtenerPorIdAsync(id);
