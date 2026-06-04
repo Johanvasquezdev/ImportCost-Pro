@@ -14,4 +14,5 @@ public interface IMonedaService
     Task<ServiceResult<IEnumerable<MonedaSelectDto>>> ObtenerActivasAsync();
     Task<ServiceResult<IEnumerable<MonedaSelectDto>>> ObtenerTodas();
     Task<ServiceResult<MonedaSelectDto>> ObtenerMonedaLocalAsync();
+    Task<bool> TieneOrdenesAsociadasAsync(int id);
 }

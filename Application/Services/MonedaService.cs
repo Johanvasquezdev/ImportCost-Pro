@@ -158,4 +158,9 @@ public class MonedaService : IMonedaService
         EsMonedaLocal = moneda.EsMonedaLocal,
         Activa = moneda.Activa
     };
+
+    public async Task<bool> TieneOrdenesAsociadasAsync(int id)
+    {
+        return await _repository.IsInUseAsync(id);
+    }
 }

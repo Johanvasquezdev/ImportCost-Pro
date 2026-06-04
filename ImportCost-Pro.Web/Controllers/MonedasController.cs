@@ -99,6 +99,12 @@ public class MonedasController(IMonedaService monedaService) : Controller
     }
     public async Task<IActionResult> Delete(int id)
     {
+        if (await _monedaService.TieneOrdenesAsociadasAsync(id))
+        {
+            TempData["Error"] = "No se puede eliminar esta moneda porque está siendo usada en órdenes existentes.";
+            return RedirectToAction(nameof(Index));
+        }
+
         var result = await _monedaService.ObtenerPorIdAsync(id);
         if (!result.Success)
         {
@@ -112,6 +118,11 @@ public class MonedasController(IMonedaService monedaService) : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
+        if (await _monedaService.TieneOrdenesAsociadasAsync(id))
+        {
+            TempData["Error"] = "Operación bloqueada: Moneda en uso.";
+            return RedirectToAction(nameof(Index));
+        }
         var result = await _monedaService.EliminarAsync(id);
         if (!result.Success)
         {

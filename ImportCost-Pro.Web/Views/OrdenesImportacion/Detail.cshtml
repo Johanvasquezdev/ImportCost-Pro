@@ -7,7 +7,7 @@
         <p>Estado: <span class="badge-estado state-@Model.Orden.Estado.ToString().ToLower()">@Model.Orden.Estado</span> | Importador: @Model.Orden.ImportadorNombre</p>
     </div>
     <div class="page-actions">
-        <a asp-action="OrdenesImportacion" class="btn-secondary-mod" style="margin-right: 15px;">
+        <a asp-action="Index" class="btn-secondary-mod" style="margin-right: 15px;">
             <i class="bi bi-arrow-left"></i> Volver al Listado
         </a>
         @if (Model.PuedeCalcular) { <a asp-action="Calculate" asp-route-id="@Model.Orden.Id" class="btn-action" style="background: var(--clr-purple);">Calcular</a> }

@@ -108,28 +108,35 @@ public class CategoriasArancelariasController(ICategoriaArancelariaService categ
 
     public async Task<IActionResult> Delete(int id)
     {
+        if (await _categoriaService.TieneProductosAsync(id))
+        {
+            TempData["Error"] = "No se puede eliminar esta categoria arancelaria porque está asociada a productos.";
+            return RedirectToAction(nameof(Index));
+        }
+
         var result = await _categoriaService.ObtenerPorIdAsync(id);
+
         if (!result.Success)
         {
             TempData["Error"] = result.ErrorMessage;
             return RedirectToAction(nameof(Index));
         }
 
-        return View(result.Data!);
+        return View(result.Data);
     }
 
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        var result = await _categoriaService.EliminarAsync(id);
-        if (!result.Success)
+        if (await _categoriaService.TieneProductosAsync(id))
         {
-            TempData["Error"] = result.ErrorMessage;
-            return RedirectToAction(nameof(Delete), new { id });
+            TempData["Error"] = "Operacion bloqueada: La categoria sigue en uso.";
+            return RedirectToAction(nameof(Index));
         }
 
-        TempData["Success"] = "Categoría arancelaria eliminada exitosamente.";
+        await _categoriaService.EliminarAsync(id);
+        TempData["Success"] = "Eliminado correctamente.";
         return RedirectToAction(nameof(Index));
     }
 }

@@ -12,4 +12,5 @@ public interface IPaisService
     Task<ServiceResult<PaisSelectDto>> ObtenerPorIdAsync(int id);
     Task<ServiceResult<IEnumerable<PaisSelectDto>>> ObtenerActivosAsync();
     Task<ServiceResult<IEnumerable<PaisSelectDto>>> ObtenerTodosAsync();
+    Task<bool> TieneOrdenesAsociadasAsync(int id);
 }

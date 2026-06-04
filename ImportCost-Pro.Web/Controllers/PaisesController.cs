@@ -88,6 +88,12 @@ public class PaisesController(IPaisService paisService) : Controller
 
     public async Task<IActionResult> Delete(int id)
     {
+        if (await _paisService.TieneOrdenesAsociadasAsync(id))
+        {
+            TempData["Error"] = "No se puede eliminar este pais porque esta siendo usado en ordenes existentes.";
+            return RedirectToAction(nameof(Index));
+        }
+
         var pais = await _paisService.ObtenerPorIdAsync(id);
         var paises = pais.Data!;
         if (pais == null || pais.Data == null) return NotFound();
@@ -107,8 +113,13 @@ public class PaisesController(IPaisService paisService) : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        var resultado = await _paisService.EliminarAsync(id);
+        if (await _paisService.TieneOrdenesAsociadasAsync(id))
+        {
+            TempData["Error"] = "No se puede eliminar este pais porque esta siendo usado en ordenes existentes.";
+            return RedirectToAction(nameof(Index));
+        }
 
+        var resultado = await _paisService.EliminarAsync(id);
         if (!resultado.Success)
         {
             var pais = await _paisService.ObtenerPorIdAsync(id);

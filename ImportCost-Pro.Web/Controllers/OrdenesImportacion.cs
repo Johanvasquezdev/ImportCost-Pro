@@ -164,18 +164,38 @@ public class OrdenesImportacionController( IOrdenImportacionService ordenService
 
     public async Task<IActionResult> Delete(int id)
     {
+        if (await _ordenService.TieneProductosAsync(id))
+        {
+            TempData["Error"] = "No se puede eliminar una orden con productos asociados.";
+            return RedirectToAction(nameof(Index));
+        }
         var result = await _ordenService.ObtenerPorIdAsync(id);
         if (!result.Success)
         {
             TempData["Error"] = result.ErrorMessage;
             return RedirectToAction(nameof(Index));
         }
+        return View(result.Data);
+    }
+
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
         if (await _ordenService.TieneProductosAsync(id))
         {
-            TempData["Error"] = "No se puede eliminar una orden con productos.";
-            return RedirectToAction(nameof(Detail), new { id });
+            TempData["Error"] = "Operación bloqueada: Orden con productos asociados.";
+            return RedirectToAction(nameof(Index));
         }
-        return View(result.Data);
+        var result = await _ordenService.EliminarAsync(id);
+        if (!result.Success)
+        {
+            TempData["Error"] = result.ErrorMessage;
+            return RedirectToAction(nameof(Delete), new { id });
+        }
+
+        TempData["Success"] = "Orden de importación eliminada exitosamente.";
+        return RedirectToAction(nameof(Index));
     }
 
     public async Task<IActionResult> Calculate(int id)
@@ -210,21 +230,6 @@ public class OrdenesImportacionController( IOrdenImportacionService ordenService
 
         TempData["Success"] = "Calculo oficial guardado.";
         return RedirectToAction(nameof(Detail), new { id });
-    }
-
-    [HttpPost, ActionName("Delete")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int id)
-    {
-        var result = await _ordenService.EliminarAsync(id);
-        if (!result.Success)
-        {
-            TempData["Error"] = result.ErrorMessage;
-            return RedirectToAction(nameof(Delete), new { id });
-        }
-
-        TempData["Success"] = "Orden de importación eliminada exitosamente.";
-        return RedirectToAction(nameof(Index));
     }
 
     public async Task<IActionResult> Cancelled(int id)

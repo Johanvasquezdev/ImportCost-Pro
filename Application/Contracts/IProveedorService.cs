@@ -12,4 +12,5 @@ public interface IProveedorService
     Task<ServiceResult<ProveedorSelectDto>> ObtenerPorIdAsync(int id);
     Task<ServiceResult<IEnumerable<ProveedorSelectDto>>> ObtenerActivosAsync();
     Task<ServiceResult<IEnumerable<ProveedorSelectDto>>> ObtenerTodosAsync();
+    Task<bool> TieneOrdenesAsociadasAsync(int id);
 }

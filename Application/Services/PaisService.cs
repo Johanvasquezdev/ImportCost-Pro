@@ -125,4 +125,9 @@ public class PaisService : IPaisService
         CodigoISO = pais.CodigoISO,
         Activo = pais.Activo
     };
+
+    public async Task<bool> TieneOrdenesAsociadasAsync(int id)
+    {
+        return await _repository.IsInUseAsync(id);
+    }
 }

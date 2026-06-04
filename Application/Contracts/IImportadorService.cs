@@ -12,4 +12,5 @@ public interface IImportadorService
     Task<ServiceResult<ImportadorSelectDto>> ObtenerPorIdAsync(int id);
     Task<ServiceResult<IEnumerable<ImportadorSelectDto>>> ObtenerActivosAsync();
     Task<ServiceResult<IEnumerable<ImportadorSelectDto>>> ObtenerTodosAsync();
+    Task<bool> TieneOrdenesAsociadasAsync(int id);
 }

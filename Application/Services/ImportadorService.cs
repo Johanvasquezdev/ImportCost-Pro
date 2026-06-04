@@ -175,4 +175,9 @@ public class ImportadorService : IImportadorService
         Direccion = importador.Direccion,
         Activo = importador.Activo
     };
+
+    public async Task<bool> TieneOrdenesAsociadasAsync(int id)
+    {
+        return await _repository.HasOrdersAsync(id);
+    }
 }

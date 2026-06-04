@@ -142,6 +142,12 @@ public class ProveedoresController(IProveedorService proveedorService, IPaisServ
 
     public async Task<IActionResult> Delete(int id)
     {
+        if (await _proveedorService.TieneOrdenesAsociadasAsync(id))
+        {
+            TempData["Error"] = "No se puede eliminar este proveedor, esta siendo usado en ordenes existentes.";
+            return RedirectToAction(nameof(Index));
+        }
+
         var result = await _proveedorService.ObtenerPorIdAsync(id);
         if (!result.Success)
         {
@@ -156,6 +162,12 @@ public class ProveedoresController(IProveedorService proveedorService, IPaisServ
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
+        if (await _proveedorService.TieneOrdenesAsociadasAsync(id))
+        {
+            TempData["Error"] = "Operación bloqueada: este proveedor tiene una orden activa.";
+            return RedirectToAction(nameof(Index));
+        }
+
         var result = await _proveedorService.EliminarAsync(id);
         if (!result.Success)
         {

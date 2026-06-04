@@ -121,6 +121,12 @@ public class ImportadoresController(IImportadorService importadorService, IPaisS
 
     public async Task<IActionResult> Delete(int id)
     {
+        if (await _importadorService.TieneOrdenesAsociadasAsync(id))
+        {
+            TempData["Error"] = "No se puede eliminar este importador porque tiene órdenes de importación asociadas.";
+            return RedirectToAction(nameof(Index));
+        }
+
         var result = await _importadorService.ObtenerPorIdAsync(id);
         if (!result.Success)
         {
@@ -135,6 +141,12 @@ public class ImportadoresController(IImportadorService importadorService, IPaisS
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
+        if (await _importadorService.TieneOrdenesAsociadasAsync(id))
+        {
+            TempData["Error"] = "Operacion bloqueada: El importador esta siendo utilizado en ordenes existentes.";
+            return RedirectToAction(nameof(Index));
+        }
+
         var result = await _importadorService.EliminarAsync(id);
         if (!result.Success)
         {
