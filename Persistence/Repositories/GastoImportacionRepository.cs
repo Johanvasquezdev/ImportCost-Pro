@@ -36,4 +36,8 @@ public class GastoImportacionRepository : IGastoImportacionRepository
 
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) =>
         _context.SaveChangesAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<GastoImportacion>> GetAllAsync() =>
+    await _context.GastosImportacion.Include(g => g.OrdenImportacion).Include(g => g.Moneda)
+        .AsNoTracking().OrderByDescending(g => g.Fecha).ToListAsync();
 }

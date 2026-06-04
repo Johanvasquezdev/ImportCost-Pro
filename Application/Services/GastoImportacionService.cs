@@ -187,6 +187,21 @@ public class GastoImportacionService : IGastoImportacionService
         MonedaNombre = gasto.Moneda?.Nombre ?? string.Empty,
         Monto = gasto.Monto,
         Fecha = gasto.Fecha,
-        MetodoDistribucion = gasto.MetodoDistribucion
+        MetodoDistribucion = gasto.MetodoDistribucion,
+        OrdenId = gasto.OrdenImportacionId,
+        OrdenNumero = gasto.OrdenImportacion?.NumeroOrden ?? string.Empty,
     };
+
+    public async Task<ServiceResult<IEnumerable<GastoImportacionSelectDto>>> ObtenerTodosAsync()
+    {
+        try
+        {
+            var gastos = await _repository.GetAllAsync();
+            return ServiceResult<IEnumerable<GastoImportacionSelectDto>>.Ok(gastos.Select(MapToDto));
+        }
+        catch (Exception)
+        {
+            return ServiceResult<IEnumerable<GastoImportacionSelectDto>>.Fail("Error al obtener los gastos.");
+        }
+    }
 }

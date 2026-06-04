@@ -18,27 +18,31 @@
             <div class="col-md-6 mb-3">
                 <label asp-for="TasaDto.MonedaOrigenId" class="form-label-mod">Moneda Origen</label>
                 <select asp-for="TasaDto.MonedaOrigenId" class="form-select-mod"
-                        asp-items="@(new SelectList(Model.Monedas, "Id", "Nombre"))">
+                        asp-items="@(new SelectList(Model.Monedas, "Id", "Nombre"))" required>
                     <option value="">-- Seleccione --</option>
                 </select>
+                <span asp-validation-for="TasaDto.MonedaOrigenId" class="field-error"></span>
             </div>
             <div class="col-md-6 mb-3">
                 <label asp-for="TasaDto.MonedaDestinoId" class="form-label-mod">Moneda Destino</label>
                 <select asp-for="TasaDto.MonedaDestinoId" class="form-select-mod"
-                        asp-items="@(new SelectList(Model.Monedas, "Id", "Nombre"))">
+                        asp-items="@(new SelectList(Model.Monedas, "Id", "Nombre"))" required>
                     <option value="">-- Seleccione --</option>
                 </select>
+                <span asp-validation-for="TasaDto.MonedaDestinoId" class="field-error"></span>
             </div>
         </div>
 
         <div class="row">
             <div class="col-md-6 mb-3">
                 <label asp-for="TasaDto.Tasa" class="form-label-mod">Valor de la Tasa</label>
-                <input asp-for="TasaDto.Tasa" class="form-control-mod" type="number" step="0.0001" />
+                <input asp-for="TasaDto.Tasa" class="form-control-mod" type="number" step="0.0001" min="0.0001" required />
+                <span asp-validation-for="TasaDto.Tasa" class="field-error"></span>
             </div>
             <div class="col-md-6 mb-3">
                 <label asp-for="TasaDto.FechaVigencia" class="form-label-mod">Fecha Vigencia</label>
-                <input asp-for="TasaDto.FechaVigencia" class="form-control-mod" type="date" />
+                <input asp-for="TasaDto.FechaVigencia" class="form-control-mod" type="date" required />
+                <span asp-validation-for="TasaDto.FechaVigencia" class="field-error"></span>
             </div>
         </div>
 

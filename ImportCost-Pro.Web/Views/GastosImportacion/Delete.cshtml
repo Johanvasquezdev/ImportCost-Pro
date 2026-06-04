@@ -1,5 +1,11 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
-}
+﻿@model GastoImportacionSelectDto
+<div class="delete-card">
+    <h2>¿Eliminar este gasto?</h2>
+    <p>Se eliminará el registro de <strong>@Model.Tipo</strong> por <strong>@Model.Monto.ToString("C")</strong>.</p>
+    <form asp-action="Delete" method="post">
+        <input type="hidden" name="id" value="@Model.Id" />
+        <input type="hidden" name="ordenId" value="@ViewBag.OrdenId" />
+        <button type="submit" class="btn-danger-lg">Confirmar</button>
+        <a asp-controller="OrdenesImportacion" asp-action="Detail" asp-route-id="@ViewBag.OrdenId" class="btn-secondary-mod">Cancelar</a>
+    </form>
+</div>

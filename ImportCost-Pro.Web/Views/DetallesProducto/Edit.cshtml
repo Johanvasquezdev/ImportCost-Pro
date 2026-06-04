@@ -1,0 +1,37 @@
+﻿@model DetalleProductoEditViewModel
+@{
+    ViewData["Title"] = "Editar Producto en Orden";
+}
+
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>Editar @Model.ProductoNombre</h1>
+    </div>
+</div>
+
+<div class="form-card">
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="DetalleDto.Id" />
+        <input type="hidden" asp-for="OrdenId" />
+
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label asp-for="DetalleDto.Cantidad" class="form-label-mod">Cantidad</label>
+                <input asp-for="DetalleDto.Cantidad" class="form-control-mod" type="number" />
+            </div>
+            <div class="col-md-4 mb-3">
+                <label asp-for="DetalleDto.PrecioUnitarioFOB" class="form-label-mod">Precio FOB</label>
+                <input asp-for="DetalleDto.PrecioUnitarioFOB" class="form-control-mod" type="number" step="0.01" />
+            </div>
+            <div class="col-md-4 mb-3">
+                <label asp-for="DetalleDto.MargenDeseado" class="form-label-mod">Margen %</label>
+                <input asp-for="DetalleDto.MargenDeseado" class="form-control-mod" type="number" step="0.01" />
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary-mod" style="--mod-color: var(--clr-orange);">Actualizar</button>
+            <a asp-controller="OrdenesImportacion" asp-action="Detail" asp-route-id="@Model.OrdenId" class="btn-secondary-mod">Cancelar</a>
+        </div>
+    </form>
+</div>

@@ -1,5 +1,15 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model GastoImportacionEditViewModel
 @{
+    ViewData["Title"] = "Editar Gasto";
 }
+
+<div class="form-card">
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="GastoDto.Id" />
+        <input type="hidden" asp-for="OrdenId" />
+        <div class="form-actions">
+            <button type="submit" class="btn-primary-mod" style="--mod-color: var(--clr-orange);">Actualizar</button>
+            <a asp-controller="OrdenesImportacion" asp-action="Detail" asp-route-id="@Model.OrdenId" class="btn-secondary-mod">Cancelar</a>
+        </div>
+    </form>
+</div>

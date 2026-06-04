@@ -1,4 +1,5 @@
 using Persistence.Common;
+using System.ComponentModel.DataAnnotations;
 
 namespace Application.DTOs.OrdenesImportacion;
 
@@ -39,6 +40,8 @@ public class OrdenImportacionCreateDto
     public int PaisOrigenId { get; set; }
     public int MonedaId { get; set; }
     public DateTime FechaOrden { get; set; } = DateTime.Today;
+    [Required(ErrorMessage = "La modalidad de transporte es obligatoria.")]
+    [AllowedValues("Maritimo", "Aereo", "Terrestre", "Multimodal", ErrorMessage = "Modalidad inválida.")]
     public string ModalidadTransporte { get; set; } = string.Empty;
     public string? Observaciones { get; set; }
 }

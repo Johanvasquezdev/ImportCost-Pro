@@ -6,6 +6,7 @@ namespace Application.DTOs.GastosImportacion;
 public class GastoImportacionSelectDto
 {
     public int Id { get; set; }
+    public int OrdenId { get; set; }
     public TipoGasto Tipo { get; set; }
     public string TipoNombre => Tipo.ToString();
     public int MonedaId { get; set; }
@@ -15,6 +16,8 @@ public class GastoImportacionSelectDto
     public DateTime Fecha { get; set; }
     public MetodoDistribucion MetodoDistribucion { get; set; }
     public string MetodoNombre => MetodoDistribucion.ToString();
+
+    public string? OrdenNumero { get; set; }
 }
 
 // Recibe los datos necesarios para crear un registro de GastoImportacion desde la capa web.

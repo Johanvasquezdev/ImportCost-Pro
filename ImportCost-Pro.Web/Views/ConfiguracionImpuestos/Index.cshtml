@@ -1,5 +1,48 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model ConfiguracionImpuestosViewModel
 @{
+    ViewData["Title"] = "Configuracion de Impuestos";
 }
+
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>Configuración de Impuestos</h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-5">
+        <div class="form-card">
+            <h3>Valores Vigentes</h3>
+            <div style="margin-top: 20px;">
+                <p><strong>Arancel por Defecto:</strong> @Model.ConfiguracionActual.PorcentajeArancelDefecto.ToString("F2")%</p>
+                <p><strong>ITBIS por Defecto:</strong> @Model.ConfiguracionActual.PorcentajeITBISDefecto.ToString("F2")%</p>
+                <p><strong>Tasa Servicio Aduanal:</strong> @Model.ConfiguracionActual.PorcentajeTasaServicioAduanal.ToString("F2")%</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="form-card">
+            <h3>Actualizar Parámetros</h3>
+            <form asp-action="Index" method="post">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="ConfiguracionDto.PorcentajeArancelDefecto" class="form-label-mod">Arancel (%)</label>
+                        <input asp-for="ConfiguracionDto.PorcentajeArancelDefecto" class="form-control-mod" type="number" step="0.01" />
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="ConfiguracionDto.PorcentajeITBISDefecto" class="form-label-mod">ITBIS (%)</label>
+                        <input asp-for="ConfiguracionDto.PorcentajeITBISDefecto" class="form-control-mod" type="number" step="0.01" />
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="ConfiguracionDto.PorcentajeTasaServicioAduanal" class="form-label-mod">Tasa Aduanal (%)</label>
+                        <input asp-for="ConfiguracionDto.PorcentajeTasaServicioAduanal" class="form-control-mod" type="number" step="0.01" />
+                    </div>
+                </div>
+                <div class="form-actions" style="border-top:none;">
+                    <button type="submit" class="btn-primary-mod" style="--mod-color: var(--clr-blue);">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

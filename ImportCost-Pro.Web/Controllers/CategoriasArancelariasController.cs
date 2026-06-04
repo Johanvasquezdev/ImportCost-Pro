@@ -19,6 +19,10 @@ public class CategoriasArancelariasController(ICategoriaArancelariaService categ
         }
 
         var categorias = result.Data!;
+        foreach (var cat in categorias)
+        {
+            cat.EstaEnUso = await _categoriaService.TieneProductosAsync(cat.Id);
+        }
         var viewModel = new CategoriaArancelariaListViewModel
         {
             Categorias = categorias,

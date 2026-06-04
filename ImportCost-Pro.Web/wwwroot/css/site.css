@@ -627,3 +627,30 @@ footer {
 .state-calculada { background: #fef3c7; color: #92400e; }
 .state-cerrada { background: #dcfce7; color: #065f46; }
 .state-cancelada { background: #fee2e2; color: #991b1b; }
+
+/* Mejoras para el Detail */
+.btn-sm {
+    padding: 2px 8px;
+    background: var(--clr-navy);
+    color: #fff;
+    border-radius: 4px;
+    text-decoration: none;
+    font-size: 0.8rem;
+    margin-left: 10px;
+}
+
+.mod-header-stripe {
+    height: 4px;
+    width: 100%;
+    background: var(--mod-color);
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+}
+
+.data-table-wrap h3 {
+    padding: 16px 16px 8px;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    color: var(--clr-navy);
+}

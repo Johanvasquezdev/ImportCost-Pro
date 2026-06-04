@@ -1,52 +1,36 @@
 ﻿@model OrdenImportacionDetailViewModel
-@{
-    ViewData["Title"] = "Detalle de Orden";
-}
+@{ ViewData["Title"] = "Detalle de Orden: " + Model.Orden.NumeroOrden; }
 
 <div class="page-header">
     <div class="page-header-left">
         <h1>Orden @Model.Orden.NumeroOrden</h1>
-        <p>Estado: <strong>@Model.Orden.Estado</strong> | Importador: @Model.Orden.ImportadorNombre</p>
+        <p>Estado: <span class="badge-estado state-@Model.Orden.Estado.ToString().ToLower()">@Model.Orden.Estado</span> | Importador: @Model.Orden.ImportadorNombre</p>
     </div>
     <div class="page-actions">
-        @if (Model.PuedeCalcular)
-        {
-            <a asp-action="Calculate" asp-route-id="@Model.Orden.Id" class="btn-action">Calcular</a>
-        }
-        @if (Model.PuedeCerrar)
-        {
-            <a asp-action="Closed" asp-route-id="@Model.Orden.Id" class="btn-action" style="background:var(--clr-green)">Cerrar</a>
-        }
-        @if (Model.PuedeCancelar)
-        {
-            <a asp-action="Cancelled" asp-route-id="@Model.Orden.Id" class="btn-delete">Cancelar</a>
-        }
+        @if (Model.PuedeCalcular) { <a asp-action="Calculate" asp-route-id="@Model.Orden.Id" class="btn-action" style="background: var(--clr-purple);">Calcular</a> }
+        @if (Model.PuedeCerrar) { <a asp-action="Closed" asp-route-id="@Model.Orden.Id" class="btn-action" style="background: var(--clr-green);">Cerrar</a> }
+        @if (Model.PuedeCancelar) { <a asp-action="Cancelled" asp-route-id="@Model.Orden.Id" class="btn-delete">Cancelar</a> }
     </div>
 </div>
 
-<div class="row">
+<div class="row" style="display: flex; gap: 20px;">
     <div class="col-md-7">
         <div class="data-table-wrap">
             <div class="mod-header-stripe" style="--mod-color: var(--clr-indigo);"></div>
-            <h3>
-                Productos
-                @if (Model.PuedeAgregarProductos)
-                {
-                    <a asp-controller="DetalleProducto" asp-action="Create" asp-route-ordenId="@Model.Orden.Id" class="btn-sm">+</a>
-                }
-            </h3>
+            <h3>Productos @if (Model.PuedeAgregarProductos) { <a asp-controller="DetallesProducto" asp-action="Create" asp-route-ordenId="@Model.Orden.Id" class="btn-sm">+ Agregar</a> }</h3>
             <table>
-                <thead>
-                    <tr><th>Producto</th><th>Cantidad</th><th>Precio</th><th>Total</th></tr>
-                </thead>
+                <thead><tr><th>Producto</th><th>Cant.</th><th>Precio</th><th>Total</th><th class="text-end"></th></tr></thead>
                 <tbody>
-                    @foreach (var item in Model.Productos)
-                    {
+                    @foreach (var item in Model.Productos) {
                         <tr>
                             <td>@item.ProductoNombre</td>
                             <td>@item.Cantidad</td>
                             <td>@item.PrecioUnitarioFOB.ToString("C")</td>
                             <td>@((item.Cantidad * item.PrecioUnitarioFOB).ToString("C"))</td>
+                            <td class="table-actions" style="justify-content: flex-end;">
+                                <a asp-controller="DetallesProducto" asp-action="Edit" asp-route-id="@item.Id" asp-route-ordenId="@Model.Orden.Id" class="btn-action" style="background:var(--clr-blue-lt); padding: 4px 8px;">Edit</a>
+                                <a asp-controller="DetallesProducto" asp-action="Delete" asp-route-id="@item.Id" asp-route-ordenId="@Model.Orden.Id" class="btn-delete" style="padding: 4px 8px;">X</a>
+                            </td>
                         </tr>
                     }
                 </tbody>
@@ -57,19 +41,19 @@
     <div class="col-md-5">
         <div class="data-table-wrap">
             <div class="mod-header-stripe" style="--mod-color: var(--clr-orange);"></div>
-            <h3>
-                Gastos
-                @if (Model.PuedeAgregarGastos)
-                {
-                    <a asp-controller="GastoImportacion" asp-action="Create" asp-route-ordenId="@Model.Orden.Id" class="btn-sm">+</a>
-                }
-            </h3>
+            <h3>Gastos @if (Model.PuedeAgregarGastos) { <a asp-controller="GastosImportacion" asp-action="Create" asp-route-ordenId="@Model.Orden.Id" class="btn-sm">+ Agregar</a> }</h3>
             <table>
-                <thead><tr><th>Gasto</th><th>Monto</th></tr></thead>
+                <thead><tr><th>Gasto</th><th>Monto</th><th class="text-end"></th></tr></thead>
                 <tbody>
-                    @foreach (var item in Model.Gastos)
-                    {
-                        <tr><td>@item.Tipo</td><td>@item.Monto.ToString("C")</td></tr>
+                    @foreach (var item in Model.Gastos) {
+                        <tr>
+                            <td>@item.TipoNombre</td>
+                            <td>@item.Monto.ToString("C")</td>
+                            <td class="table-actions" style="justify-content: flex-end;">
+                                <a asp-controller="GastosImportacion" asp-action="Edit" asp-route-id="@item.Id" asp-route-ordenId="@Model.Orden.Id" class="btn-action" style="background:var(--clr-blue-lt); padding: 4px 8px;">Edit</a>
+                                <a asp-controller="GastosImportacion" asp-action="Delete" asp-route-id="@item.Id" asp-route-ordenId="@Model.Orden.Id" class="btn-delete" style="padding: 4px 8px;">X</a>
+                            </td>
+                        </tr>
                     }
                 </tbody>
             </table>

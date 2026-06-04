@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ImportCost_Pro.Controllers;
 
-public class ConfiguracionController(IConfiguracionImpuestosService configuracionService) : Controller
+public class ConfiguracionImpuestosController(IConfiguracionImpuestosService configuracionService) : Controller
 {
     private readonly IConfiguracionImpuestosService _configuracionService = configuracionService;
 
