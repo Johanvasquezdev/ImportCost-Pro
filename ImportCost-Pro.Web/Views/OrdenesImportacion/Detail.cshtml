@@ -31,9 +31,18 @@
                             <td>@item.PrecioUnitarioFOB.ToString("C")</td>
                             <td>@((item.Cantidad * item.PrecioUnitarioFOB).ToString("C"))</td>
                             <td class="table-actions" style="justify-content: flex-end;">
-                                <a asp-controller="DetallesProducto" asp-action="Edit" asp-route-id="@item.Id" asp-route-ordenId="@Model.Orden.Id" class="btn-action" style="background:var(--clr-blue-lt); padding: 4px 8px;">Edit</a>
-                                <a asp-controller="DetallesProducto" asp-action="Delete" asp-route-id="@item.Id" asp-route-ordenId="@Model.Orden.Id" class="btn-delete" style="padding: 4px 8px;">X</a>
-                            </td>
+                            @if (Model.PuedeAgregarProductos)
+                            {
+                                <a asp-controller="DetallesProducto" asp-action="Edit" asp-route-id="@item.Id" asp-route-ordenId="@Model.Orden.Id" 
+                                   class="btn-action" style="background:var(--clr-blue-lt); padding: 4px 8px;">Edit</a>
+                                <a asp-controller="DetallesProducto" asp-action="Delete" asp-route-id="@item.Id" asp-route-ordenId="@Model.Orden.Id" 
+                                   class="btn-delete" style="padding: 4px 8px;">X</a>
+                            }
+                            else
+                            {
+                                <span class="text-muted" style="font-size: 0.8rem;">Solo lectura</span>
+                            }
+                        </td>
                         </tr>
                     }
                 </tbody>
@@ -53,9 +62,19 @@
                             <td>@item.TipoNombre</td>
                             <td>@item.Monto.ToString("C")</td>
                             <td class="table-actions" style="justify-content: flex-end;">
-                                <a asp-controller="GastosImportacion" asp-action="Edit" asp-route-id="@item.Id" asp-route-ordenId="@Model.Orden.Id" class="btn-action" style="background:var(--clr-blue-lt); padding: 4px 8px;">Edit</a>
-                                <a asp-controller="GastosImportacion" asp-action="Delete" asp-route-id="@item.Id" asp-route-ordenId="@Model.Orden.Id" class="btn-delete" style="padding: 4px 8px;">X</a>
-                            </td>
+                            @if (Model.PuedeAgregarGastos)
+                            {
+                                <a asp-controller="GastosImportacion" asp-action="Edit" asp-route-id="@item.Id" 
+                                    asp-route-ordenId="@Model.Orden.Id" class="btn-action" style="background:var(--clr-blue-lt); padding: 4px 8px;">Edit</a>
+                            
+                                <a asp-controller="GastosImportacion" asp-action="Delete" asp-route-id="@item.Id" 
+                                    asp-route-ordenId="@Model.Orden.Id" class="btn-delete" style="padding: 4px 8px;">X</a>
+                            }
+                            else
+                            {
+                                <span class="text-muted" style="font-size: 0.8rem;">Solo lectura</span>
+                            }
+                        </td>
                         </tr>
                     }
                 </tbody>
