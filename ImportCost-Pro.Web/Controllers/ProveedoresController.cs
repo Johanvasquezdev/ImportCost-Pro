@@ -164,7 +164,7 @@ public class ProveedoresController(IProveedorService proveedorService, IPaisServ
     {
         if (await _proveedorService.TieneOrdenesAsociadasAsync(id))
         {
-            TempData["Error"] = "OperaciÃ³n bloqueada: este proveedor tiene una orden activa.";
+            TempData["Error"] = "Operacion bloqueada: este proveedor tiene una orden activa.";
             return RedirectToAction(nameof(Index));
         }
 

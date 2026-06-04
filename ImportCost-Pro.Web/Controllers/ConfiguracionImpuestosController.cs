@@ -50,7 +50,7 @@ public class ConfiguracionImpuestosController(IConfiguracionImpuestosService con
             return View(viewModel);
         }
 
-        TempData["Success"] = "ConfiguraciÃ³n de impuestos guardada exitosamente.";
+        TempData["Success"] = "Configuracion de impuestos guardada exitosamente.";
         return RedirectToAction(nameof(Index));
     }
 }

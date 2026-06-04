@@ -99,7 +99,7 @@ public class OrdenesImportacionController( IOrdenImportacionService ordenService
             return View(viewModel);
         }
 
-        TempData["Success"] = "Orden de importación creada exitosamente.";
+        TempData["Success"] = "Orden de importacion creada exitosamente.";
         return RedirectToAction(nameof(Detail), new { id = result.Data!.Id });
     }
 
@@ -158,7 +158,7 @@ public class OrdenesImportacionController( IOrdenImportacionService ordenService
             return View(viewModel);
         }
 
-        TempData["Success"] = "Orden de importación actualizada exitosamente.";
+        TempData["Success"] = "Orden de importacion actualizada exitosamente.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -194,7 +194,7 @@ public class OrdenesImportacionController( IOrdenImportacionService ordenService
             return RedirectToAction(nameof(Delete), new { id });
         }
 
-        TempData["Success"] = "Orden de importación eliminada exitosamente.";
+        TempData["Success"] = "Orden de importacion eliminada exitosamente.";
         return RedirectToAction(nameof(Index));
     }
 

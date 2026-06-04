@@ -52,7 +52,7 @@ public class CategoriasArancelariasController(ICategoriaArancelariaService categ
             return View(viewModel);
         }
 
-        TempData["Success"] = "CategorÃ­a arancelaria creada exitosamente.";
+        TempData["Success"] = "Categoria arancelaria creada exitosamente.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -102,7 +102,7 @@ public class CategoriasArancelariasController(ICategoriaArancelariaService categ
             return View(viewModel);
         }
 
-        TempData["Success"] = "CategorÃ­a arancelaria actualizada exitosamente.";
+        TempData["Success"] = "Categoria arancelaria actualizada exitosamente.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -110,7 +110,7 @@ public class CategoriasArancelariasController(ICategoriaArancelariaService categ
     {
         if (await _categoriaService.TieneProductosAsync(id))
         {
-            TempData["Error"] = "No se puede eliminar esta categoria arancelaria porque estÃ¡ asociada a productos.";
+            TempData["Error"] = "No se puede eliminar esta categoria arancelaria porque esta asociada a productos.";
             return RedirectToAction(nameof(Index));
         }
 

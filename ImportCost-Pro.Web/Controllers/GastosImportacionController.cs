@@ -47,7 +47,7 @@ public class GastosImportacionController( IGastoImportacionService gastoService,
 
         if (ordenResult.Data!.Estado.ToString() != "Abierta")
         {
-            TempData["Error"] = "Solo se pueden registrar gastos en órdenes en estado Abierta.";
+            TempData["Error"] = "Solo se pueden registrar gastos en ordenes en estado Abierta.";
             return RedirectToAction("Detail", "OrdenesImportacion", new { id = ordenId });
         }
 
@@ -99,14 +99,14 @@ public class GastosImportacionController( IGastoImportacionService gastoService,
 
         if (ordenResult.Data!.Estado.ToString() != "Abierta")
         {
-            TempData["Error"] = "No se puede editar un gasto de una orden que no está abierta.";
+            TempData["Error"] = "No se puede editar un gasto de una orden que no esta abierta.";
             return RedirectToAction("Detail", "OrdenesImportacion", new { id = ordenId });
         }
 
         var result = await _gastoService.ObtenerPorIdAsync(id);
         if (!result.Success || result.Data == null)
         {
-            TempData["Error"] = result.ErrorMessage ?? "No se encontró el gasto solicitado.";
+            TempData["Error"] = result.ErrorMessage ?? "No se encontro el gasto solicitado.";
             return RedirectToAction("Detail", "OrdenesImportacion", new { id = ordenId });
         }
 
@@ -161,7 +161,7 @@ public class GastosImportacionController( IGastoImportacionService gastoService,
         var result = await _gastoService.ObtenerPorIdAsync(id);
         if (!result.Success || result.Data == null)
         {
-            TempData["Error"] = result.ErrorMessage ?? "No se encontró el gasto.";
+            TempData["Error"] = result.ErrorMessage ?? "No se encontro el gasto.";
             return RedirectToAction("Detail", "OrdenesImportacion", new { id = ordenId });
         }
 

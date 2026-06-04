@@ -123,7 +123,7 @@ public class ImportadoresController(IImportadorService importadorService, IPaisS
     {
         if (await _importadorService.TieneOrdenesAsociadasAsync(id))
         {
-            TempData["Error"] = "No se puede eliminar este importador porque tiene órdenes de importación asociadas.";
+            TempData["Error"] = "No se puede eliminar este importador porque tiene ordenes de importacion asociadas.";
             return RedirectToAction(nameof(Index));
         }
 

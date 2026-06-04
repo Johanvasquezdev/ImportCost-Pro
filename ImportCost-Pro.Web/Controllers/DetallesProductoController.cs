@@ -46,7 +46,7 @@ public class DetallesProductoController( IDetalleProductoService detalleService,
 
         if (ordenResult.Data!.Estado.ToString() != "Abierta")
         {
-            TempData["Error"] = "Solo se pueden agregar productos a Ã³rdenes en estado Abierta.";
+            TempData["Error"] = "Solo se pueden agregar productos a Ordenes en estado Abierta.";
             return RedirectToAction("Detail", "OrdenesImportacion", new { id = ordenId });
         }
 
@@ -97,7 +97,7 @@ public class DetallesProductoController( IDetalleProductoService detalleService,
 
         if (ordenResult.Data!.Estado.ToString() != "Abierta")
         {
-            TempData["Error"] = "No se puede editar un producto en una orden que no estÃ¡ abierta.";
+            TempData["Error"] = "No se puede editar un producto en una orden que no esta abierta.";
             return RedirectToAction("Detail", "OrdenesImportacion", new { id = ordenId });
         }
 
