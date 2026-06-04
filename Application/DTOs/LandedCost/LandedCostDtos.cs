@@ -1,3 +1,4 @@
+using Application.DTOs.Monedas;
 using Persistence.Common;
 
 namespace Application.DTOs.LandedCost;
@@ -8,6 +9,7 @@ public class LandedCostResumenDto
     public int OrdenId { get; set; }
     public string NumeroOrden { get; set; } = string.Empty;
     public string MonedaLocal { get; set; } = string.Empty;
+    public string MonedaIsoCode { get; set; } = string.Empty;
     public int MonedaLocalId { get; set; }
     public bool EsOficial { get; set; }
 

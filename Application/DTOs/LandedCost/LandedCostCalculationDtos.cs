@@ -1,3 +1,4 @@
+using Application.DTOs.Monedas;
 using Persistence.Common;
 
 namespace Application.DTOs.LandedCost;
@@ -12,6 +13,7 @@ public class LandedCostCalculoDataDto
     public EstadoOrden Estado { get; set; }
     public int? MonedaLocalId { get; set; }
     public string MonedaLocalNombre { get; set; } = string.Empty;
+    public string MonedaLocalCodigoISO { get; set; } = string.Empty;
     public LandedCostConfiguracionImpuestosDto? ConfiguracionImpuestos { get; set; }
     public ICollection<LandedCostDetalleCalculoDto> DetallesProducto { get; set; } = new List<LandedCostDetalleCalculoDto>();
     public ICollection<LandedCostGastoCalculoDto> GastosImportacion { get; set; } = new List<LandedCostGastoCalculoDto>();

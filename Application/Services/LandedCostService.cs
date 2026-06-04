@@ -102,6 +102,7 @@ public class LandedCostService : ILandedCostService
             Estado = orden.Estado,
             MonedaLocalId = monedaLocal?.Id,
             MonedaLocalNombre = monedaLocal?.Nombre ?? string.Empty,
+            MonedaLocalCodigoISO = monedaLocal?.CodigoISO ?? string.Empty,
             ConfiguracionImpuestos = configuracion is null
                 ? null
                 : new LandedCostConfiguracionImpuestosDto
@@ -334,7 +335,7 @@ public class LandedCostService : ILandedCostService
         IReadOnlyCollection<LandedCostGastoAplicadoDto> gastosAplicados,
         LandedCostGastoCalculoDto flete,
         LandedCostGastoCalculoDto seguro,
-        int monedaLocalId)
+        int monedaLocalId, Moneda monedaLocal)
     {
         var config = datos.ConfiguracionImpuestos!;
         var fobLocalDict = datos.DetallesProducto.ToDictionary(
@@ -427,7 +428,8 @@ public class LandedCostService : ILandedCostService
             OrdenId = datos.OrdenId,
             NumeroOrden = datos.NumeroOrden,
             MonedaLocalId = monedaLocalId,
-            MonedaLocal = datos.MonedaLocalNombre,
+            MonedaLocal = monedaLocal.Nombre,
+            MonedaIsoCode = monedaLocal.CodigoISO ?? "",
             EsOficial = false,
             FOBTotalLocal = productos.Sum(p => p.FOBLocal),
             FleteTotalLocal = productos.Sum(p => p.FleteAsignado),
