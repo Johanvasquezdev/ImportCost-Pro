@@ -1,6 +1,7 @@
 ﻿@model LandedCostResumenDto
 @{
     ViewData["Title"] = "Factura Oficial - " + Model.NumeroOrden;
+    string Money(decimal value) => $"{value:N2} {Model.MonedaLocal}";
 }
 
 <style>
@@ -67,14 +68,14 @@
                 <tr><th>Concepto</th><th class="text-end">Monto</th></tr>
             </thead>
             <tbody>
-                <tr><td>FOB Total</td><td class="text-end">@Model.FOBTotalLocal.ToString("C")</td></tr>
-                <tr><td>Flete</td><td class="text-end">@Model.FleteTotalLocal.ToString("C")</td></tr>
-                <tr><td>Seguro</td><td class="text-end">@Model.SeguroTotalLocal.ToString("C")</td></tr>
-                <tr><td>Arancel</td><td class="text-end">@Model.ArancelTotal.ToString("C")</td></tr>
-                <tr><td>Tasa de Servicio Aduanal</td><td class="text-end">@Model.TasaServicioAduanalTotal.ToString("C")</td></tr>
+                <tr><td>FOB Total</td><td class="text-end">@Money(Model.FOBTotalLocal)</td></tr>
+                <tr><td>Flete</td><td class="text-end">@Money(Model.FleteTotalLocal)</td></tr>
+                <tr><td>Seguro</td><td class="text-end">@Money(Model.SeguroTotalLocal)</td></tr>
+                <tr><td>Arancel</td><td class="text-end">@Money(Model.ArancelTotal)</td></tr>
+                <tr><td>Tasa de Servicio Aduanal</td><td class="text-end">@Money(Model.TasaServicioAduanalTotal)</td></tr>
                 <tr class="table-highlight-primary" style="background: #f8f9fa; font-weight: bold;">
                     <td>TOTAL COSTO CALCULADO</td>
-                    <td class="text-end">@Model.CostoTotalImportacion.ToString("C")</td>
+                    <td class="text-end">@Money(Model.CostoTotalImportacion)</td>
                 </tr>
             </tbody>
         </table>
@@ -98,10 +99,10 @@
                     {
                         <tr>
                             <td>@p.ProductoNombre</td>
-                            <td class="text-end">@p.FOBLocal.ToString("C")</td>
-                            <td class="text-end">@p.CIF.ToString("C")</td>
-                            <td class="text-end">@((p.Arancel + p.ImpuestoSelectivo + p.ITBIS + p.TasaServicioAduanal).ToString("C"))</td>
-                            <td class="text-end"><strong>@p.CostoTotal.ToString("C")</strong></td>
+                            <td class="text-end">@Money(p.FOBLocal)</td>
+                            <td class="text-end">@Money(p.CIF)</td>
+                            <td class="text-end">@Money(p.Arancel + p.ImpuestoSelectivo + p.ITBIS + p.TasaServicioAduanal)</td>
+                            <td class="text-end"><strong>@Money(p.CostoTotal)</strong></td>
                         </tr>
                     }
                 </tbody>

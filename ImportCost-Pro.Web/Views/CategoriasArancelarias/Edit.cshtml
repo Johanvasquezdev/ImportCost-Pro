@@ -13,6 +13,8 @@
     <div class="mod-header-stripe" style="--mod-color: var(--clr-purple);"></div>
     <form asp-action="Edit" method="post">
         <input type="hidden" asp-for="CategoriaDto.Id" />
+        <input type="hidden" asp-for="CategoriaDto.AplicaITBIS" />
+        <input type="hidden" asp-for="CategoriaDto.AplicaImpuestoSelectivo" />
 
         <div class="row">
             <div class="col-md-6 mb-3">
