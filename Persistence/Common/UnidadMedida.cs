@@ -1,6 +1,5 @@
-namespace Persistence.Common;
+﻿namespace Persistence.Common;
 
-// Enumera las unidades de medida permitidas para productos importados.
 public enum UnidadMedida
 {
     Unidad = 1,

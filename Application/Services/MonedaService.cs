@@ -1,11 +1,10 @@
-using Application.Contracts;
+﻿using Application.Contracts;
 using Application.DTOs.Monedas;
 using Persistence.Entities;
 using Persistence.Repositories.Interfaces;
 
 namespace Application.Services;
 
-// Coordina las reglas de negocio del catalogo de monedas y delega la persistencia al repositorio.
 public class MonedaService : IMonedaService
 {
     private readonly IMonedaRepository _repository;

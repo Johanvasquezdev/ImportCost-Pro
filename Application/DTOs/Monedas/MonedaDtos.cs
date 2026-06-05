@@ -1,6 +1,5 @@
-namespace Application.DTOs.Monedas;
+﻿namespace Application.DTOs.Monedas;
 
-// Transporta los datos de consulta de Moneda hacia las vistas y servicios consumidores.
 public class MonedaSelectDto
 {
     public int Id { get; set; }
@@ -11,10 +10,9 @@ public class MonedaSelectDto
     public bool Activa { get; set; }
     public bool Activo { get => Activa; set => Activa = value; }
     public string EstadoTexto => Activa ? "Activa" : "Inactiva";
-    public string EsLocalTexto => EsMonedaLocal ? "Sí" : "No";
+    public string EsLocalTexto => EsMonedaLocal ? "SÃ­" : "No";
 }
 
-// Recibe los datos necesarios para crear un registro de Moneda desde la capa web.
 public class MonedaCreateDto
 {
     public string Nombre { get; set; } = string.Empty;
@@ -24,7 +22,6 @@ public class MonedaCreateDto
     public bool Activa { get; set; } = true;
 }
 
-// Recibe los datos necesarios para actualizar un registro existente de Moneda.
 public class MonedaEditDto
 {
     public int Id { get; set; }

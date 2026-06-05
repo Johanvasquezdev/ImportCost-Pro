@@ -1,13 +1,11 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Persistence.Entities;
 
 namespace Persistence.EntityConfigurations;
 
-// Configura el snapshot historico de gastos usados por un calculo oficial de landed cost.
 public class LandedCostGastoDetalleConfiguration : IEntityTypeConfiguration<LandedCostGastoDetalle>
 {
-    // Aplica las reglas de columnas, precision financiera y relaciones protegidas.
     public void Configure(EntityTypeBuilder<LandedCostGastoDetalle> builder)
     {
         builder.ToTable("LandedCostGastosDetalles");

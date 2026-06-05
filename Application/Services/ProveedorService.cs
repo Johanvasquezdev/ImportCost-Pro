@@ -1,11 +1,10 @@
-using Application.Contracts;
+﻿using Application.Contracts;
 using Application.DTOs.Proveedores;
 using Persistence.Entities;
 using Persistence.Repositories.Interfaces;
 
 namespace Application.Services;
 
-// Coordina las reglas de negocio de proveedores y delega la persistencia al repositorio.
 public class ProveedorService : IProveedorService
 {
     private readonly IProveedorRepository _repository;

@@ -29,14 +29,17 @@
                     <div class="col-md-4 mb-3">
                         <label asp-for="ConfiguracionDto.PorcentajeArancelDefecto" class="form-label-mod">Arancel (%)</label>
                         <input asp-for="ConfiguracionDto.PorcentajeArancelDefecto" class="form-control-mod" type="number" step="0.01" />
+                        <span asp-validation-for="ConfiguracionDto.PorcentajeArancelDefecto" class="field-error"></span>
                     </div>
                     <div class="col-md-4 mb-3">
                         <label asp-for="ConfiguracionDto.PorcentajeITBISDefecto" class="form-label-mod">ITBIS (%)</label>
                         <input asp-for="ConfiguracionDto.PorcentajeITBISDefecto" class="form-control-mod" type="number" step="0.01" />
+                        <span asp-validation-for="ConfiguracionDto.PorcentajeITBISDefecto" class="field-error"></span>
                     </div>
                     <div class="col-md-4 mb-3">
                         <label asp-for="ConfiguracionDto.PorcentajeTasaServicioAduanal" class="form-label-mod">Tasa Aduanal (%)</label>
                         <input asp-for="ConfiguracionDto.PorcentajeTasaServicioAduanal" class="form-control-mod" type="number" step="0.01" />
+                        <span asp-validation-for="ConfiguracionDto.PorcentajeTasaServicioAduanal" class="field-error"></span>
                     </div>
                 </div>
                 <div class="form-actions" style="border-top:none;">

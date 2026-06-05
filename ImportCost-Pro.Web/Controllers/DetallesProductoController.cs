@@ -1,4 +1,4 @@
-using Application.Contracts;
+﻿using Application.Contracts;
 using Application.DTOs.DetalleProductos;
 using Application.ViewModels.DetallesProducto;
 using Microsoft.AspNetCore.Mvc;
@@ -46,7 +46,7 @@ public class DetallesProductoController( IDetalleProductoService detalleService,
 
         if (ordenResult.Data!.Estado.ToString() != "Abierta")
         {
-            TempData["Error"] = "Solo se pueden agregar productos a órdenes en estado Abierta.";
+            TempData["Error"] = "Solo se pueden agregar productos a Ã³rdenes en estado Abierta.";
             return RedirectToAction("Detail", "OrdenesImportacion", new { id = ordenId });
         }
 
@@ -97,7 +97,7 @@ public class DetallesProductoController( IDetalleProductoService detalleService,
 
         if (ordenResult.Data!.Estado.ToString() != "Abierta")
         {
-            TempData["Error"] = "No se puede editar un producto en una orden que no está abierta.";
+            TempData["Error"] = "No se puede editar un producto en una orden que no estÃ¡ abierta.";
             return RedirectToAction("Detail", "OrdenesImportacion", new { id = ordenId });
         }
 

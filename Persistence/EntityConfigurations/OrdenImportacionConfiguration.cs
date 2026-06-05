@@ -1,13 +1,11 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Persistence.Entities;
 
 namespace Persistence.EntityConfigurations;
 
-// Configura el mapeo EF Core de OrdenImportacion, incluyendo tabla, columnas, indices y relaciones.
 public class OrdenImportacionConfiguration : IEntityTypeConfiguration<OrdenImportacion>
 {
-    // Aplica las reglas de mapeo, restricciones y relaciones de la entidad en EF Core.
     public void Configure(EntityTypeBuilder<OrdenImportacion> builder)
     {
         builder.ToTable("OrdenesImportacion");

@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Persistence.Context;
@@ -7,7 +7,6 @@ using Persistence.Repositories.Interfaces;
 
 namespace Persistence;
 
-// Centraliza el registro de dependencias de persistencia, DbContext y repositorios.
 public static class ServiceExtensions
 {
     public static IServiceCollection AddPersistenceServices(this IServiceCollection services, IConfiguration configuration)

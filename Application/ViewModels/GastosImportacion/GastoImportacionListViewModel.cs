@@ -1,11 +1,7 @@
-using Application.DTOs.GastosImportacion;
+﻿using Application.DTOs.GastosImportacion;
 
 namespace Application.ViewModels.GastosImportacion;
 
-/// <summary>
-/// ViewModel para listar gastos de una orden de importación.
-/// Contiene lista de gastos + estadísticas de montos.
-/// </summary>
 public class GastoImportacionListViewModel
 {
     public IEnumerable<GastoImportacionSelectDto> Gastos { get; set; } = [];

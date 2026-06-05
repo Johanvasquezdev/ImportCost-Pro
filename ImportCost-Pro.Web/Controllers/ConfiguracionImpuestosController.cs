@@ -1,4 +1,4 @@
-using Application.Contracts;
+﻿using Application.Contracts;
 using Application.DTOs.ConfiguracionImpuestos;
 using Application.ViewModels.Configuracion;
 using Microsoft.AspNetCore.Mvc;
@@ -50,7 +50,7 @@ public class ConfiguracionImpuestosController(IConfiguracionImpuestosService con
             return View(viewModel);
         }
 
-        TempData["Success"] = "Configuración de impuestos guardada exitosamente.";
+        TempData["Success"] = "ConfiguraciÃ³n de impuestos guardada exitosamente.";
         return RedirectToAction(nameof(Index));
     }
 }

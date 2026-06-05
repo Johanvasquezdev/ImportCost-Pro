@@ -1,4 +1,4 @@
-using Application.Contracts;
+﻿using Application.Contracts;
 using Application.DTOs.CategoriasArancelarias;
 using Application.ViewModels.CategoriasArancelarias;
 using Microsoft.AspNetCore.Mvc;
@@ -52,7 +52,7 @@ public class CategoriasArancelariasController(ICategoriaArancelariaService categ
             return View(viewModel);
         }
 
-        TempData["Success"] = "Categoría arancelaria creada exitosamente.";
+        TempData["Success"] = "CategorÃ­a arancelaria creada exitosamente.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -102,7 +102,7 @@ public class CategoriasArancelariasController(ICategoriaArancelariaService categ
             return View(viewModel);
         }
 
-        TempData["Success"] = "Categoría arancelaria actualizada exitosamente.";
+        TempData["Success"] = "CategorÃ­a arancelaria actualizada exitosamente.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -110,7 +110,7 @@ public class CategoriasArancelariasController(ICategoriaArancelariaService categ
     {
         if (await _categoriaService.TieneProductosAsync(id))
         {
-            TempData["Error"] = "No se puede eliminar esta categoria arancelaria porque está asociada a productos.";
+            TempData["Error"] = "No se puede eliminar esta categoria arancelaria porque estÃ¡ asociada a productos.";
             return RedirectToAction(nameof(Index));
         }
 

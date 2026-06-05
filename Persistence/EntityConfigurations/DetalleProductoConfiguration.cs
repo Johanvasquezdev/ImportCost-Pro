@@ -1,13 +1,11 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Persistence.Entities;
 
 namespace Persistence.EntityConfigurations;
 
-// Configura el mapeo EF Core de DetalleProducto, incluyendo tabla, columnas, indices y relaciones.
 public class DetalleProductoConfiguration : IEntityTypeConfiguration<DetalleProducto>
 {
-    // Aplica las reglas de mapeo, restricciones y relaciones de la entidad en EF Core.
     public void Configure(EntityTypeBuilder<DetalleProducto> builder)
     {
         builder.ToTable("DetallesProducto");

@@ -1,9 +1,8 @@
-using Persistence.Common;
+﻿using Persistence.Common;
 using Persistence.Entities;
 
 namespace Persistence.Repositories.Interfaces;
 
-// Define consultas y persistencia para productos agregados a ordenes.
 public interface IDetalleProductoRepository
 {
     Task<DetalleProducto?> GetByIdAsync(int id);

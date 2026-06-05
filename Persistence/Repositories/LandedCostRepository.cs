@@ -1,11 +1,10 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Persistence.Context;
 using Persistence.Entities;
 using Persistence.Repositories.Interfaces;
 
 namespace Persistence.Repositories;
 
-// Implementa consultas y persistencia basica para calculos oficiales de landed cost.
 public class LandedCostRepository : ILandedCostRepository
 {
     private readonly AppDbContext _context;

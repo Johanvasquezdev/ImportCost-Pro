@@ -1,11 +1,10 @@
-using Application.Contracts;
+﻿using Application.Contracts;
 using Application.DTOs.Importadores;
 using Persistence.Entities;
 using Persistence.Repositories.Interfaces;
 
 namespace Application.Services;
 
-// Coordina las reglas de negocio de importadores y delega la persistencia al repositorio.
 public class ImportadorService : IImportadorService
 {
     private readonly IImportadorRepository _repository;

@@ -1,9 +1,8 @@
-using Application.Common;
+﻿using Application.Common;
 using Application.DTOs.Monedas;
 
 namespace Application.Contracts;
 
-// Define las operaciones de aplicacion para gestionar Moneda desde la capa web.
 public interface IMonedaService
 {
     Task<ServiceResult<MonedaSelectDto>> CrearAsync(MonedaCreateDto dto);

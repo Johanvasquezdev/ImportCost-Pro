@@ -1,9 +1,8 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Persistence.Entities;
 
 namespace Persistence.Context;
 
-// Coordina el modelo de datos de ImportCost Pro y expone las tablas que Entity Framework persiste en SQL Server.
 public class AppDbContext : DbContext
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)

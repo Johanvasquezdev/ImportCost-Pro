@@ -1,4 +1,4 @@
-using Application.Contracts;
+﻿using Application.Contracts;
 using Application.DTOs.Productos;
 using Persistence.Common;
 using Persistence.Entities;
@@ -6,7 +6,6 @@ using Persistence.Repositories.Interfaces;
 
 namespace Application.Services;
 
-// Coordina las reglas de negocio de productos y delega la persistencia al repositorio.
 public class ProductoService : IProductoService
 {
     private readonly IProductoRepository _repository;

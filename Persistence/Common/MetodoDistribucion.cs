@@ -1,6 +1,5 @@
-namespace Persistence.Common;
+﻿namespace Persistence.Common;
 
-// Enumera los metodos usados para distribuir gastos entre productos de una orden.
 public enum MetodoDistribucion
 {
     PorValorFOB = 1,

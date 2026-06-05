@@ -1,9 +1,8 @@
-using Persistence.Context;
+﻿using Persistence.Context;
 using Persistence.Repositories.Interfaces;
 
 namespace Persistence.Repositories;
 
-// Coordina repositorios genericos y confirma los cambios del DbContext como una unidad.
 public class UnitOfWork : IUnitOfWork
 {
     private readonly AppDbContext _context;
@@ -14,7 +13,6 @@ public class UnitOfWork : IUnitOfWork
         _context = context;
     }
 
-    // Devuelve un repositorio generico cacheado para la entidad solicitada.
     public IGenericRepository<TEntity> Repository<TEntity>() where TEntity : class
     {
         var entityType = typeof(TEntity);
@@ -29,7 +27,6 @@ public class UnitOfWork : IUnitOfWork
         return genericRepository;
     }
 
-    // Persiste en base de datos todos los cambios pendientes del contexto.
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         return _context.SaveChangesAsync(cancellationToken);

@@ -1,10 +1,9 @@
-using Application.Contracts;
+﻿using Application.Contracts;
 using Application.Services;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Application;
 
-// Registra en el contenedor de dependencias los servicios de aplicacion que usa la capa web.
 public static class ServiceExtensions
 {
     public static IServiceCollection AddApplicationServices(this IServiceCollection services)

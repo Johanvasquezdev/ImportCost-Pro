@@ -1,13 +1,9 @@
-using Application.DTOs.DetalleProductos;
+﻿using Application.DTOs.DetalleProductos;
 using Application.DTOs.GastosImportacion;
 using Application.DTOs.OrdenesImportacion;
 
 namespace Application.ViewModels.Ordenes;
 
-/// <summary>
-/// ViewModel para el detalle de una orden de importación.
-/// Muestra la orden, productos agregados, gastos y permisos de acción.
-/// </summary>
 public class OrdenImportacionDetailViewModel
 {
     public OrdenImportacionSelectDto Orden { get; set; } = new();

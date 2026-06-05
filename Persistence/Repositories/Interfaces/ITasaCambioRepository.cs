@@ -1,8 +1,7 @@
-using Persistence.Entities;
+﻿using Persistence.Entities;
 
 namespace Persistence.Repositories.Interfaces;
 
-// Define consultas y persistencia para tasas de cambio.
 public interface ITasaCambioRepository
 {
     Task<TasaCambio?> GetByIdAsync(int id);

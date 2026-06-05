@@ -1,8 +1,7 @@
-using Persistence.Common;
+﻿using Persistence.Common;
 
 namespace Application.DTOs.GastosImportacion;
 
-// Transporta los datos de consulta de GastoImportacion hacia las vistas y servicios consumidores.
 public class GastoImportacionSelectDto
 {
     public int Id { get; set; }
@@ -20,7 +19,6 @@ public class GastoImportacionSelectDto
     public string? OrdenNumero { get; set; }
 }
 
-// Recibe los datos necesarios para crear un registro de GastoImportacion desde la capa web.
 public class GastoImportacionCreateDto
 {
     public int OrdenImportacionId { get; set; }
@@ -31,7 +29,6 @@ public class GastoImportacionCreateDto
     public MetodoDistribucion MetodoDistribucion { get; set; }
 }
 
-// Recibe los datos necesarios para actualizar un registro existente de GastoImportacion.
 public class GastoImportacionEditDto
 {
     public int Id { get; set; }

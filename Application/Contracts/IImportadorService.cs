@@ -1,9 +1,8 @@
-using Application.Common;
+﻿using Application.Common;
 using Application.DTOs.Importadores;
 
 namespace Application.Contracts;
 
-// Define las operaciones de aplicacion para gestionar Importador desde la capa web.
 public interface IImportadorService
 {
     Task<ServiceResult<ImportadorSelectDto>> CrearAsync(ImportadorCreateDto dto);

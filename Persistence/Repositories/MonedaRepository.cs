@@ -1,11 +1,10 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Persistence.Context;
 using Persistence.Entities;
 using Persistence.Repositories.Interfaces;
 
 namespace Persistence.Repositories;
 
-// Implementa consultas y persistencia basica del catalogo de monedas.
 public class MonedaRepository : IMonedaRepository
 {
     private readonly AppDbContext _context;

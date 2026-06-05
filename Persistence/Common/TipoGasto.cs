@@ -1,6 +1,5 @@
-namespace Persistence.Common;
+﻿namespace Persistence.Common;
 
-// Enumera los tipos de gastos que pueden afectar el costo total de una importacion.
 public enum TipoGasto
 {
     FleteInternacional = 1,

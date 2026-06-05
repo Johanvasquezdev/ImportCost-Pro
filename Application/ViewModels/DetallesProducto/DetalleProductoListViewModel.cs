@@ -1,11 +1,7 @@
-using Application.DTOs.DetalleProductos;
+﻿using Application.DTOs.DetalleProductos;
 
 namespace Application.ViewModels.DetallesProducto;
 
-/// <summary>
-/// ViewModel para listar detalles de productos en una orden.
-/// Contiene lista de detalles + información de contexto de la orden.
-/// </summary>
 public class DetalleProductoListViewModel
 {
     public IEnumerable<DetalleProductoSelectDto> Detalles { get; set; } = [];

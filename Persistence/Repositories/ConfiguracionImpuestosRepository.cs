@@ -1,11 +1,10 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Persistence.Context;
 using Persistence.Entities;
 using Persistence.Repositories.Interfaces;
 
 namespace Persistence.Repositories;
 
-// Implementa consultas y persistencia basica de la configuracion fiscal global.
 public class ConfiguracionImpuestosRepository : IConfiguracionImpuestosRepository
 {
     private readonly AppDbContext _context;

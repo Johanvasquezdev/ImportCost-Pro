@@ -1,4 +1,4 @@
-using Application.Contracts;
+﻿using Application.Contracts;
 using Application.DTOs.Proveedores;
 using Application.ViewModels.Proveedores;
 using Microsoft.AspNetCore.Mvc;
@@ -164,7 +164,7 @@ public class ProveedoresController(IProveedorService proveedorService, IPaisServ
     {
         if (await _proveedorService.TieneOrdenesAsociadasAsync(id))
         {
-            TempData["Error"] = "Operación bloqueada: este proveedor tiene una orden activa.";
+            TempData["Error"] = "OperaciÃ³n bloqueada: este proveedor tiene una orden activa.";
             return RedirectToAction(nameof(Index));
         }
 

@@ -1,8 +1,7 @@
-using Persistence.Entities;
+﻿using Persistence.Entities;
 
 namespace Persistence.Repositories.Interfaces;
 
-// Define consultas y persistencia para ordenes de importacion.
 public interface IOrdenImportacionRepository
 {
     Task<OrdenImportacion?> GetByIdAsync(int id);

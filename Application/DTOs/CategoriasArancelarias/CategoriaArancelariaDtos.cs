@@ -1,6 +1,5 @@
-namespace Application.DTOs.CategoriasArancelarias;
+﻿namespace Application.DTOs.CategoriasArancelarias;
 
-// Transporta los datos de consulta de CategoriaArancelaria hacia las vistas y servicios consumidores.
 public class CategoriaArancelariaSelectDto
 {
     public int Id { get; set; }
@@ -19,7 +18,6 @@ public class CategoriaArancelariaSelectDto
     public decimal PorcentajeImpuestoSelectivo { get; set; }
 }
 
-// Recibe los datos necesarios para crear un registro de CategoriaArancelaria desde la capa web.
 public class CategoriaArancelariaCreateDto
 {
     public string Nombre { get; set; } = string.Empty;
@@ -32,7 +30,6 @@ public class CategoriaArancelariaCreateDto
     public bool Activa { get; set; } = true;
 }
 
-// Recibe los datos necesarios para actualizar un registro existente de CategoriaArancelaria..
 public class CategoriaArancelariaEditDto
 {
     public int Id { get; set; }

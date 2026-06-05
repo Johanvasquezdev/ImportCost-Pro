@@ -1,11 +1,10 @@
-using Application.Contracts;
+﻿using Application.Contracts;
 using Application.DTOs.Paises;
 using Persistence.Entities;
 using Persistence.Repositories.Interfaces;
 
 namespace Application.Services;
 
-// Coordina las reglas de negocio del catalogo de paises y delega la persistencia al repositorio.
 public class PaisService : IPaisService
 {
     private readonly IPaisRepository _repository;

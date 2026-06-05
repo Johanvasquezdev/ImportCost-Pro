@@ -1,8 +1,7 @@
-using Application.DTOs.GastosImportacion;
+﻿using Application.DTOs.GastosImportacion;
 
 namespace Application.Contracts;
 
-// Define las operaciones de aplicacion para gestionar GastoImportacion desde la capa web.
 public interface IGastoImportacionService
 {
     Task<ServiceResult<GastoImportacionSelectDto>> AgregarAsync(GastoImportacionCreateDto dto);

@@ -1,9 +1,7 @@
-using Persistence.Common;
-using System.ComponentModel.DataAnnotations;
+﻿using Persistence.Common;
 
 namespace Application.DTOs.OrdenesImportacion;
 
-// Transporta los datos de consulta de OrdenImportacion hacia las vistas y servicios consumidores.
 public class OrdenImportacionSelectDto
 {
     public int Id { get; set; }
@@ -31,7 +29,6 @@ public class OrdenImportacionSelectDto
     public bool PuedeEliminar => !TieneCalculoOficial;
 }
 
-// Recibe los datos necesarios para crear un registro de OrdenImportacion desde la capa web.
 public class OrdenImportacionCreateDto
 {
     public string NumeroOrden { get; set; } = string.Empty;
@@ -40,13 +37,10 @@ public class OrdenImportacionCreateDto
     public int PaisOrigenId { get; set; }
     public int MonedaId { get; set; }
     public DateTime FechaOrden { get; set; } = DateTime.Today;
-    [Required(ErrorMessage = "La modalidad de transporte es obligatoria.")]
-    [AllowedValues("Maritimo", "Aereo", "Terrestre", "Multimodal", ErrorMessage = "Modalidad inválida.")]
     public string ModalidadTransporte { get; set; } = string.Empty;
     public string? Observaciones { get; set; }
 }
 
-// Recibe los datos necesarios para actualizar un registro existente de OrdenImportacion.
 public class OrdenImportacionEditDto
 {
     public int Id { get; set; }

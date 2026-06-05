@@ -1,11 +1,7 @@
-using Application.DTOs.LandedCost;
+﻿using Application.DTOs.LandedCost;
 
 namespace Application.ViewModels.LandedCost;
 
-/// <summary>
-/// ViewModel para mostrar el cálculo de landed cost.
-/// Contiene el resultado del cálculo + permisos de acción (guardar, cerrar orden).
-/// </summary>
 public class LandedCostCalculoViewModel
 {
     public LandedCostResumenDto Calculo { get; set; } = new();

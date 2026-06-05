@@ -1,9 +1,8 @@
-using Persistence.Common;
+﻿using Persistence.Common;
 using Persistence.Entities;
 
 namespace Persistence.Repositories.Interfaces;
 
-// Define consultas y persistencia para gastos de importacion.
 public interface IGastoImportacionRepository
 {
     Task<GastoImportacion?> GetByIdAsync(int id);

@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Persistence.Common;
 using Persistence.Context;
 using Persistence.Entities;
@@ -6,7 +6,6 @@ using Persistence.Repositories.Interfaces;
 
 namespace Persistence.Repositories;
 
-// Implementa consultas y persistencia basica de gastos de importacion.
 public class GastoImportacionRepository : IGastoImportacionRepository
 {
     private readonly AppDbContext _context;

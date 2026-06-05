@@ -1,11 +1,10 @@
-using Application.Contracts;
+﻿using Application.Contracts;
 using Application.DTOs.ConfiguracionImpuestos;
 using Persistence.Entities;
 using Persistence.Repositories.Interfaces;
 
 namespace Application.Services;
 
-// Coordina las reglas de negocio de la configuracion fiscal global y delega la persistencia al repositorio.
 public class ConfiguracionImpuestosService : IConfiguracionImpuestosService
 {
     private readonly IConfiguracionImpuestosRepository _repository;

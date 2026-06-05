@@ -1,4 +1,4 @@
-using Application.Contracts;
+﻿using Application.Contracts;
 using Application.DTOs.GastosImportacion;
 using Persistence.Common;
 using Persistence.Entities;
@@ -6,7 +6,6 @@ using Persistence.Repositories.Interfaces;
 
 namespace Application.Services;
 
-// Coordina las reglas de negocio de gastos de importacion y delega la persistencia al repositorio.
 public class GastoImportacionService : IGastoImportacionService
 {
     private readonly IGastoImportacionRepository _repository;

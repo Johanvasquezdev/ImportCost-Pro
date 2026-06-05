@@ -1,11 +1,10 @@
-using Application.Contracts;
+﻿using Application.Contracts;
 using Application.DTOs.LandedCost;
 using Persistence.Entities;
 using Persistence.Repositories.Interfaces;
 
 namespace Application.Services;
 
-// Centraliza las reglas de negocio y los calculos matematicos del landed cost.
 public class LandedCostService : ILandedCostService
 {
     private readonly ILandedCostRepository _repository;
@@ -17,7 +16,6 @@ public class LandedCostService : ILandedCostService
         _tasaCambioRepository = tasaCambioRepository;
     }
 
-    // Calcula el landed cost de una orden usando datos persistidos y reglas financieras del sistema.
     public async Task<ServiceResult<LandedCostResumenDto>> CalcularAsync(int ordenId)
     {
         if (ordenId <= 0)
@@ -38,7 +36,6 @@ public class LandedCostService : ILandedCostService
         return await CalcularDesdeDatosAsync(datos);
     }
 
-    // Guarda el resultado oficial y deja la orden en estado Calculada para preservar trazabilidad historica.
     public async Task<ServiceResult> GuardarCalculoOficialAsync(int ordenId)
     {
         if (ordenId <= 0)
@@ -76,7 +73,6 @@ public class LandedCostService : ILandedCostService
         return ServiceResult.Ok();
     }
 
-    // Consulta el calculo oficial guardado sin recalcular datos historicos.
     public async Task<ServiceResult<LandedCostResumenDto>> ObtenerCalculoOficialAsync(int ordenId)
     {
         if (ordenId <= 0)
@@ -90,7 +86,6 @@ public class LandedCostService : ILandedCostService
             : ServiceResult<LandedCostResumenDto>.Ok(MapToDto(resultado));
     }
 
-    // Convierte el grafo de entidades cargado desde Persistence en la estructura usada por el calculo.
     private static LandedCostCalculoDataDto BuildCalculoData(OrdenImportacion orden, Moneda? monedaLocal, ConfiguracionImpuestos? configuracion)
     {
         return new LandedCostCalculoDataDto
@@ -145,7 +140,6 @@ public class LandedCostService : ILandedCostService
         };
     }
 
-    // Ejecuta las validaciones principales antes de procesar tasas, gastos e impuestos.
     private async Task<ServiceResult<LandedCostResumenDto>> CalcularDesdeDatosAsync(LandedCostCalculoDataDto datos)
     {
         if (datos.Estado == EstadoOrden.Cerrada)
@@ -236,7 +230,6 @@ public class LandedCostService : ILandedCostService
         return ServiceResult<LandedCostResumenDto>.Ok(CalcularTotales(datos, tasaOrden, gastosAplicados, flete, seguro, monedaLocalId));
     }
 
-    // Obtiene la tasa correcta hacia la moneda local o usa 1 cuando la moneda ya es local.
     private async Task<ServiceResult<decimal>> ObtenerTasaAplicableAsync(int monedaOrigenId, int monedaLocalId, DateTime fecha, string contexto)
     {
         if (monedaOrigenId == monedaLocalId)
@@ -253,7 +246,6 @@ public class LandedCostService : ILandedCostService
         return ServiceResult<decimal>.Ok(tasa.Tasa);
     }
 
-    // Valida cantidades, precios, margenes y categorias fiscales antes de calcular.
     private static ServiceResult ValidarDetalles(IEnumerable<LandedCostDetalleCalculoDto> detalles)
     {
         foreach (var detalle in detalles)
@@ -283,7 +275,6 @@ public class LandedCostService : ILandedCostService
         return ServiceResult.Ok();
     }
 
-    // Valida que los metodos de distribucion tengan bases mayores que cero.
     private static ServiceResult ValidarDistribucion(LandedCostCalculoDataDto datos)
     {
         var hayDistribucionPorPeso = datos.GastosImportacion.Any(g => g.MetodoDistribucion == MetodoDistribucion.PorPeso);
@@ -328,7 +319,6 @@ public class LandedCostService : ILandedCostService
         return ServiceResult.Ok();
     }
 
-    // Calcula prorrateos, impuestos y precios sugeridos manteniendo precision decimal interna.
     private static LandedCostResumenDto CalcularTotales(
         LandedCostCalculoDataDto datos,
         decimal tasaOrden,
@@ -448,7 +438,6 @@ public class LandedCostService : ILandedCostService
         };
     }
 
-    // Convierte el resultado calculado en entidades persistibles para guardar el snapshot oficial.
     private static LandedCostResultado MapToEntity(LandedCostResumenDto calculo)
     {
         return new LandedCostResultado
@@ -506,7 +495,6 @@ public class LandedCostService : ILandedCostService
         };
     }
 
-    // Convierte el calculo oficial guardado en DTO sin recalcular valores historicos.
     private static LandedCostResumenDto MapToDto(LandedCostResultado resultado)
     {
         return new LandedCostResumenDto
