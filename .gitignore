@@ -42,6 +42,6 @@ Thumbs.db
 Desktop.ini
 .DS_Store
 
+Persistence/Migrations/MySql/20260605023702_createWithMysql.cs
+Persistence/Migrations/MySql/20260605023702_createWithMysql.Designer.cs
 Persistence/Migrations/MySql/AppDbContextModelSnapshot.cs
-Persistence/Migrations/MySql/20260602062651_createwithMysql.cs
-Persistence/Migrations/MySql/20260602062651_createwithMysql.Designer.cs

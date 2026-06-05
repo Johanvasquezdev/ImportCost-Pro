@@ -16,12 +16,23 @@ public class MonedaService : IMonedaService
 
     public async Task<ServiceResult<MonedaSelectDto>> CrearAsync(MonedaCreateDto dto)
     {
+        if (dto!.EsMonedaLocal && dto.Activa)
+        {
+            var existeMonedaLocal = await _repository.ExistsLocalCurrencyAsync();
+            if (existeMonedaLocal)
+            {
+                return ServiceResult<MonedaSelectDto>.Fail(
+                    "Ya existe una moneda configurada como moneda local..."
+                );
+            }
+        }
         var validation = ServiceValidation.ValidateDto<MonedaSelectDto>(dto) ??
             ValidateMoneda(dto?.Nombre, dto?.CodigoISO, dto?.Simbolo);
         if (validation is not null)
         {
             return validation;
         }
+        
 
         var codigoIso = dto!.CodigoISO.Trim().ToUpperInvariant();
         if (await _repository.ExistsCodigoIsoAsync(codigoIso))
