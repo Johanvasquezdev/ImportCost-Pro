@@ -291,6 +291,20 @@ public class OrdenesImportacionController( IOrdenImportacionService ordenService
         TempData["Success"] = "Orden cerrada exitosamente.";
         return RedirectToAction(nameof(Detail), new { id });
     }
+
+    public async Task<IActionResult> BillingDetails(int id)
+    {
+        var result = await _landedCostService.ObtenerCalculoOficialAsync(id);
+
+        if (!result.Success)
+        {
+            TempData["Error"] = "No se encontro un calculo oficial para esta orden.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        return View(result.Data);
+    }
+
     #region private methods
     private async Task RellenarListasAsync(OrdenImportacionCreateViewModel viewModel)
     {

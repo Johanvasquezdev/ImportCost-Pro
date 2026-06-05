@@ -10,6 +10,12 @@
         <a asp-action="Index" class="btn-secondary-mod" style="margin-right: 15px;">
             <i class="bi bi-arrow-left"></i> Volver al Listado
         </a>
+        @if (Model.Orden.Estado == EstadoOrden.Calculada || Model.Orden.Estado == EstadoOrden.Cerrada)
+        {
+            <a asp-action="BillingDetails" asp-route-id="@Model.Orden.Id" class="btn-action" style="background: var(--clr-blue);">
+                <i class="bi bi-receipt"></i> Ver Factura
+            </a>
+        }
         @if (Model.PuedeCalcular) { <a asp-action="Calculate" asp-route-id="@Model.Orden.Id" class="btn-action" style="background: var(--clr-purple);">Calcular</a> }
         @if (Model.PuedeCerrar) { <a asp-action="Closed" asp-route-id="@Model.Orden.Id" class="btn-action" style="background: var(--clr-green);">Cerrar</a> }
         @if (Model.PuedeCancelar) { <a asp-action="Cancelled" asp-route-id="@Model.Orden.Id" class="btn-delete">Cancelar</a> }
