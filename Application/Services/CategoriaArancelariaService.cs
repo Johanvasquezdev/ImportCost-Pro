@@ -163,6 +163,7 @@ public class CategoriaArancelariaService : ICategoriaArancelariaService
         AplicaITBIS = categoria.AplicaITBIS,
         PorcentajeITBIS = categoria.PorcentajeITBIS,
         AplicaImpuestoSelectivo = categoria.AplicaImpuestoSelectivo,
-        PorcentajeImpuestoSelectivo = categoria.PorcentajeImpuestoSelectivo
+        PorcentajeImpuestoSelectivo = categoria.PorcentajeImpuestoSelectivo,
+        Activa = categoria.Activa
     };
 }
