@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Persistence.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialCreate : Migration
+    public partial class Initial : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -40,29 +40,12 @@ namespace Persistence.Migrations
                     PorcentajeTasaServicioAduanal = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     PorcentajeITBISDefecto = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     PorcentajeArancelDefecto = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    UltimaActualizacion = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "GETUTCDATE()"),
                     Activo = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_ConfiguracionesImpuestos", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Importadores",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Nombre = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                    RNC = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
-                    Telefono = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
-                    Email = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
-                    Direccion = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
-                    Activo = table.Column<bool>(type: "bit", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Importadores", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -105,7 +88,7 @@ namespace Persistence.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     MonedaOrigenId = table.Column<int>(type: "int", nullable: false),
                     MonedaDestinoId = table.Column<int>(type: "int", nullable: false),
-                    Tasa = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Tasa = table.Column<decimal>(type: "decimal(18,6)", nullable: false),
                     FechaVigencia = table.Column<DateTime>(type: "date", nullable: false),
                     Activo = table.Column<bool>(type: "bit", nullable: false)
                 },
@@ -122,6 +105,31 @@ namespace Persistence.Migrations
                         name: "FK_TasasCambio_Monedas_MonedaOrigenId",
                         column: x => x.MonedaOrigenId,
                         principalTable: "Monedas",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Importadores",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Nombre = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
+                    RNC = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
+                    PaisId = table.Column<int>(type: "int", nullable: false),
+                    Telefono = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
+                    Email = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
+                    Direccion = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    Activo = table.Column<bool>(type: "bit", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Importadores", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Importadores_Paises_PaisId",
+                        column: x => x.PaisId,
+                        principalTable: "Paises",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -204,6 +212,7 @@ namespace Persistence.Migrations
                     PaisOrigenId = table.Column<int>(type: "int", nullable: false),
                     MonedaId = table.Column<int>(type: "int", nullable: false),
                     FechaOrden = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    ModalidadTransporte = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     FOBTotal = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     Estado = table.Column<int>(type: "int", nullable: false),
                     Observaciones = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
@@ -282,6 +291,7 @@ namespace Persistence.Migrations
                     Tipo = table.Column<int>(type: "int", nullable: false),
                     MonedaId = table.Column<int>(type: "int", nullable: false),
                     Monto = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Fecha = table.Column<DateTime>(type: "date", nullable: false),
                     MetodoDistribucion = table.Column<int>(type: "int", nullable: false),
                     Activo = table.Column<bool>(type: "bit", nullable: false)
                 },
@@ -319,6 +329,10 @@ namespace Persistence.Migrations
                     ITBISTotal = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     GastosLocalesTotal = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     CostoTotalImportacion = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    TasaCambioOrdenUsada = table.Column<decimal>(type: "decimal(18,6)", nullable: false),
+                    PorcentajeTasaServicioAduanalAplicado = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
+                    PorcentajeITBISAplicado = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
+                    PorcentajeArancelDefectoAplicado = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
                     FechaCalculo = table.Column<DateTime>(type: "datetime2", nullable: false),
                     Activo = table.Column<bool>(type: "bit", nullable: false)
                 },
@@ -362,6 +376,10 @@ namespace Persistence.Migrations
                     CostoUnitario = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     PrecioSugerido = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     MargenDeseado = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    PorcentajeArancelAplicado = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
+                    PorcentajeITBISAplicado = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
+                    PorcentajeImpuestoSelectivoAplicado = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
+                    PorcentajeTasaServicioAduanalAplicado = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
                     Activo = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
@@ -381,11 +399,52 @@ namespace Persistence.Migrations
                         onDelete: ReferentialAction.Restrict);
                 });
 
+            migrationBuilder.CreateTable(
+                name: "LandedCostGastosDetalles",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    LandedCostResultadoId = table.Column<int>(type: "int", nullable: false),
+                    GastoImportacionId = table.Column<int>(type: "int", nullable: false),
+                    Tipo = table.Column<int>(type: "int", nullable: false),
+                    MonedaId = table.Column<int>(type: "int", nullable: false),
+                    MontoOriginal = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Fecha = table.Column<DateTime>(type: "date", nullable: false),
+                    MetodoDistribucion = table.Column<int>(type: "int", nullable: false),
+                    TasaCambioUsada = table.Column<decimal>(type: "decimal(18,6)", nullable: false),
+                    MontoLocal = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Activo = table.Column<bool>(type: "bit", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_LandedCostGastosDetalles", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_LandedCostGastosDetalles_LandedCostResultados_LandedCostResultadoId",
+                        column: x => x.LandedCostResultadoId,
+                        principalTable: "LandedCostResultados",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_LandedCostGastosDetalles_Monedas_MonedaId",
+                        column: x => x.MonedaId,
+                        principalTable: "Monedas",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
             migrationBuilder.CreateIndex(
                 name: "IX_CategoriasArancelarias_Codigo",
                 table: "CategoriasArancelarias",
                 column: "Codigo",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ConfiguracionesImpuestos_Activo",
+                table: "ConfiguracionesImpuestos",
+                column: "Activo",
+                unique: true,
+                filter: "[Activo] = 1");
 
             migrationBuilder.CreateIndex(
                 name: "IX_DetallesProducto_OrdenImportacionId_ProductoId",
@@ -409,6 +468,11 @@ namespace Persistence.Migrations
                 column: "OrdenImportacionId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Importadores_PaisId",
+                table: "Importadores",
+                column: "PaisId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Importadores_RNC",
                 table: "Importadores",
                 column: "RNC",
@@ -425,6 +489,16 @@ namespace Persistence.Migrations
                 column: "ProductoId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_LandedCostGastosDetalles_LandedCostResultadoId",
+                table: "LandedCostGastosDetalles",
+                column: "LandedCostResultadoId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_LandedCostGastosDetalles_MonedaId",
+                table: "LandedCostGastosDetalles",
+                column: "MonedaId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_LandedCostResultados_MonedaLocalId",
                 table: "LandedCostResultados",
                 column: "MonedaLocalId");
@@ -435,12 +509,18 @@ namespace Persistence.Migrations
                 column: "OrdenImportacionId",
                 unique: true);
 
-
             migrationBuilder.CreateIndex(
                 name: "IX_Monedas_CodigoISO",
                 table: "Monedas",
                 column: "CodigoISO",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Monedas_EsMonedaLocal",
+                table: "Monedas",
+                column: "EsMonedaLocal",
+                unique: true,
+                filter: "[EsMonedaLocal] = 1 AND [Activo] = 1");
 
             migrationBuilder.CreateIndex(
                 name: "IX_OrdenesImportacion_ImportadorId",
@@ -528,19 +608,22 @@ namespace Persistence.Migrations
                 name: "LandedCostDetalles");
 
             migrationBuilder.DropTable(
-                name: "LandedCostResultados");
-
-            migrationBuilder.DropTable(
-                name: "Productos");
-
-            migrationBuilder.DropTable(
-                name: "OrdenesImportacion");
+                name: "LandedCostGastosDetalles");
 
             migrationBuilder.DropTable(
                 name: "TasasCambio");
 
             migrationBuilder.DropTable(
+                name: "Productos");
+
+            migrationBuilder.DropTable(
+                name: "LandedCostResultados");
+
+            migrationBuilder.DropTable(
                 name: "CategoriasArancelarias");
+
+            migrationBuilder.DropTable(
+                name: "OrdenesImportacion");
 
             migrationBuilder.DropTable(
                 name: "Importadores");

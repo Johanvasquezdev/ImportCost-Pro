@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.Net.Mail;
 using Application.DTOs.CategoriasArancelarias;
 using Application.DTOs.ConfiguracionImpuestos;
@@ -14,9 +14,6 @@ using Application.DTOs.TasasCambio;
 
 namespace Application.Validators;
 
-/// <summary>
-/// Reglas de validacion MVC reutilizables para ViewModels de entrada.
-/// </summary>
 internal static class ViewModelValidation
 {
     public static IEnumerable<ValidationResult> Validate(CategoriaArancelariaCreateDto dto, string prefix) => ValidateCategoria(dto.Nombre, dto.Codigo, dto.PorcentajeArancel, dto.PorcentajeITBIS, dto.PorcentajeImpuestoSelectivo, prefix);
@@ -139,7 +136,7 @@ internal static class ViewModelValidation
         }
     }
 
-    public static IEnumerable<ValidationResult> Validate(OrdenImportacionCreateDto dto, string prefix) => ValidateOrden(dto.NumeroOrden, dto.ImportadorId, dto.ProveedorId, dto.PaisOrigenId, dto.MonedaId, dto.FechaOrden, dto.Observaciones, prefix);
+    public static IEnumerable<ValidationResult> Validate(OrdenImportacionCreateDto dto, string prefix) => ValidateOrden(dto.NumeroOrden, dto.ImportadorId, dto.ProveedorId, dto.PaisOrigenId, dto.MonedaId, dto.FechaOrden, dto.ModalidadTransporte, dto.Observaciones, prefix);
 
     public static IEnumerable<ValidationResult> Validate(OrdenImportacionEditDto dto, string prefix)
     {
@@ -148,7 +145,7 @@ internal static class ViewModelValidation
             yield return result;
         }
 
-        foreach (var result in ValidateOrden(dto.NumeroOrden, dto.ImportadorId, dto.ProveedorId, dto.PaisOrigenId, dto.MonedaId, dto.FechaOrden, dto.Observaciones, prefix))
+        foreach (var result in ValidateOrden(dto.NumeroOrden, dto.ImportadorId, dto.ProveedorId, dto.PaisOrigenId, dto.MonedaId, dto.FechaOrden, dto.ModalidadTransporte, dto.Observaciones, prefix))
         {
             yield return result;
         }
@@ -364,7 +361,7 @@ internal static class ViewModelValidation
         }
     }
 
-    private static IEnumerable<ValidationResult> ValidateOrden(string numeroOrden, int importadorId, int proveedorId, int paisOrigenId, int monedaId, DateTime fechaOrden, string? observaciones, string prefix)
+    private static IEnumerable<ValidationResult> ValidateOrden(string numeroOrden, int importadorId, int proveedorId, int paisOrigenId, int monedaId, DateTime fechaOrden, string modalidadTransporte, string? observaciones, string prefix)
     {
         foreach (var result in Required(numeroOrden, Field(prefix, nameof(OrdenImportacionCreateDto.NumeroOrden)), "El numero de orden es requerido."))
         {
@@ -399,6 +396,16 @@ internal static class ViewModelValidation
         foreach (var result in Date(fechaOrden, Field(prefix, nameof(OrdenImportacionCreateDto.FechaOrden)), "La fecha de la orden es requerida."))
         {
             yield return result;
+        }
+
+        foreach (var result in Required(modalidadTransporte, Field(prefix, nameof(OrdenImportacionCreateDto.ModalidadTransporte)), "La modalidad de transporte es obligatoria."))
+        {
+            yield return result;
+        }
+
+        if (!string.IsNullOrWhiteSpace(modalidadTransporte) && !new[] { "Maritimo", "Aereo", "Terrestre", "Multimodal" }.Contains(modalidadTransporte))
+        {
+            yield return new ValidationResult("Modalidad invalida.", [Field(prefix, nameof(OrdenImportacionCreateDto.ModalidadTransporte))]);
         }
 
         foreach (var result in MaxLength(observaciones, 500, Field(prefix, nameof(OrdenImportacionCreateDto.Observaciones)), "Las observaciones no pueden superar 500 caracteres."))

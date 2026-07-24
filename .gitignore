@@ -41,3 +41,14 @@ packages/
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+## Node.js & Tooling
+node_modules/
+.codex-remote-attachments/
+*.db
+*.db-shm
+*.db-wal
+
+Persistence/Migrations/MySql/20260605023702_createWithMysql.cs
+Persistence/Migrations/MySql/20260605023702_createWithMysql.Designer.cs
+Persistence/Migrations/MySql/AppDbContextModelSnapshot.cs

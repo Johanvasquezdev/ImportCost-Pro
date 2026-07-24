@@ -4,53 +4,125 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - ImportCost Pro</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="~/css/tailwind.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/ImportCost_Pro.styles.css" asp-append-version="true" />
+    <!-- Prevent flash of wrong theme -->
+    <script>
+        (function(){var t=localStorage.getItem('theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark-init');}})();
+    </script>
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm">
-            <div class="container-fluid px-3 px-lg-4">
-                <a class="navbar-brand text-primary" asp-controller="Home" asp-action="Index">ImportCost Pro</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="mainNavigation"
-                        aria-expanded="false" aria-label="Abrir navegación">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div id="mainNavigation" class="navbar-collapse collapse">
-                    <ul class="navbar-nav ms-auto gap-lg-1">
-                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Inicio</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Paises" asp-action="Index">Países</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Monedas" asp-action="Index">Monedas</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="TasasCambio" asp-action="Index">Tasas</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Importadores" asp-action="Index">Importadores</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Proveedores" asp-action="Index">Proveedores</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Productos" asp-action="Index">Productos</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="CategoriasArancelarias" asp-action="Index">Aranceles</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="GastosImportacion" asp-action="Index">Gastos</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="ConfiguracionImpuestos" asp-action="Index">Impuestos</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Ordenes" asp-action="Create">Nueva Orden</a></li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    </header>
+<body id="app-body">
 
-    <div class="container-fluid px-3 px-lg-4">
-        <main role="main">
+    <!-- Mobile Overlay -->
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="app-sidebar">
+        <div class="sidebar-header">
+            <a href="/" class="sidebar-logo">
+                <div class="sidebar-logo-icon">
+                    <i class="bi bi-calculator-fill"></i>
+                </div>
+                <span class="sidebar-logo-text">ImportCost Pro</span>
+            </a>
+            <button id="sidebar-close-btn" class="sidebar-close-btn" title="Cerrar menú">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="sidebar-section-label">Principal</div>
+            <a href="/" class="sidebar-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" ? "active" : "")">
+                <i class="bi bi-house-door"></i> <span class="sidebar-link-text">Dashboard</span>
+            </a>
+
+            <div class="sidebar-section-label">Operaciones</div>
+            <a href="/OrdenesImportacion" class="sidebar-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "OrdenesImportacion" ? "active" : "")">
+                <i class="bi bi-box-seam"></i> <span class="sidebar-link-text">Órdenes de Importación</span>
+            </a>
+
+            <div class="sidebar-section-label">Catálogos</div>
+            <a href="/Productos" class="sidebar-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Productos" ? "active" : "")">
+                <i class="bi bi-boxes"></i> <span class="sidebar-link-text">Productos</span>
+            </a>
+            <a href="/CategoriasArancelarias" class="sidebar-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "CategoriasArancelarias" ? "active" : "")">
+                <i class="bi bi-tags"></i> <span class="sidebar-link-text">Categorías Arancelarias</span>
+            </a>
+            <a href="/Proveedores" class="sidebar-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Proveedores" ? "active" : "")">
+                <i class="bi bi-truck"></i> <span class="sidebar-link-text">Proveedores</span>
+            </a>
+            <a href="/Importadores" class="sidebar-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Importadores" ? "active" : "")">
+                <i class="bi bi-building"></i> <span class="sidebar-link-text">Importadores</span>
+            </a>
+
+            <div class="sidebar-section-label">Configuración</div>
+            <a href="/Monedas" class="sidebar-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Monedas" ? "active" : "")">
+                <i class="bi bi-currency-exchange"></i> <span class="sidebar-link-text">Monedas</span>
+            </a>
+            <a href="/TasasCambio" class="sidebar-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "TasasCambio" ? "active" : "")">
+                <i class="bi bi-graph-up-arrow"></i> <span class="sidebar-link-text">Tasas de Cambio</span>
+            </a>
+            <a href="/Paises" class="sidebar-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Paises" ? "active" : "")">
+                <i class="bi bi-globe"></i> <span class="sidebar-link-text">Países</span>
+            </a>
+            <a href="/ConfiguracionImpuestos" class="sidebar-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "ConfiguracionImpuestos" ? "active" : "")">
+                <i class="bi bi-gear"></i> <span class="sidebar-link-text">Impuestos</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <button id="sidebar-collapse-btn" class="sidebar-collapse-btn" title="Colapsar menú">
+                <i class="bi bi-chevron-double-left"></i>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="app-main">
+
+        <!-- Topbar -->
+        <header class="app-topbar">
+            <div class="topbar-left">
+                <button id="mobile-menu-btn" class="mobile-menu-btn" title="Abrir menú">
+                    <i class="bi bi-list"></i>
+                </button>
+                <span class="page-title">@ViewData["Title"]</span>
+            </div>
+            <div class="topbar-right">
+                <button id="theme-toggle" class="theme-toggle-btn" title="Cambiar tema">
+                    <i class="bi bi-sun-fill"></i>
+                </button>
+                <div class="user-avatar">AD</div>
+            </div>
+        </header>
+
+        <!-- Content -->
+        <main class="app-content">
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert-error">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    @TempData["Error"]
+                </div>
+            }
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert-success">
+                    <i class="bi bi-check-circle-fill"></i>
+                    @TempData["Success"]
+                </div>
+            }
+
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top text-muted bg-white py-3">
-        <div class="container-fluid px-3 px-lg-4">
-            &copy; 2026 - ImportCost Pro - Sistema de cálculo de landed cost para importaciones.
-        </div>
-    </footer>
-
+    <!-- Scripts -->
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/app-shell.js" asp-append-version="true"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

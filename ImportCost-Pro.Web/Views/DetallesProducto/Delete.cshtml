@@ -1,0 +1,21 @@
+﻿@model Application.DTOs.DetalleProductos.DetalleProductoSelectDto
+@{
+    ViewData["Title"] = "Eliminar Producto";
+}
+
+<div class="delete-card">
+    <div class="delete-icon" style="background: #fee2e2; color: #dc2626;"><i class="bi bi-trash"></i></div>
+    <h2>¿Eliminar este producto?</h2>
+    <p>Se eliminará <strong>@Model.ProductoNombre</strong> de esta orden. Esto recalculará el FOB total.</p>
+
+    <form asp-action="Delete" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.Id" />
+        <input type="hidden" name="ordenId" value="@ViewBag.OrdenId" />
+
+        <div class="form-actions" style="border-top:none; margin-top:0;">
+            <button type="submit" class="btn-danger-lg">Confirmar Eliminación</button>
+            <a asp-controller="OrdenesImportacion" asp-action="Detail" asp-route-id="@ViewBag.OrdenId" class="btn-secondary-mod">Cancelar</a>
+        </div>
+    </form>
+</div>

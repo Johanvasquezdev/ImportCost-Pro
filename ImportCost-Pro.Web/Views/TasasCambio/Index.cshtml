@@ -1,0 +1,49 @@
+@model TasaCambioListViewModel
+@{
+    ViewData["Title"] = "Tasas de Cambio";
+}
+
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>Tasas de Cambio</h1>
+        <p>Equivalencias entre divisas.</p>
+    </div>
+    <a asp-action="Create" class="btn-primary-mod" style="--mod-color: var(--clr-orange);">
+        <i class="bi bi-plus-lg"></i> Registrar Tasa
+    </a>
+</div>
+
+<div class="data-table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Moneda Origen</th>
+                <th>Moneda Destino</th>
+                <th>Tasa</th>
+                <th>Fecha Vigencia</th>
+                <th>Estado</th>
+                <th class="text-end">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Tasas)
+            {
+                <tr>
+                    <td>@item.MonedaOrigenNombre</td>
+                    <td>@item.MonedaDestinoNombre</td>
+                    <td><span class="mono-val">@item.Tasa.ToString("N4")</span></td>
+                    <td>@item.FechaVigencia.ToShortDateString()</td>
+                    <td>
+                        <span class="@(item.Activo ? "badge-activo" : "badge-inactivo")">
+                            @(item.Activo ? "Activo" : "Inactivo")
+                        </span>
+                    </td>
+                    <td class="table-actions">
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn-action" style="background: var(--clr-blue-lt);">Editar</a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn-delete">Eliminar</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

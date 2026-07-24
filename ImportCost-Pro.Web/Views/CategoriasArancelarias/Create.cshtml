@@ -1,0 +1,55 @@
+﻿@model CategoriaArancelariaCreateViewModel
+@{
+    ViewData["Title"] = "Nueva Categoria Arancelaria";
+}
+
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>Nueva Categoria</h1>
+    </div>
+</div>
+
+<div class="form-card">
+    <div class="mod-header-stripe" style="--mod-color: var(--clr-purple);"></div>
+    <form asp-action="Create" method="post">
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="CategoriaDto.Codigo" class="form-label-mod">Código</label>
+                <input asp-for="CategoriaDto.Codigo" class="form-control-mod" required />
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="CategoriaDto.Nombre" class="form-label-mod">Nombre</label>
+                <input asp-for="CategoriaDto.Nombre" class="form-control-mod" required />
+                <span asp-validation-for="CategoriaDto.Nombre" class="field-error"></span>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label asp-for="CategoriaDto.PorcentajeArancel" class="form-label-mod">Arancel (%)</label>
+                <input asp-for="CategoriaDto.PorcentajeArancel" class="form-control-mod" type="number" step="0.01" required />
+                <span asp-validation-for="CategoriaDto.PorcentajeArancel" class="field-error"></span>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label asp-for="CategoriaDto.PorcentajeITBIS" class="form-label-mod">ITBIS (%)</label>
+                <input asp-for="CategoriaDto.PorcentajeITBIS" class="form-control-mod" type="number" step="0.01" required />
+                <span asp-validation-for="CategoriaDto.PorcentajeITBIS" class="field-error"></span>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label asp-for="CategoriaDto.PorcentajeImpuestoSelectivo" class="form-label-mod">Imp. Selectivo (%)</label>
+                <input asp-for="CategoriaDto.PorcentajeImpuestoSelectivo" class="form-control-mod" type="number" step="0.01" required />
+                <span asp-validation-for="CategoriaDto.PorcentajeImpuestoSelectivo" class="field-error"></span>
+            </div>
+        </div>
+
+        <div class="form-check-mod mb-3">
+            <input asp-for="CategoriaDto.AplicaITBIS" />
+            <label asp-for="CategoriaDto.AplicaITBIS">Aplica ITBIS</label>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary-mod" style="--mod-color: var(--clr-purple);">Guardar Categoría</button>
+            <a asp-action="Index" class="btn-secondary-mod">Cancelar</a>
+        </div>
+    </form>
+</div>

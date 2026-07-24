@@ -1,13 +1,11 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Persistence.Entities;
 
 namespace Persistence.EntityConfigurations;
 
-// Configura el mapeo EF Core de LandedCostResultado, incluyendo tabla, columnas, indices y relaciones.
 public class LandedCostResultadoConfiguration : IEntityTypeConfiguration<LandedCostResultado>
 {
-    // Aplica las reglas de mapeo, restricciones y relaciones de la entidad en EF Core.
     public void Configure(EntityTypeBuilder<LandedCostResultado> builder)
     {
         builder.ToTable("LandedCostResultados");

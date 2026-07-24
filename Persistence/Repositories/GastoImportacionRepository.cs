@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Persistence.Common;
 using Persistence.Context;
 using Persistence.Entities;
@@ -6,7 +6,6 @@ using Persistence.Repositories.Interfaces;
 
 namespace Persistence.Repositories;
 
-// Implementa consultas y persistencia basica de gastos de importacion.
 public class GastoImportacionRepository : IGastoImportacionRepository
 {
     private readonly AppDbContext _context;
@@ -20,7 +19,7 @@ public class GastoImportacionRepository : IGastoImportacionRepository
         _context.GastosImportacion.Include(g => g.OrdenImportacion).Include(g => g.Moneda).FirstOrDefaultAsync(g => g.Id == id);
 
     public async Task<IReadOnlyList<GastoImportacion>> GetByOrderAsync(int ordenId) =>
-        await _context.GastosImportacion.Include(g => g.Moneda).Where(g => g.OrdenImportacionId == ordenId).OrderBy(g => g.Id).ToListAsync();
+        await _context.GastosImportacion.AsNoTracking().Include(g => g.Moneda).Where(g => g.OrdenImportacionId == ordenId).OrderBy(g => g.Id).ToListAsync();
 
     public Task<EstadoOrden?> GetOrderStateByExpenseAsync(int id) =>
         _context.GastosImportacion.Where(g => g.Id == id).Select(g => (EstadoOrden?)g.OrdenImportacion!.Estado).FirstOrDefaultAsync();
@@ -36,4 +35,8 @@ public class GastoImportacionRepository : IGastoImportacionRepository
 
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) =>
         _context.SaveChangesAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<GastoImportacion>> GetAllAsync() =>
+    await _context.GastosImportacion.Include(g => g.OrdenImportacion).Include(g => g.Moneda)
+        .AsNoTracking().OrderByDescending(g => g.Fecha).ToListAsync();
 }

@@ -7,16 +7,33 @@ using Persistence.Repositories.Interfaces;
 
 namespace Persistence;
 
-// Centraliza el registro de dependencias de persistencia, DbContext y repositorios.
 public static class ServiceExtensions
 {
-    // Agrega al contenedor los servicios necesarios para acceder a SQL Server y repositorios.
     public static IServiceCollection AddPersistenceServices(this IServiceCollection services, IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("DefaultConnection");
-
+        var provider = configuration["DatabaseProvider"] ?? "SqlServer";
         services.AddDbContext<AppDbContext>(options =>
-            options.UseSqlServer(connectionString));
+        {
+            if (provider.Equals("MySql", StringComparison.OrdinalIgnoreCase))
+            {
+                var connectionString = configuration.GetConnectionString("MySqlConnection") ?? string.Empty;
+                var serverVersion = new MySqlServerVersion(new Version(9, 0, 0));
+
+                options.UseMySql(connectionString, serverVersion, m =>
+                {
+                    m.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName);
+                    m.MigrationsHistoryTable("__EFMigrationsHistory_MySql");
+                });
+            }
+            else
+            {
+                var connectionString = configuration.GetConnectionString("DefaultConnection");
+                options.UseSqlServer(connectionString, m => {
+                    m.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName);
+                    m.MigrationsHistoryTable("__EFMigrationsHistory_SqlServer");
+                });
+            }
+        });
 
         services.AddScoped<IPaisRepository, PaisRepository>();
         services.AddScoped<IMonedaRepository, MonedaRepository>();

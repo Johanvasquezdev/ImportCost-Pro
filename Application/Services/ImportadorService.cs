@@ -1,11 +1,10 @@
-using Application.Contracts;
+﻿using Application.Contracts;
 using Application.DTOs.Importadores;
 using Persistence.Entities;
 using Persistence.Repositories.Interfaces;
 
 namespace Application.Services;
 
-// Coordina las reglas de negocio de importadores y delega la persistencia al repositorio.
 public class ImportadorService : IImportadorService
 {
     private readonly IImportadorRepository _repository;
@@ -169,9 +168,15 @@ public class ImportadorService : IImportadorService
         Nombre = importador.Nombre,
         RNC = importador.RNC,
         PaisId = importador.PaisId,
+        PaisNombre = importador.Pais?.Nombre ?? string.Empty,
         Telefono = importador.Telefono,
         Email = importador.Email,
         Direccion = importador.Direccion,
         Activo = importador.Activo
     };
+
+    public async Task<bool> TieneOrdenesAsociadasAsync(int id)
+    {
+        return await _repository.HasOrdersAsync(id);
+    }
 }

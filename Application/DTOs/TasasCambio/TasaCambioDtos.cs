@@ -1,6 +1,5 @@
-namespace Application.DTOs.TasasCambio;
+﻿namespace Application.DTOs.TasasCambio;
 
-// Transporta los datos de consulta de TasaCambio hacia las vistas y servicios consumidores.
 public class TasaCambioSelectDto
 {
     public int Id { get; set; }
@@ -18,7 +17,6 @@ public class TasaCambioSelectDto
     public string EstadoTexto => Activa ? "Activa" : "Inactiva";
 }
 
-// Recibe los datos necesarios para crear un registro de TasaCambio desde la capa web.
 public class TasaCambioCreateDto
 {
     public int MonedaOrigenId { get; set; }
@@ -28,7 +26,6 @@ public class TasaCambioCreateDto
     public bool Activa { get; set; } = true;
 }
 
-// Recibe los datos necesarios para actualizar un registro existente de TasaCambio.
 public class TasaCambioEditDto
 {
     public int Id { get; set; }

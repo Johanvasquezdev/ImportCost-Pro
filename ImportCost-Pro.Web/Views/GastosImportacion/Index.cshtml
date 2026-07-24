@@ -1,0 +1,22 @@
+﻿@model GastoImportacionListViewModel
+<div class="page-header">
+    <h1>Gastos de Orden: @Model.OrdenNumero</h1>
+</div>
+<div class="data-table-wrap">
+    <table>
+        <thead><tr><th>Tipo</th><th>Monto</th><th>Distribución</th><th>Acciones</th></tr></thead>
+        <tbody>
+            @foreach (var g in Model.Gastos)
+            {
+                <tr>
+                    <td>@g.Tipo</td>
+                    <td>@g.Monto.ToString("C")</td>
+                    <td>@g.MetodoDistribucion</td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@g.Id" asp-route-ordenId="@Model.OrdenId" class="btn-action">Editar</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

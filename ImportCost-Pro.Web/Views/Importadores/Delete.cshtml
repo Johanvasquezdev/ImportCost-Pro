@@ -1,0 +1,35 @@
+﻿@model ImportadorSelectDto
+@{
+    ViewData["Title"] = "Eliminar Importador";
+}
+
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>Eliminar Importador</h1>
+    </div>
+</div>
+
+<div class="delete-card">
+    <div class="delete-icon" style="background: #fee2e2;"><i class="bi bi-trash"></i></div>
+    <h2>¿Confirmar eliminación?</h2>
+    <p>Esta acción eliminará al importador y sus datos asociados.</p>
+
+    <div class="delete-info">
+        <dl>
+            <dt>Nombre</dt>
+            <dd>@Model.Nombre</dd>
+            <dt>RNC</dt>
+            <dd>@Model.RNC</dd>
+            <dt>País</dt>
+            <dd>@Model.PaisNombre</dd>
+        </dl>
+    </div>
+
+    <form asp-action="Delete" method="post">
+        <input type="hidden" asp-for="Id" />
+        <div class="form-actions" style="border-top:none; margin-top:0;">
+            <button type="submit" class="btn-danger-lg">Confirmar</button>
+            <a asp-action="Index" class="btn-secondary-mod">Cancelar</a>
+        </div>
+    </form>
+</div>

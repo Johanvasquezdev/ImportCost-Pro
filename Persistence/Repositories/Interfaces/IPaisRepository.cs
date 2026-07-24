@@ -1,8 +1,7 @@
-using Persistence.Entities;
+﻿using Persistence.Entities;
 
 namespace Persistence.Repositories.Interfaces;
 
-// Define consultas y persistencia para el catalogo de paises.
 public interface IPaisRepository
 {
     Task<Pais?> GetByIdAsync(int id);

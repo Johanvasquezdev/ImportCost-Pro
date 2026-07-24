@@ -1,6 +1,5 @@
-namespace Application.DTOs.Proveedores;
+﻿namespace Application.DTOs.Proveedores;
 
-// Transporta los datos de consulta de Proveedor hacia las vistas y servicios consumidores.
 public class ProveedorSelectDto
 {
     public int Id { get; set; }
@@ -15,7 +14,6 @@ public class ProveedorSelectDto
     public bool Activo { get; set; }
 }
 
-// Recibe los datos necesarios para crear un registro de Proveedor desde la capa web.
 public class ProveedorCreateDto
 {
     public string Nombre { get; set; } = string.Empty;
@@ -27,7 +25,6 @@ public class ProveedorCreateDto
     public bool Activo { get; set; } = true;
 }
 
-// Recibe los datos necesarios para actualizar un registro existente de Proveedor.
 public class ProveedorEditDto
 {
     public int Id { get; set; }

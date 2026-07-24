@@ -1,8 +1,7 @@
-using Persistence.Common;
+﻿using Persistence.Common;
 
 namespace Persistence.Entities;
 
-// Representa el snapshot historico de cada gasto usado en un calculo oficial de landed cost.
 public class LandedCostGastoDetalle : BaseEntity
 {
     public int LandedCostResultadoId { get; set; }

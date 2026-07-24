@@ -1,9 +1,8 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Persistence.Entities;
 
 namespace Persistence.Context;
 
-// Coordina el modelo de datos de ImportCost Pro y expone las tablas que Entity Framework persiste en SQL Server.
 public class AppDbContext : DbContext
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
@@ -29,5 +28,51 @@ public class AppDbContext : DbContext
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
         base.OnModelCreating(modelBuilder);
+
+        var dbProvider = Database.ProviderName!;
+        ConfiguracionesComunes(modelBuilder);
+
+        if (dbProvider.Contains("MySql"))
+        {
+            ConfiguracionMysql(modelBuilder);
+        }
+        else if (dbProvider.Contains("SqlServer"))
+        {
+            ConfiguracionSqlServer(modelBuilder);
+        }
     }
+
+        #region private methods
+        private void ConfiguracionesComunes(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<ConfiguracionImpuestos>().HasKey(x => x.Id);
+        }
+
+        private void ConfiguracionMysql(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<ConfiguracionImpuestos>()
+                .Property(x => x.UltimaActualizacion)
+                .HasColumnType("datetime(6)")
+                .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+
+            modelBuilder.Entity<OrdenImportacion>()
+                .Property(x => x.FechaCreacion)
+                .HasColumnType("datetime(6)")
+                .HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+
+        }
+
+        private void ConfiguracionSqlServer(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<ConfiguracionImpuestos>()
+                .Property(x => x.UltimaActualizacion)
+                .HasColumnType("datetime2")
+                .HasDefaultValueSql("GETUTCDATE()");
+
+            modelBuilder.Entity<OrdenImportacion>()
+                .Property(x => x.FechaCreacion)
+                .HasColumnType("datetime2")
+                .HasDefaultValueSql("GETUTCDATE()");
+        }
+        #endregion
 }

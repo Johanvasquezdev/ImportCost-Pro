@@ -1,11 +1,7 @@
-using Application.DTOs.Monedas;
+﻿using Application.DTOs.Monedas;
 
 namespace Application.ViewModels.Monedas;
 
-/// <summary>
-/// ViewModel para listar monedas.
-/// Contiene lista de monedas y estadísticas.
-/// </summary>
 public class MonedaListViewModel
 {
     public IEnumerable<MonedaSelectDto> Monedas { get; set; } = [];

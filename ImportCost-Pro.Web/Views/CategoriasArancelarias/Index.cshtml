@@ -1,0 +1,63 @@
+@model CategoriaArancelariaListViewModel
+@{
+    ViewData["Title"] = "Categorias Arancelarias";
+}
+
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>Categorias Arancelarias</h1>
+    </div>
+    <a asp-action="Create" class="btn-primary-mod" style="--mod-color: var(--clr-purple);">
+        <i class="bi bi-plus-lg"></i> Nueva Categoria
+    </a>
+</div>
+
+<div class="summary-cards" style="margin-bottom: 20px;">
+    <div class="stat-card"><span>@Model.TotalCategorias</span><label>Total</label></div>
+    <div class="stat-card"><span>@Model.CategoriasActivas</span><label>Activas</label></div>
+</div>
+
+<div class="data-table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Nombre</th>
+                <th>Arancel %</th>
+                <th>ITBIS %</th>
+                <th>Estado</th>
+                <th class="text-end">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Categorias)
+            {
+                <tr>
+                    <td><strong>@item.Codigo</strong></td>
+                    <td>@item.Nombre</td>
+                    <td>@item.PorcentajeArancel.ToString("F2")%</td>
+                    <td>@item.PorcentajeITBIS.ToString("F2")%</td>
+                    <td>
+                        <span class="@(item.Activa ? "badge-activo" : "badge-inactivo")">
+                            @(item.Activa ? "Activa" : "Inactiva")
+                        </span>
+                    </td>
+                    <td class="table-actions" style="justify-content: flex-end;">
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn-edit">Editar</a>
+
+                        @if (!item.EstaEnUso)
+                        {
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn-delete">Eliminar</a>
+                        }
+                        else
+                        {
+                            <button class="btn-delete" style="opacity: 0.5; cursor: not-allowed;" disabled title="No se puede eliminar: tiene productos asociados">
+                                Eliminar
+                            </button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

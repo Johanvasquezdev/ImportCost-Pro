@@ -1,4 +1,4 @@
-using Application.Contracts;
+﻿using Application.Contracts;
 using Application.DTOs.GastosImportacion;
 using Persistence.Common;
 using Persistence.Entities;
@@ -6,7 +6,6 @@ using Persistence.Repositories.Interfaces;
 
 namespace Application.Services;
 
-// Coordina las reglas de negocio de gastos de importacion y delega la persistencia al repositorio.
 public class GastoImportacionService : IGastoImportacionService
 {
     private readonly IGastoImportacionRepository _repository;
@@ -129,6 +128,20 @@ public class GastoImportacionService : IGastoImportacionService
         return ServiceResult.Ok();
     }
 
+    public async Task<ServiceResult<GastoImportacionSelectDto>> ObtenerPorIdAsync(int id)
+    {
+        var validation = ServiceValidation.ValidateId<GastoImportacionSelectDto>(id, "gasto de importacion");
+        if (validation is not null)
+        {
+            return validation;
+        }
+
+        var gasto = await _repository.GetByIdAsync(id);
+        return gasto is null
+            ? ServiceResult<GastoImportacionSelectDto>.Fail("Gasto no encontrado.")
+            : ServiceResult<GastoImportacionSelectDto>.Ok(MapToDto(gasto));
+    }
+
     public async Task<ServiceResult<IEnumerable<GastoImportacionSelectDto>>> ObtenerPorOrdenAsync(int ordenId)
     {
         var validation = ServiceValidation.ValidateId<IEnumerable<GastoImportacionSelectDto>>(ordenId, "orden");
@@ -173,6 +186,21 @@ public class GastoImportacionService : IGastoImportacionService
         MonedaNombre = gasto.Moneda?.Nombre ?? string.Empty,
         Monto = gasto.Monto,
         Fecha = gasto.Fecha,
-        MetodoDistribucion = gasto.MetodoDistribucion
+        MetodoDistribucion = gasto.MetodoDistribucion,
+        OrdenId = gasto.OrdenImportacionId,
+        OrdenNumero = gasto.OrdenImportacion?.NumeroOrden ?? string.Empty,
     };
+
+    public async Task<ServiceResult<IEnumerable<GastoImportacionSelectDto>>> ObtenerTodosAsync()
+    {
+        try
+        {
+            var gastos = await _repository.GetAllAsync();
+            return ServiceResult<IEnumerable<GastoImportacionSelectDto>>.Ok(gastos.Select(MapToDto));
+        }
+        catch (Exception)
+        {
+            return ServiceResult<IEnumerable<GastoImportacionSelectDto>>.Fail("Error al obtener los gastos.");
+        }
+    }
 }

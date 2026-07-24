@@ -1,8 +1,8 @@
+﻿using Application.DTOs.Monedas;
 using Persistence.Common;
 
 namespace Application.DTOs.LandedCost;
 
-// Transporta el resumen del calculo de landed cost de una orden de importacion.
 public class LandedCostResumenDto
 {
     public int OrdenId { get; set; }
@@ -28,7 +28,6 @@ public class LandedCostResumenDto
     public ICollection<LandedCostDetalleProductoDto> Productos { get; set; } = new List<LandedCostDetalleProductoDto>();
 }
 
-// Transporta el snapshot de cada gasto utilizado en el calculo oficial.
 public class LandedCostGastoAplicadoDto
 {
     public int GastoImportacionId { get; set; }
@@ -41,7 +40,6 @@ public class LandedCostGastoAplicadoDto
     public decimal MontoLocal { get; set; }
 }
 
-// Transporta el detalle del costo calculado para cada producto incluido en el landed cost.
 public class LandedCostDetalleProductoDto
 {
     public int ProductoId { get; set; }

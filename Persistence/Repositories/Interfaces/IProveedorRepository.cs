@@ -1,8 +1,7 @@
-using Persistence.Entities;
+﻿using Persistence.Entities;
 
 namespace Persistence.Repositories.Interfaces;
 
-// Define consultas y persistencia para proveedores.
 public interface IProveedorRepository
 {
     Task<Proveedor?> GetByIdAsync(int id);

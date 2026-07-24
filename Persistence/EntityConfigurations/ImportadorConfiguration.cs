@@ -1,13 +1,11 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Persistence.Entities;
 
 namespace Persistence.EntityConfigurations;
 
-// Configura el mapeo EF Core de Importador, incluyendo tabla, columnas, indices y relaciones.
 public class ImportadorConfiguration : IEntityTypeConfiguration<Importador>
 {
-    // Aplica las reglas de mapeo, restricciones y relaciones de la entidad en EF Core.
     public void Configure(EntityTypeBuilder<Importador> builder)
     {
         builder.ToTable("Importadores");

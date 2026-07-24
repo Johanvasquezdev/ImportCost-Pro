@@ -1,6 +1,5 @@
-namespace Persistence.Repositories.Interfaces;
+﻿namespace Persistence.Repositories.Interfaces;
 
-// Define operaciones genericas de persistencia para entidades administradas por repositorios.
 public interface IGenericRepository<TEntity> where TEntity : class
 {
     Task<TEntity?> GetByIdAsync(int id);

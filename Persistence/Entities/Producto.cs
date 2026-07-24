@@ -1,8 +1,7 @@
-using Persistence.Common;
+﻿using Persistence.Common;
 
 namespace Persistence.Entities;
 
-// Representa una mercancia importable con su referencia, costo FOB y categoria arancelaria.
 public class Producto : BaseEntity
 {
     public string Nombre { get; set; } = string.Empty;

@@ -1,4 +1,4 @@
-using Application.Contracts;
+﻿using Application.Contracts;
 using Application.DTOs.DetalleProductos;
 using Persistence.Common;
 using Persistence.Entities;
@@ -6,7 +6,6 @@ using Persistence.Repositories.Interfaces;
 
 namespace Application.Services;
 
-// Coordina las reglas de negocio de productos dentro de ordenes y delega la persistencia al repositorio.
 public class DetalleProductoService : IDetalleProductoService
 {
     private readonly IDetalleProductoRepository _repository;
@@ -168,7 +167,6 @@ public class DetalleProductoService : IDetalleProductoService
             ServiceValidation.ValidateMargin<DetalleProductoSelectDto>(margenDeseado, "El margen deseado");
     }
 
-    // Recalcula el FOB total de la orden a partir de sus productos y mantiene la regla en Application.
     private async Task RecalcularFobTotalOrdenAsync(int ordenId)
     {
         var orden = await _ordenRepository.GetByIdAsync(ordenId);

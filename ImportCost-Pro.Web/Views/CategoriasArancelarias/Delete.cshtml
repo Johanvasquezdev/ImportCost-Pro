@@ -1,0 +1,25 @@
+﻿@model CategoriaArancelariaSelectDto
+@{
+    ViewData["Title"] = "Eliminar Categoria";
+}
+
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>Eliminar Categoria</h1>
+    </div>
+</div>
+
+<div class="delete-card">
+    <div class="delete-icon" style="background: #fee2e2; color: #dc2626;"><i class="bi bi-trash"></i></div>
+    <h2>¿Confirmar eliminación?</h2>
+    <p>La categoría <strong>@Model.Nombre</strong> será eliminada. Esta acción no se puede revertir.</p>
+
+    <form asp-action="Delete" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <div class="form-actions" style="border-top:none; margin-top:0;">
+            <button type="submit" class="btn-danger-lg">Confirmar Eliminación</button>
+            <a asp-action="Index" class="btn-secondary-mod">Cancelar</a>
+        </div>
+    </form>
+</div>

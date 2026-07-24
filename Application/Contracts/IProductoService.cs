@@ -1,9 +1,8 @@
-using Application.Common;
+﻿using Application.Common;
 using Application.DTOs.Productos;
 
 namespace Application.Contracts;
 
-// Define las operaciones de aplicacion para gestionar Producto desde la capa web.
 public interface IProductoService
 {
     Task<ServiceResult<ProductoSelectDto>> CrearAsync(ProductoCreateDto dto);

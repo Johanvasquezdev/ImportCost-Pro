@@ -1,11 +1,7 @@
-using Application.DTOs.Proveedores;
+﻿using Application.DTOs.Proveedores;
 
 namespace Application.ViewModels.Proveedores;
 
-/// <summary>
-/// ViewModel para listar proveedores.
-/// Contiene lista de proveedores y estadísticas.
-/// </summary>
 public class ProveedorListViewModel
 {
     public IEnumerable<ProveedorSelectDto> Proveedores { get; set; } = [];

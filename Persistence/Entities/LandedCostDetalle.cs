@@ -1,8 +1,7 @@
-using Persistence.Common;
+﻿using Persistence.Common;
 
 namespace Persistence.Entities;
 
-// Representa el desglose del landed cost calculado para cada producto de una orden.
 public class LandedCostDetalle : BaseEntity
 {
     public int LandedCostResultadoId { get; set; }

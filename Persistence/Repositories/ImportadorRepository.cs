@@ -1,11 +1,10 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Persistence.Context;
 using Persistence.Entities;
 using Persistence.Repositories.Interfaces;
 
 namespace Persistence.Repositories;
 
-// Implementa consultas y persistencia basica de importadores.
 public class ImportadorRepository : IImportadorRepository
 {
     private readonly AppDbContext _context;
@@ -15,13 +14,13 @@ public class ImportadorRepository : IImportadorRepository
         _context = context;
     }
 
-    public Task<Importador?> GetByIdAsync(int id) => _context.Importadores.FirstOrDefaultAsync(i => i.Id == id);
+    public Task<Importador?> GetByIdAsync(int id) => _context.Importadores.Include(i => i.Pais).FirstOrDefaultAsync(i => i.Id == id);
 
     public async Task<IReadOnlyList<Importador>> GetAllAsync() =>
-        await _context.Importadores.OrderBy(i => i.Nombre).ToListAsync();
+        await _context.Importadores.Include(i => i.Pais).OrderBy(i => i.Nombre).AsNoTracking().ToListAsync();
 
     public async Task<IReadOnlyList<Importador>> GetActiveAsync() =>
-        await _context.Importadores.Where(i => i.Activo).OrderBy(i => i.Nombre).ToListAsync();
+        await _context.Importadores.Include(i => i.Pais).Where(i => i.Activo).OrderBy(i => i.Nombre).AsNoTracking().ToListAsync();
 
     public Task<bool> ExistsRncAsync(string rnc, int? excludeId = null) =>
         _context.Importadores.AnyAsync(i => i.RNC == rnc && (!excludeId.HasValue || i.Id != excludeId.Value));

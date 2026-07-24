@@ -1,8 +1,7 @@
-using Persistence.Entities;
+﻿using Persistence.Entities;
 
 namespace Persistence.Repositories.Interfaces;
 
-// Define consultas y persistencia para monedas y moneda local.
 public interface IMonedaRepository
 {
     Task<Moneda?> GetByIdAsync(int id);

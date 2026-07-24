@@ -1,6 +1,5 @@
-namespace Application.DTOs.Paises;
+﻿namespace Application.DTOs.Paises;
 
-// Transporta los datos de consulta de Pais hacia las vistas y servicios consumidores.
 public class PaisSelectDto
 {
     public int Id { get; set; }
@@ -10,7 +9,6 @@ public class PaisSelectDto
     public string EstadoTexto => Activo ? "Activo" : "Inactivo";
 }
 
-// Recibe los datos necesarios para crear un registro de Pais desde la capa web.
 public class PaisCreateDto
 {
     public string Nombre { get; set; } = string.Empty;
@@ -18,7 +16,6 @@ public class PaisCreateDto
     public bool Activo { get; set; } = true;
 }
 
-// Recibe los datos necesarios para actualizar un registro existente de Pais.
 public class PaisEditDto
 {
     public int Id { get; set; }

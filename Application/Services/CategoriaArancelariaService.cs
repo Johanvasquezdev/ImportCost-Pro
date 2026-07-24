@@ -1,11 +1,10 @@
-using Application.Contracts;
+﻿using Application.Contracts;
 using Application.DTOs.CategoriasArancelarias;
 using Persistence.Entities;
 using Persistence.Repositories.Interfaces;
 
 namespace Application.Services;
 
-// Coordina las reglas de negocio de categorias arancelarias y delega la persistencia al repositorio.
 public class CategoriaArancelariaService : ICategoriaArancelariaService
 {
     private readonly ICategoriaArancelariaRepository _repository;
@@ -164,6 +163,7 @@ public class CategoriaArancelariaService : ICategoriaArancelariaService
         AplicaITBIS = categoria.AplicaITBIS,
         PorcentajeITBIS = categoria.PorcentajeITBIS,
         AplicaImpuestoSelectivo = categoria.AplicaImpuestoSelectivo,
-        PorcentajeImpuestoSelectivo = categoria.PorcentajeImpuestoSelectivo
+        PorcentajeImpuestoSelectivo = categoria.PorcentajeImpuestoSelectivo,
+        Activa = categoria.Activa
     };
 }

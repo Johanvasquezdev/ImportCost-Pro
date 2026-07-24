@@ -1,11 +1,10 @@
-using Application.Contracts;
+﻿using Application.Contracts;
 using Application.DTOs.Monedas;
 using Persistence.Entities;
 using Persistence.Repositories.Interfaces;
 
 namespace Application.Services;
 
-// Coordina las reglas de negocio del catalogo de monedas y delega la persistencia al repositorio.
 public class MonedaService : IMonedaService
 {
     private readonly IMonedaRepository _repository;
@@ -17,12 +16,23 @@ public class MonedaService : IMonedaService
 
     public async Task<ServiceResult<MonedaSelectDto>> CrearAsync(MonedaCreateDto dto)
     {
+        if (dto!.EsMonedaLocal && dto.Activa)
+        {
+            var existeMonedaLocal = await _repository.ExistsLocalCurrencyAsync();
+            if (existeMonedaLocal)
+            {
+                return ServiceResult<MonedaSelectDto>.Fail(
+                    "Ya existe una moneda configurada como moneda local..."
+                );
+            }
+        }
         var validation = ServiceValidation.ValidateDto<MonedaSelectDto>(dto) ??
             ValidateMoneda(dto?.Nombre, dto?.CodigoISO, dto?.Simbolo);
         if (validation is not null)
         {
             return validation;
         }
+        
 
         var codigoIso = dto!.CodigoISO.Trim().ToUpperInvariant();
         if (await _repository.ExistsCodigoIsoAsync(codigoIso))
@@ -158,4 +168,9 @@ public class MonedaService : IMonedaService
         EsMonedaLocal = moneda.EsMonedaLocal,
         Activa = moneda.Activa
     };
+
+    public async Task<bool> TieneOrdenesAsociadasAsync(int id)
+    {
+        return await _repository.IsInUseAsync(id);
+    }
 }

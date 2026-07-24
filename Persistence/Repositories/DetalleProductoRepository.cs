@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Persistence.Common;
 using Persistence.Context;
 using Persistence.Entities;
@@ -6,7 +6,6 @@ using Persistence.Repositories.Interfaces;
 
 namespace Persistence.Repositories;
 
-// Implementa consultas y persistencia basica de productos agregados a ordenes.
 public class DetalleProductoRepository : IDetalleProductoRepository
 {
     private readonly AppDbContext _context;
@@ -20,7 +19,7 @@ public class DetalleProductoRepository : IDetalleProductoRepository
         _context.DetallesProducto.Include(d => d.OrdenImportacion).Include(d => d.Producto).FirstOrDefaultAsync(d => d.Id == id);
 
     public async Task<IReadOnlyList<DetalleProducto>> GetByOrderAsync(int ordenId) =>
-        await _context.DetallesProducto.Include(d => d.Producto).Where(d => d.OrdenImportacionId == ordenId).OrderBy(d => d.Id).ToListAsync();
+        await _context.DetallesProducto.AsNoTracking().Include(d => d.Producto).Where(d => d.OrdenImportacionId == ordenId).OrderBy(d => d.Id).ToListAsync();
 
     public Task<EstadoOrden?> GetOrderStateByDetailAsync(int id) =>
         _context.DetallesProducto.Where(d => d.Id == id).Select(d => (EstadoOrden?)d.OrdenImportacion!.Estado).FirstOrDefaultAsync();
@@ -36,4 +35,7 @@ public class DetalleProductoRepository : IDetalleProductoRepository
 
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) =>
         _context.SaveChangesAsync(cancellationToken);
+
+    public Task<bool> ExistsByOrdenAsync(int ordenId) =>
+    _context.DetallesProducto.AnyAsync(d => d.OrdenImportacionId == ordenId);
 }

@@ -1,8 +1,7 @@
-using Persistence.Common;
+﻿using Persistence.Common;
 
 namespace Application.DTOs.OrdenesImportacion;
 
-// Transporta los datos de consulta de OrdenImportacion hacia las vistas y servicios consumidores.
 public class OrdenImportacionSelectDto
 {
     public int Id { get; set; }
@@ -30,7 +29,6 @@ public class OrdenImportacionSelectDto
     public bool PuedeEliminar => !TieneCalculoOficial;
 }
 
-// Recibe los datos necesarios para crear un registro de OrdenImportacion desde la capa web.
 public class OrdenImportacionCreateDto
 {
     public string NumeroOrden { get; set; } = string.Empty;
@@ -43,7 +41,6 @@ public class OrdenImportacionCreateDto
     public string? Observaciones { get; set; }
 }
 
-// Recibe los datos necesarios para actualizar un registro existente de OrdenImportacion.
 public class OrdenImportacionEditDto
 {
     public int Id { get; set; }

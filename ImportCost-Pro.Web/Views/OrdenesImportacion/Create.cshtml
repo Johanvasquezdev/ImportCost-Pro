@@ -1,0 +1,86 @@
+@model OrdenImportacionCreateViewModel
+@{
+    ViewData["Title"] = "Nueva Orden";
+}
+
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>Nueva Orden de Importación</h1>
+    </div>
+</div>
+
+<div class="form-card">
+    <div class="mod-header-stripe" style="--mod-color: var(--clr-indigo);"></div>
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="OrdenDto.NumeroOrden" class="form-label-mod">Número de Orden</label>
+                <input asp-for="OrdenDto.NumeroOrden" class="form-control-mod" placeholder="EJ: ORD-2026-001" required />
+                <span asp-validation-for="OrdenDto.NumeroOrden" class="field-error"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="OrdenDto.FechaOrden" class="form-label-mod">Fecha</label>
+                <input asp-for="OrdenDto.FechaOrden" class="form-control-mod" type="date" required />
+                <span asp-validation-for="OrdenDto.FechaOrden" class="field-error"></span>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="OrdenDto.ImportadorId" class="form-label-mod">Importador</label>
+                <select asp-for="OrdenDto.ImportadorId" class="form-select-mod" asp-items="@(new SelectList(Model.Importadores, "Id", "Nombre"))" required>
+                    <option value="">-- Seleccione --</option>
+                </select>
+                <span asp-validation-for="OrdenDto.ImportadorId" class="field-error"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="OrdenDto.ProveedorId" class="form-label-mod">Proveedor</label>
+                <select asp-for="OrdenDto.ProveedorId" class="form-select-mod" asp-items="@(new SelectList(Model.Proveedores, "Id", "Nombre"))" required>
+                    <option value="">-- Seleccione --</option>
+                </select>
+                <span asp-validation-for="OrdenDto.ProveedorId" class="field-error"></span>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="OrdenDto.PaisOrigenId" class="form-label-mod">País de Origen</label>
+                <select asp-for="OrdenDto.PaisOrigenId" class="form-select-mod" asp-items="@(new SelectList(Model.Paises, "Id", "Nombre"))" required>
+                    <option value="">-- Seleccione --</option>
+                </select>
+                <span asp-validation-for="OrdenDto.PaisOrigenId" class="field-error"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="OrdenDto.MonedaId" class="form-label-mod">Moneda</label>
+                <select asp-for="OrdenDto.MonedaId" class="form-select-mod" asp-items="@(new SelectList(Model.Monedas, "Id", "Nombre"))" required>
+                    <option value="">-- Seleccione --</option>
+                </select>
+                <span asp-validation-for="OrdenDto.MonedaId" class="field-error"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="OrdenDto.ModalidadTransporte" class="form-label-mod">Modalidad de Transporte</label>
+            <select asp-for="OrdenDto.ModalidadTransporte" class="form-select-mod" required>
+                <option value="">-- Seleccione una modalidad --</option>
+                <option value="Maritimo">Marítimo</option>
+                <option value="Aereo">Aéreo</option>
+                <option value="Terrestre">Terrestre</option>
+                <option value="Multimodal">Multimodal</option>
+            </select>
+            <span asp-validation-for="OrdenDto.ModalidadTransporte" class="field-error"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="OrdenDto.Observaciones" class="form-label-mod">Observaciones</label>
+            <textarea asp-for="OrdenDto.Observaciones" class="form-control-mod" rows="2"></textarea>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary-mod" style="--mod-color: var(--clr-indigo);">Guardar Orden</button>
+            <a asp-action="Index" class="btn-secondary-mod">Cancelar</a>
+        </div>
+    </form>
+</div>

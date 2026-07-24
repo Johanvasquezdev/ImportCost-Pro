@@ -1,8 +1,7 @@
-using Persistence.Common;
+﻿using Persistence.Common;
 
 namespace Persistence.Entities;
 
-// Representa una moneda del sistema, incluyendo su codigo ISO, simbolo y si es la moneda local.
 public class Moneda : BaseEntity
 {
     public string Nombre { get; set; } = string.Empty;

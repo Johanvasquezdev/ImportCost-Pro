@@ -1,11 +1,10 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Persistence.Context;
 using Persistence.Entities;
 using Persistence.Repositories.Interfaces;
 
 namespace Persistence.Repositories;
 
-// Implementa consultas y persistencia basica del catalogo de paises.
 public class PaisRepository : IPaisRepository
 {
     private readonly AppDbContext _context;
@@ -18,10 +17,10 @@ public class PaisRepository : IPaisRepository
     public Task<Pais?> GetByIdAsync(int id) => _context.Paises.FirstOrDefaultAsync(p => p.Id == id);
 
     public async Task<IReadOnlyList<Pais>> GetAllAsync() =>
-        await _context.Paises.OrderBy(p => p.Nombre).ToListAsync();
+        await _context.Paises.OrderBy(p => p.Nombre).AsNoTracking().ToListAsync();
 
     public async Task<IReadOnlyList<Pais>> GetActiveAsync() =>
-        await _context.Paises.Where(p => p.Activo).OrderBy(p => p.Nombre).ToListAsync();
+        await _context.Paises.Where(p => p.Activo).OrderBy(p => p.Nombre).AsNoTracking().ToListAsync();
 
     public Task<bool> ExistsCodigoIsoAsync(string codigoIso, int? excludeId = null) =>
         _context.Paises.AnyAsync(p => p.CodigoISO == codigoIso && (!excludeId.HasValue || p.Id != excludeId.Value));

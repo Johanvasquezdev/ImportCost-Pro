@@ -1,8 +1,8 @@
+﻿using Application.DTOs.Monedas;
 using Persistence.Common;
 
 namespace Application.DTOs.LandedCost;
 
-// Agrupa los datos persistidos que el servicio necesita para calcular el landed cost sin depender de Entity Framework.
 public class LandedCostCalculoDataDto
 {
     public int OrdenId { get; set; }
@@ -12,12 +12,12 @@ public class LandedCostCalculoDataDto
     public EstadoOrden Estado { get; set; }
     public int? MonedaLocalId { get; set; }
     public string MonedaLocalNombre { get; set; } = string.Empty;
+    public string MonedaLocalCodigoISO { get; set; } = string.Empty;
     public LandedCostConfiguracionImpuestosDto? ConfiguracionImpuestos { get; set; }
     public ICollection<LandedCostDetalleCalculoDto> DetallesProducto { get; set; } = new List<LandedCostDetalleCalculoDto>();
     public ICollection<LandedCostGastoCalculoDto> GastosImportacion { get; set; } = new List<LandedCostGastoCalculoDto>();
 }
 
-// Representa la configuracion fiscal activa usada como entrada del calculo.
 public class LandedCostConfiguracionImpuestosDto
 {
     public decimal PorcentajeTasaServicioAduanal { get; set; }
@@ -25,7 +25,6 @@ public class LandedCostConfiguracionImpuestosDto
     public decimal PorcentajeArancelDefecto { get; set; }
 }
 
-// Representa una linea de producto de la orden con sus dimensiones y categoria fiscal.
 public class LandedCostDetalleCalculoDto
 {
     public int DetalleId { get; set; }
@@ -41,7 +40,6 @@ public class LandedCostDetalleCalculoDto
     public LandedCostCategoriaArancelariaDto? CategoriaArancelaria { get; set; }
 }
 
-// Representa los porcentajes fiscales de la categoria arancelaria usada por un producto.
 public class LandedCostCategoriaArancelariaDto
 {
     public decimal PorcentajeArancel { get; set; }
@@ -50,7 +48,6 @@ public class LandedCostCategoriaArancelariaDto
     public decimal PorcentajeImpuestoSelectivo { get; set; }
 }
 
-// Representa un gasto de importacion con la moneda, fecha y metodo de distribucion aplicables.
 public class LandedCostGastoCalculoDto
 {
     public int Id { get; set; }

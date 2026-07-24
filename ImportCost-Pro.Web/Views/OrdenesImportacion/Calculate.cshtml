@@ -1,0 +1,78 @@
+﻿@model LandedCostResumenDto
+@{
+    ViewData["Title"] = "Resumen del Calculo";
+}
+
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>Resumen de Landed Cost</h1>
+        <div class="d-flex align-items-center gap-3">
+            <span class="text-muted">Orden: <strong>@Model.NumeroOrden</strong></span>
+
+            <div class="badge-tasa" style="background-color: var(--clr-purple); color: white; padding: 5px 12px; border-radius: 20px; font-weight: bold;">
+                <i class="bi bi-currency-exchange"></i>
+                Tasa aplicada: @Model.TasaCambioOrdenUsada.ToString("N4")
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="form-card">
+    <div class="mod-header-stripe" style="--mod-color: var(--clr-purple);"></div>
+
+    <div class="mb-5">
+        <h3 class="mb-3">Resumen de Totales (@Model.MonedaLocal)</h3>
+        <table class="table-mod">
+            <tbody>
+                <tr><td>FOB Total</td><td class="text-end">@Model.FOBTotalLocal.ToString("C")</td></tr>
+                <tr><td>Flete</td><td class="text-end">@Model.FleteTotalLocal.ToString("C")</td></tr>
+                <tr><td>Seguro</td><td class="text-end">@Model.SeguroTotalLocal.ToString("C")</td></tr>
+                <tr><td>Arancel</td><td class="text-end">@Model.ArancelTotal.ToString("C")</td></tr>
+                <tr><td>Tasa Aduanal</td><td class="text-end">@Model.TasaServicioAduanalTotal.ToString("C")</td></tr>
+                <tr class="table-highlight-primary">
+                    <td><strong>COSTO TOTAL IMPORTACIÓN</strong></td>
+                    <td class="text-end"><strong>@Model.CostoTotalImportacion.ToString("C")</strong></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div>
+        <h3 class="mb-3">Detalle por Producto</h3>
+        <div class="table-responsive">
+            <table class="table-mod">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th class="text-end">FOB</th>
+                        <th class="text-end">CIF</th>
+                        <th class="text-end">Impuestos</th>
+                        <th class="text-end">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model.Productos)
+                    {
+                        <tr>
+                            <td>@p.ProductoNombre</td>
+                            <td class="text-end">@p.FOBLocal.ToString("C")</td>
+                            <td class="text-end">@p.CIF.ToString("C")</td>
+                            <td class="text-end">@((p.Arancel + p.ImpuestoSelectivo + p.ITBIS + p.TasaServicioAduanal).ToString("C"))</td>
+                            <td class="text-end"><strong>@p.CostoTotal.ToString("C")</strong></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="form-actions mt-4 border-top pt-3">
+        <form asp-action="Calculate" asp-route-id="@Model.OrdenId" method="post" style="display: inline;">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn-primary-mod" style="--mod-color: var(--clr-purple);">
+                Confirmar y Guardar
+            </button>
+        </form>
+        <a asp-action="Detail" asp-route-id="@Model.OrdenId" class="btn-secondary-mod">Cancelar</a>
+    </div>
+</div>

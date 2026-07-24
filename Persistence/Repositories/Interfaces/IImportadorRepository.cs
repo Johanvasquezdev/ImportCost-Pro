@@ -1,8 +1,7 @@
-using Persistence.Entities;
+﻿using Persistence.Entities;
 
 namespace Persistence.Repositories.Interfaces;
 
-// Define consultas y persistencia para importadores.
 public interface IImportadorRepository
 {
     Task<Importador?> GetByIdAsync(int id);

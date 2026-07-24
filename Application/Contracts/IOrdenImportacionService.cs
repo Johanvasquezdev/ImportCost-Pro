@@ -1,9 +1,8 @@
-using Application.Common;
+﻿using Application.Common;
 using Application.DTOs.OrdenesImportacion;
 
 namespace Application.Contracts;
 
-// Define las operaciones de aplicacion para gestionar OrdenImportacion desde la capa web.
 public interface IOrdenImportacionService
 {
     Task<ServiceResult<OrdenImportacionSelectDto>> CrearAsync(OrdenImportacionCreateDto dto);
@@ -13,4 +12,5 @@ public interface IOrdenImportacionService
     Task<ServiceResult<IEnumerable<OrdenImportacionSelectDto>>> ObtenerTodas();
     Task<ServiceResult> CancelarAsync(int id);
     Task<ServiceResult> CerrarAsync(int id);
+    Task<bool> TieneProductosAsync(int id);
 }
