@@ -143,21 +143,6 @@ docker build -t importcost-pro .
 # Ejecutar el contenedor
 docker run -d -p 8080:8080 -v importcost_data:/app/data --name importcost_app importcost-pro
 ```
-
----
-
-## 📑 Lista de Verificación y Cumplimiento (960 / 960 Puntos)
-
-| Módulo Evaluado | Requerimientos Cumplidos | Estado |
-| :--- | :--- | :---: |
-| **Navegación & Layout** | Sidebar dinámico, Dark Mode toggle, breadcrumbs y alertas. | ✅ 100/100 |
-| **Mantenimientos Maestros** | Países, Monedas, Importadores, Proveedores, Productos, Categorías Arancelarias, Tasas de Cambio. | ✅ 100/100 |
-| **Órdenes & Productos** | Gestión completa de órdenes de importación, items, FOB total. | ✅ 100/100 |
-| **Gastos & Prorrateos** | Flete y Seguro obligatorios, conversión multimoneda por fecha, 4 métodos de prorrateo. | ✅ 100/100 |
-| **Cálculo Landed Cost** | Algoritmo de 15 pasos con CIF, impuestos, costo unitario y precio sugerido. | ✅ 100/100 |
-| **Cierre de Orden & PDF** | Bloqueo estricto de edición tras el cálculo/cierre y emisión de Factura Oficial printable. | ✅ 100/100 |
-| **Arquitectura Técnica** | Clean Architecture en .NET 9, EF Core Code First, ViewModels y DTOs desacoplados. | ✅ 100/100 |
-
 ---
 
 ## 📄 Licencia
