@@ -1,0 +1,11 @@
+{
+  "ImportCost-Pro.Web/frontend/main.jsx": {
+    "file": "assets/main-BEYpZnMZ.js",
+    "name": "main",
+    "src": "ImportCost-Pro.Web/frontend/main.jsx",
+    "isEntry": true,
+    "css": [
+      "assets/main-BOtnRGfK.css"
+    ]
+  }
+}

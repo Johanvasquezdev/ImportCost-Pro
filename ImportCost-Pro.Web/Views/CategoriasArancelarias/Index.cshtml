@@ -1,4 +1,4 @@
-﻿@model CategoriaArancelariaListViewModel
+@model CategoriaArancelariaListViewModel
 @{
     ViewData["Title"] = "Categorias Arancelarias";
 }
@@ -43,7 +43,7 @@
                         </span>
                     </td>
                     <td class="table-actions" style="justify-content: flex-end;">
-                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn-secondary-mod">Editar</a>
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn-edit">Editar</a>
 
                         @if (!item.EstaEnUso)
                         {

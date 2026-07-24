@@ -1,33 +1,67 @@
 @{
     ViewData["Title"] = "Dashboard";
 }
-<div class="page-header">
-    <div class="page-header-left">
-        <h1>Dashboard</h1>
-        <h4>Acceso rapido a los modulos del sistema.</h4>
-    </div>
+
+<div class="mb-8">
+    <p class="text-muted-foreground mt-1 text-sm md:text-base">Acceso rápido a los módulos del sistema.</p>
 </div>
 
-<div class="dashboard-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
 
-    <a href="/OrdenesImportacion/Create" class="card-stat" style="text-decoration: none; color: inherit;">
-        <div class="stat-icon" style="background: #dbeafe; color: #1d4ed8;">
-            <i class="bi bi-file-earmark-plus"></i>
+    <!-- Tarjeta Nueva Orden -->
+    <a href="/OrdenesImportacion/Create" class="group relative overflow-hidden rounded-xl bg-card border border-border p-6 shadow-sm hover:shadow-md hover:border-primary/50 transition-all">
+        <div class="flex items-center gap-4">
+            <div class="h-12 w-12 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                <i class="bi bi-file-earmark-plus-fill"></i>
+            </div>
+            <div>
+                <h3 class="font-semibold text-foreground text-lg leading-tight">Nueva Orden</h3>
+                <p class="text-sm text-muted-foreground mt-1">Gestionar importación</p>
+            </div>
         </div>
-        <div>
-            <div class="stat-val">Nueva Orden</div>
-            <div class="stat-lbl">Gestionar importación</div>
-        </div>
+        <div class="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-blue-500 to-blue-400 opacity-0 group-hover:opacity-100 transition-opacity"></div>
     </a>
 
-    <a href="/Proveedores/Create" class="card-stat" style="text-decoration: none; color: inherit;">
-        <div class="stat-icon" style="background: #dcfce7; color: #15803d;">
-            <i class="bi bi-person-plus"></i>
+    <!-- Tarjeta Nuevo Proveedor -->
+    <a href="/Proveedores/Create" class="group relative overflow-hidden rounded-xl bg-card border border-border p-6 shadow-sm hover:shadow-md hover:border-primary/50 transition-all">
+        <div class="flex items-center gap-4">
+            <div class="h-12 w-12 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                <i class="bi bi-person-plus-fill"></i>
+            </div>
+            <div>
+                <h3 class="font-semibold text-foreground text-lg leading-tight">Proveedor</h3>
+                <p class="text-sm text-muted-foreground mt-1">Registrar nuevo</p>
+            </div>
         </div>
-        <div>
-            <div class="stat-val">Proveedor</div>
-            <div class="stat-lbl">Registrar nuevo</div>
+        <div class="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-emerald-500 to-emerald-400 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+    </a>
+    
+    <!-- Órdenes Activas -->
+    <a href="/OrdenesImportacion" class="group relative overflow-hidden rounded-xl bg-card border border-border p-6 shadow-sm hover:shadow-md hover:border-primary/50 transition-all">
+        <div class="flex items-center gap-4">
+            <div class="h-12 w-12 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                <i class="bi bi-box-seam-fill"></i>
+            </div>
+            <div>
+                <h3 class="font-semibold text-foreground text-lg leading-tight">Órdenes</h3>
+                <p class="text-sm text-muted-foreground mt-1">Ver listado general</p>
+            </div>
         </div>
+        <div class="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-purple-500 to-purple-400 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+    </a>
+
+    <!-- Configuración -->
+    <a href="/ConfiguracionImpuestos" class="group relative overflow-hidden rounded-xl bg-card border border-border p-6 shadow-sm hover:shadow-md hover:border-primary/50 transition-all">
+        <div class="flex items-center gap-4">
+            <div class="h-12 w-12 rounded-lg bg-orange-500/10 text-orange-600 dark:text-orange-400 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                <i class="bi bi-gear-fill"></i>
+            </div>
+            <div>
+                <h3 class="font-semibold text-foreground text-lg leading-tight">Configuración</h3>
+                <p class="text-sm text-muted-foreground mt-1">Impuestos y tasas</p>
+            </div>
+        </div>
+        <div class="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-orange-500 to-orange-400 opacity-0 group-hover:opacity-100 transition-opacity"></div>
     </a>
 
 </div>

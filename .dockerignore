@@ -1,0 +1,12 @@
+.git
+.gitignore
+.vs
+.vscode
+bin
+obj
+node_modules
+*.user
+*.suo
+Dockerfile
+docker-compose*.yml
+README.md

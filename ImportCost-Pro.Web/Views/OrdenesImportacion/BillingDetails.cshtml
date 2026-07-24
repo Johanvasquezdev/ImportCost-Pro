@@ -1,17 +1,18 @@
-﻿@model LandedCostResumenDto
+@model LandedCostResumenDto
 @{
     ViewData["Title"] = "Factura Oficial - " + Model.NumeroOrden;
 }
 
 <style>
     @@media print {
-        .page-actions, .btn-secondary-mod {
+        .page-actions, .btn-secondary-mod, .app-sidebar, .app-topbar {
             display: none !important;
         }
 
         .form-card {
             border: none !important;
             box-shadow: none !important;
+            padding: 0 !important;
         }
 
         body {
@@ -33,75 +34,91 @@
     </div>
 </div>
 
-<div class="form-card">
-    <div class="mod-header-stripe" style="--mod-color: var(--clr-blue);"></div>
+<div class="form-card" style="max-width: 1000px;">
+    <!-- Brand & Invoice Header -->
+    <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 24px; margin-bottom: 28px; border-bottom: 2px solid #e2e8f0; flex-wrap: wrap; gap: 16px;">
+        <div style="display: flex; align-items: center; gap: 14px;">
+            <div style="width: 48px; height: 48px; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);">
+                <i class="bi bi-calculator-fill"></i>
+            </div>
+            <div>
+                <h2 style="margin: 0; font-size: 24px; font-weight: 800; color: #0f172a; letter-spacing: -0.03em;">ImportCost <span style="color: #2563eb;">Pro</span></h2>
+                <span style="font-size: 13px; color: #64748b; font-weight: 500;">Sistema de Liquidación y Costos de Importación</span>
+            </div>
+        </div>
+        <div style="text-align: right;">
+            <div style="font-size: 18px; font-weight: 700; color: #0f172a;">FACTURA DE IMPORTACIÓN</div>
+            <div style="font-size: 13px; color: #64748b; margin-top: 2px;">Nº Orden: <strong style="color: #2563eb;">@Model.NumeroOrden</strong></div>
+        </div>
+    </div>
 
-    <div class="row mb-4">
-        <div class="col-md-6">
-            <div class="info-group">
-                <label class="form-label-mod">Tasa de Cambio Aplicada</label>
-                <div class="input-group">
-                    <span class="badge" style="background: var(--clr-blue); color: white; padding: 10px 20px; border-radius: 5px; font-size: 1.1rem;">
-                       1 Moneda Extranjera = @Model.TasaCambioOrdenUsada.ToString("N2") @Model.MonedaLocal
-                    </span>
-                </div>
+    <!-- Metadatos de Factura -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; margin-bottom: 32px; padding-bottom: 24px; border-bottom: 1px solid #e2e8f0;">
+        <div class="form-group mb-0">
+            <label class="form-label-mod">Tasa de Cambio Aplicada</label>
+            <div style="display: inline-flex; align-items: center; gap: 8px; background: #eff6ff; color: #2563eb; padding: 10px 16px; border-radius: 8px; font-weight: 600; font-size: 14px; border: 1px solid #bfdbfe;">
+                <i class="bi bi-currency-exchange"></i>
+                <span>1 Moneda Extranjera = @Model.TasaCambioOrdenUsada.ToString("N2") @Model.MonedaLocal</span>
+            </div>
+        </div>
+
+        <div class="form-group mb-0">
+            <label class="form-label-mod">Moneda Local</label>
+            <div class="form-control-mod" style="background: #f8fafc; font-weight: 600; color: #334155; display: flex; align-items: center; height: 42px;">
+                @Model.MonedaLocal
             </div>
         </div>
     </div>
-    <div class="row mb-4">
-        <div class="col-md-6">
-            <div class="info-group">
-                <label class="form-label-mod">Moneda Local</label>
-                <div class="form-control-mod" style="background: #f8f9fa; border: 1px solid #dee2e6;">
-                    @Model.MonedaLocal
-                </div>
-            </div>
+
+    <!-- Resumen de Costos -->
+    <div style="margin-bottom: 40px;">
+        <h3 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 16px;">Resumen de Costos (@Model.MonedaLocal)</h3>
+        <div class="data-table-wrap">
+            <table class="table-mod">
+                <thead>
+                    <tr>
+                        <th>Concepto</th>
+                        <th style="text-align: right;">Monto</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>FOB Total</td><td style="text-align: right;">@Model.FOBTotalLocal.ToString("C")</td></tr>
+                    <tr><td>Flete</td><td style="text-align: right;">@Model.FleteTotalLocal.ToString("C")</td></tr>
+                    <tr><td>Seguro</td><td style="text-align: right;">@Model.SeguroTotalLocal.ToString("C")</td></tr>
+                    <tr><td>Arancel</td><td style="text-align: right;">@Model.ArancelTotal.ToString("C")</td></tr>
+                    <tr><td>Tasa de Servicio Aduanal</td><td style="text-align: right;">@Model.TasaServicioAduanalTotal.ToString("C")</td></tr>
+                    <tr style="background: #f8fafc; font-weight: 700; font-size: 15px;">
+                        <td>TOTAL COSTO CALCULADO</td>
+                        <td style="text-align: right; color: #2563eb;">@Model.CostoTotalImportacion.ToString("C")</td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
     </div>
-    
 
-    <div class="mb-5">
-        <h3 class="mb-3">Resumen de Costos (@Model.MonedaLocal)</h3>
-        <table class="table-mod">
-            <thead>
-                <tr><th>Concepto</th><th class="text-end">Monto</th></tr>
-            </thead>
-            <tbody>
-                <tr><td>FOB Total</td><td class="text-end">@Model.FOBTotalLocal.ToString("C")</td></tr>
-                <tr><td>Flete</td><td class="text-end">@Model.FleteTotalLocal.ToString("C")</td></tr>
-                <tr><td>Seguro</td><td class="text-end">@Model.SeguroTotalLocal.ToString("C")</td></tr>
-                <tr><td>Arancel</td><td class="text-end">@Model.ArancelTotal.ToString("C")</td></tr>
-                <tr><td>Tasa de Servicio Aduanal</td><td class="text-end">@Model.TasaServicioAduanalTotal.ToString("C")</td></tr>
-                <tr class="table-highlight-primary" style="background: #f8f9fa; font-weight: bold;">
-                    <td>TOTAL COSTO CALCULADO</td>
-                    <td class="text-end">@Model.CostoTotalImportacion.ToString("C")</td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-
+    <!-- Detalle de Productos -->
     <div>
-        <h3 class="mb-3">Detalle de Productos</h3>
-        <div class="table-responsive">
+        <h3 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 16px;">Detalle de Productos</h3>
+        <div class="data-table-wrap">
             <table class="table-mod">
                 <thead>
                     <tr>
                         <th>Producto</th>
-                        <th class="text-end">FOB</th>
-                        <th class="text-end">CIF</th>
-                        <th class="text-end">Impuestos</th>
-                        <th class="text-end">Costo Total</th>
+                        <th style="text-align: right;">FOB</th>
+                        <th style="text-align: right;">CIF</th>
+                        <th style="text-align: right;">Impuestos</th>
+                        <th style="text-align: right;">Costo Total</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach (var p in Model.Productos)
                     {
                         <tr>
-                            <td>@p.ProductoNombre</td>
-                            <td class="text-end">@p.FOBLocal.ToString("C")</td>
-                            <td class="text-end">@p.CIF.ToString("C")</td>
-                            <td class="text-end">@((p.Arancel + p.ImpuestoSelectivo + p.ITBIS + p.TasaServicioAduanal).ToString("C"))</td>
-                            <td class="text-end"><strong>@p.CostoTotal.ToString("C")</strong></td>
+                            <td style="font-weight: 600;">@p.ProductoNombre</td>
+                            <td style="text-align: right;">@p.FOBLocal.ToString("C")</td>
+                            <td style="text-align: right;">@p.CIF.ToString("C")</td>
+                            <td style="text-align: right;">@((p.Arancel + p.ImpuestoSelectivo + p.ITBIS + p.TasaServicioAduanal).ToString("C"))</td>
+                            <td style="text-align: right; font-weight: 700;">@p.CostoTotal.ToString("C")</td>
                         </tr>
                     }
                 </tbody>

@@ -1,0 +1,19 @@
+services:
+  importcost-pro:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: importcost_pro_app
+    ports:
+      - "8080:8080"
+    volumes:
+      - importcost_data:/app/data
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:8080
+      - ConnectionStrings__DefaultConnection=Data Source=/app/data/ImportCostPro.db
+    restart: unless-stopped
+
+volumes:
+  importcost_data:
+    driver: local
