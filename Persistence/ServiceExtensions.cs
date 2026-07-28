@@ -11,7 +11,7 @@ public static class ServiceExtensions
 {
     public static IServiceCollection AddPersistenceServices(this IServiceCollection services, IConfiguration configuration)
     {
-        var provider = configuration["DatabaseProvider"] ?? "SqlServer";
+        var provider = configuration["DatabaseProvider"] ?? "PostgreSQL";
         services.AddDbContext<AppDbContext>(options =>
         {
             if (provider.Equals("MySql", StringComparison.OrdinalIgnoreCase))

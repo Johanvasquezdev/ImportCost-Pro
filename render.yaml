@@ -8,5 +8,7 @@ services:
     envVars:
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
+      - key: DatabaseProvider
+        value: PostgreSQL
       - key: ConnectionStrings__DefaultConnection
         sync: false # Requires manual setup in Render Dashboard with Neon connection string
