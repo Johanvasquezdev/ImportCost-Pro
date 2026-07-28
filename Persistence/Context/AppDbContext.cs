@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Persistence.Entities;
 
 namespace Persistence.Context;
@@ -67,12 +67,12 @@ public class AppDbContext : DbContext
             modelBuilder.Entity<ConfiguracionImpuestos>()
                 .Property(x => x.UltimaActualizacion)
                 .HasColumnType("datetime2")
-                .HasDefaultValueSql("GETUTCDATE()");
+                .HasDefaultValueSql("now() at time zone 'utc'");
 
             modelBuilder.Entity<OrdenImportacion>()
                 .Property(x => x.FechaCreacion)
                 .HasColumnType("datetime2")
-                .HasDefaultValueSql("GETUTCDATE()");
+                .HasDefaultValueSql("now() at time zone 'utc'");
         }
         #endregion
 }

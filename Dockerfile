@@ -37,13 +37,11 @@ RUN dotnet publish "ImportCost-Pro.Web/ImportCost Pro.csproj" -c Release -o /app
 FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS final
 WORKDIR /app
 
-# Create directory for persistent SQLite database
-RUN mkdir -p /app/data && chown -R 1000:1000 /app/data
+# Runtime variables
 
 # Environment variables
 ENV ASPNETCORE_URLS=http://+:8080
 ENV ASPNETCORE_ENVIRONMENT=Production
-ENV ConnectionStrings__DefaultConnection="Data Source=/app/data/ImportCostPro.db"
 
 # Expose port
 EXPOSE 8080

@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: importcost-pro
+    env: docker
+    dockerfilePath: ./Dockerfile
+    region: ohio
+    plan: free
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__DefaultConnection
+        sync: false # Requires manual setup in Render Dashboard with Neon connection string

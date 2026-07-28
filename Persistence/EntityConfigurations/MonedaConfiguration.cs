@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Persistence.Entities;
 
@@ -19,6 +19,6 @@ public class MonedaConfiguration : IEntityTypeConfiguration<Moneda>
         builder.HasIndex(entity => entity.CodigoISO).IsUnique();
         builder.HasIndex(entity => entity.EsMonedaLocal)
             .IsUnique()
-            .HasFilter("[EsMonedaLocal] = 1 AND [Activo] = 1");
+            .HasFilter("\"EsMonedaLocal\" = true AND \"Activo\" = true");
     }
 }

@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Persistence.Entities;
 
@@ -14,7 +14,7 @@ public class OrdenImportacionConfiguration : IEntityTypeConfiguration<OrdenImpor
         builder.Property(entity => entity.ModalidadTransporte).HasMaxLength(50);
         builder.Property(entity => entity.FOBTotal).HasColumnType("decimal(18,2)").IsRequired();
         builder.Property(entity => entity.Observaciones).HasMaxLength(500);
-        builder.Property(entity => entity.FechaCreacion).HasDefaultValueSql("GETUTCDATE()");
+        builder.Property(entity => entity.FechaCreacion).HasDefaultValueSql("now() at time zone 'utc'");
         builder.Property(entity => entity.Activo).IsRequired();
         builder.HasIndex(entity => entity.NumeroOrden).IsUnique();
 

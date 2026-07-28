@@ -25,6 +25,14 @@ public static class ServiceExtensions
                     m.MigrationsHistoryTable("__EFMigrationsHistory_MySql");
                 });
             }
+            else if (provider.Equals("PostgreSQL", StringComparison.OrdinalIgnoreCase))
+            {
+                var connectionString = configuration.GetConnectionString("DefaultConnection");
+                options.UseNpgsql(connectionString, m => {
+                    m.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName);
+                    m.MigrationsHistoryTable("__EFMigrationsHistory_Postgres");
+                });
+            }
             else
             {
                 var connectionString = configuration.GetConnectionString("DefaultConnection");

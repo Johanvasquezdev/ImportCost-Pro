@@ -1,12 +1,13 @@
 ﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
 namespace Persistence.Migrations
 {
     /// <inheritdoc />
-    public partial class Initial : Migration
+    public partial class InitialPostgres : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -15,16 +16,16 @@ namespace Persistence.Migrations
                 name: "CategoriasArancelarias",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Nombre = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                    Codigo = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
-                    PorcentajeArancel = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    AplicaITBIS = table.Column<bool>(type: "bit", nullable: false),
-                    PorcentajeITBIS = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    AplicaImpuestoSelectivo = table.Column<bool>(type: "bit", nullable: false),
-                    PorcentajeImpuestoSelectivo = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    Activo = table.Column<bool>(type: "bit", nullable: false)
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Nombre = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: false),
+                    Codigo = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false),
+                    PorcentajeArancel = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    AplicaITBIS = table.Column<bool>(type: "boolean", nullable: false),
+                    PorcentajeITBIS = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    AplicaImpuestoSelectivo = table.Column<bool>(type: "boolean", nullable: false),
+                    PorcentajeImpuestoSelectivo = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    Activo = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -35,13 +36,13 @@ namespace Persistence.Migrations
                 name: "ConfiguracionesImpuestos",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    PorcentajeTasaServicioAduanal = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    PorcentajeITBISDefecto = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    PorcentajeArancelDefecto = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    UltimaActualizacion = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "GETUTCDATE()"),
-                    Activo = table.Column<bool>(type: "bit", nullable: false)
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    PorcentajeTasaServicioAduanal = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    PorcentajeITBISDefecto = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    PorcentajeArancelDefecto = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    UltimaActualizacion = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now() at time zone 'utc'"),
+                    Activo = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -52,13 +53,13 @@ namespace Persistence.Migrations
                 name: "Monedas",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Nombre = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    CodigoISO = table.Column<string>(type: "nchar(3)", fixedLength: true, maxLength: 3, nullable: false),
-                    Simbolo = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
-                    EsMonedaLocal = table.Column<bool>(type: "bit", nullable: false),
-                    Activo = table.Column<bool>(type: "bit", nullable: false)
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Nombre = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    CodigoISO = table.Column<string>(type: "character(3)", fixedLength: true, maxLength: 3, nullable: false),
+                    Simbolo = table.Column<string>(type: "character varying(10)", maxLength: 10, nullable: false),
+                    EsMonedaLocal = table.Column<bool>(type: "boolean", nullable: false),
+                    Activo = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -69,11 +70,11 @@ namespace Persistence.Migrations
                 name: "Paises",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Nombre = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    CodigoISO = table.Column<string>(type: "nvarchar(3)", maxLength: 3, nullable: false),
-                    Activo = table.Column<bool>(type: "bit", nullable: false)
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Nombre = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    CodigoISO = table.Column<string>(type: "character varying(3)", maxLength: 3, nullable: false),
+                    Activo = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -84,13 +85,13 @@ namespace Persistence.Migrations
                 name: "TasasCambio",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    MonedaOrigenId = table.Column<int>(type: "int", nullable: false),
-                    MonedaDestinoId = table.Column<int>(type: "int", nullable: false),
-                    Tasa = table.Column<decimal>(type: "decimal(18,6)", nullable: false),
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    MonedaOrigenId = table.Column<int>(type: "integer", nullable: false),
+                    MonedaDestinoId = table.Column<int>(type: "integer", nullable: false),
+                    Tasa = table.Column<decimal>(type: "numeric(18,6)", nullable: false),
                     FechaVigencia = table.Column<DateTime>(type: "date", nullable: false),
-                    Activo = table.Column<bool>(type: "bit", nullable: false)
+                    Activo = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -113,15 +114,15 @@ namespace Persistence.Migrations
                 name: "Importadores",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Nombre = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                    RNC = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
-                    PaisId = table.Column<int>(type: "int", nullable: false),
-                    Telefono = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
-                    Email = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
-                    Direccion = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
-                    Activo = table.Column<bool>(type: "bit", nullable: false)
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Nombre = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: false),
+                    RNC = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    PaisId = table.Column<int>(type: "integer", nullable: false),
+                    Telefono = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: true),
+                    Email = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: true),
+                    Direccion = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
+                    Activo = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -138,19 +139,19 @@ namespace Persistence.Migrations
                 name: "Productos",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Nombre = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
-                    Codigo = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    Descripcion = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
-                    CategoriaArancelariaId = table.Column<int>(type: "int", nullable: false),
-                    PaisId = table.Column<int>(type: "int", nullable: true),
-                    UnidadMedida = table.Column<int>(type: "int", nullable: false),
-                    Peso = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    Largo = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
-                    Ancho = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
-                    Alto = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
-                    Activo = table.Column<bool>(type: "bit", nullable: false)
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Nombre = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    Codigo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    Descripcion = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                    CategoriaArancelariaId = table.Column<int>(type: "integer", nullable: false),
+                    PaisId = table.Column<int>(type: "integer", nullable: true),
+                    UnidadMedida = table.Column<int>(type: "integer", nullable: false),
+                    Peso = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    Largo = table.Column<decimal>(type: "numeric(18,2)", nullable: true),
+                    Ancho = table.Column<decimal>(type: "numeric(18,2)", nullable: true),
+                    Alto = table.Column<decimal>(type: "numeric(18,2)", nullable: true),
+                    Activo = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -173,15 +174,15 @@ namespace Persistence.Migrations
                 name: "Proveedores",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Nombre = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                    PaisId = table.Column<int>(type: "int", nullable: false),
-                    MonedaId = table.Column<int>(type: "int", nullable: false),
-                    Contacto = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    Email = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
-                    Telefono = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
-                    Activo = table.Column<bool>(type: "bit", nullable: false)
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Nombre = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: false),
+                    PaisId = table.Column<int>(type: "integer", nullable: false),
+                    MonedaId = table.Column<int>(type: "integer", nullable: false),
+                    Contacto = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    Email = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: true),
+                    Telefono = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: true),
+                    Activo = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -204,22 +205,22 @@ namespace Persistence.Migrations
                 name: "OrdenesImportacion",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    NumeroOrden = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    ImportadorId = table.Column<int>(type: "int", nullable: false),
-                    ProveedorId = table.Column<int>(type: "int", nullable: false),
-                    PaisOrigenId = table.Column<int>(type: "int", nullable: false),
-                    MonedaId = table.Column<int>(type: "int", nullable: false),
-                    FechaOrden = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    ModalidadTransporte = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    FOBTotal = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    Estado = table.Column<int>(type: "int", nullable: false),
-                    Observaciones = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
-                    TieneCalculoOficial = table.Column<bool>(type: "bit", nullable: false),
-                    FechaCreacion = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "GETUTCDATE()"),
-                    FechaModificacion = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    Activo = table.Column<bool>(type: "bit", nullable: false)
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    NumeroOrden = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    ImportadorId = table.Column<int>(type: "integer", nullable: false),
+                    ProveedorId = table.Column<int>(type: "integer", nullable: false),
+                    PaisOrigenId = table.Column<int>(type: "integer", nullable: false),
+                    MonedaId = table.Column<int>(type: "integer", nullable: false),
+                    FechaOrden = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    ModalidadTransporte = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    FOBTotal = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    Estado = table.Column<int>(type: "integer", nullable: false),
+                    Observaciones = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                    TieneCalculoOficial = table.Column<bool>(type: "boolean", nullable: false),
+                    FechaCreacion = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now() at time zone 'utc'"),
+                    FechaModificacion = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    Activo = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -254,15 +255,15 @@ namespace Persistence.Migrations
                 name: "DetallesProducto",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    OrdenImportacionId = table.Column<int>(type: "int", nullable: false),
-                    ProductoId = table.Column<int>(type: "int", nullable: false),
-                    Cantidad = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    PrecioUnitarioFOB = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    MargenDeseado = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    FOBSubtotal = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    Activo = table.Column<bool>(type: "bit", nullable: false)
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    OrdenImportacionId = table.Column<int>(type: "integer", nullable: false),
+                    ProductoId = table.Column<int>(type: "integer", nullable: false),
+                    Cantidad = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    PrecioUnitarioFOB = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    MargenDeseado = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    FOBSubtotal = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    Activo = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -285,15 +286,15 @@ namespace Persistence.Migrations
                 name: "GastosImportacion",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    OrdenImportacionId = table.Column<int>(type: "int", nullable: false),
-                    Tipo = table.Column<int>(type: "int", nullable: false),
-                    MonedaId = table.Column<int>(type: "int", nullable: false),
-                    Monto = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    OrdenImportacionId = table.Column<int>(type: "integer", nullable: false),
+                    Tipo = table.Column<int>(type: "integer", nullable: false),
+                    MonedaId = table.Column<int>(type: "integer", nullable: false),
+                    Monto = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
                     Fecha = table.Column<DateTime>(type: "date", nullable: false),
-                    MetodoDistribucion = table.Column<int>(type: "int", nullable: false),
-                    Activo = table.Column<bool>(type: "bit", nullable: false)
+                    MetodoDistribucion = table.Column<int>(type: "integer", nullable: false),
+                    Activo = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -316,25 +317,25 @@ namespace Persistence.Migrations
                 name: "LandedCostResultados",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    OrdenImportacionId = table.Column<int>(type: "int", nullable: false),
-                    MonedaLocalId = table.Column<int>(type: "int", nullable: false),
-                    FOBTotalLocal = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    FleteTotalLocal = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    SeguroTotalLocal = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    ArancelTotal = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    ImpuestoSelectivoTotal = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    TasaServicioAduanalTotal = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    ITBISTotal = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    GastosLocalesTotal = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    CostoTotalImportacion = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    TasaCambioOrdenUsada = table.Column<decimal>(type: "decimal(18,6)", nullable: false),
-                    PorcentajeTasaServicioAduanalAplicado = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
-                    PorcentajeITBISAplicado = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
-                    PorcentajeArancelDefectoAplicado = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
-                    FechaCalculo = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    Activo = table.Column<bool>(type: "bit", nullable: false)
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    OrdenImportacionId = table.Column<int>(type: "integer", nullable: false),
+                    MonedaLocalId = table.Column<int>(type: "integer", nullable: false),
+                    FOBTotalLocal = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    FleteTotalLocal = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    SeguroTotalLocal = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    ArancelTotal = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    ImpuestoSelectivoTotal = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    TasaServicioAduanalTotal = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    ITBISTotal = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    GastosLocalesTotal = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    CostoTotalImportacion = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    TasaCambioOrdenUsada = table.Column<decimal>(type: "numeric(18,6)", nullable: false),
+                    PorcentajeTasaServicioAduanalAplicado = table.Column<decimal>(type: "numeric(18,4)", nullable: false),
+                    PorcentajeITBISAplicado = table.Column<decimal>(type: "numeric(18,4)", nullable: false),
+                    PorcentajeArancelDefectoAplicado = table.Column<decimal>(type: "numeric(18,4)", nullable: false),
+                    FechaCalculo = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    Activo = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -357,36 +358,36 @@ namespace Persistence.Migrations
                 name: "LandedCostDetalles",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    LandedCostResultadoId = table.Column<int>(type: "int", nullable: false),
-                    ProductoId = table.Column<int>(type: "int", nullable: false),
-                    Cantidad = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    PrecioUnitarioFOB = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    FOBLocal = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    FleteAsignado = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    SeguroAsignado = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    CIF = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    Arancel = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    ImpuestoSelectivo = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    TasaServicioAduanal = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    ITBIS = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    GastosLocalesAsignados = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    CostoTotal = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    CostoUnitario = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    PrecioSugerido = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    MargenDeseado = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    PorcentajeArancelAplicado = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
-                    PorcentajeITBISAplicado = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
-                    PorcentajeImpuestoSelectivoAplicado = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
-                    PorcentajeTasaServicioAduanalAplicado = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
-                    Activo = table.Column<bool>(type: "bit", nullable: false)
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    LandedCostResultadoId = table.Column<int>(type: "integer", nullable: false),
+                    ProductoId = table.Column<int>(type: "integer", nullable: false),
+                    Cantidad = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    PrecioUnitarioFOB = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    FOBLocal = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    FleteAsignado = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    SeguroAsignado = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    CIF = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    Arancel = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    ImpuestoSelectivo = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    TasaServicioAduanal = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    ITBIS = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    GastosLocalesAsignados = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    CostoTotal = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    CostoUnitario = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    PrecioSugerido = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    MargenDeseado = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    PorcentajeArancelAplicado = table.Column<decimal>(type: "numeric(18,4)", nullable: false),
+                    PorcentajeITBISAplicado = table.Column<decimal>(type: "numeric(18,4)", nullable: false),
+                    PorcentajeImpuestoSelectivoAplicado = table.Column<decimal>(type: "numeric(18,4)", nullable: false),
+                    PorcentajeTasaServicioAduanalAplicado = table.Column<decimal>(type: "numeric(18,4)", nullable: false),
+                    Activo = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_LandedCostDetalles", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_LandedCostDetalles_LandedCostResultados_LandedCostResultadoId",
+                        name: "FK_LandedCostDetalles_LandedCostResultados_LandedCostResultado~",
                         column: x => x.LandedCostResultadoId,
                         principalTable: "LandedCostResultados",
                         principalColumn: "Id",
@@ -403,24 +404,24 @@ namespace Persistence.Migrations
                 name: "LandedCostGastosDetalles",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    LandedCostResultadoId = table.Column<int>(type: "int", nullable: false),
-                    GastoImportacionId = table.Column<int>(type: "int", nullable: false),
-                    Tipo = table.Column<int>(type: "int", nullable: false),
-                    MonedaId = table.Column<int>(type: "int", nullable: false),
-                    MontoOriginal = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    LandedCostResultadoId = table.Column<int>(type: "integer", nullable: false),
+                    GastoImportacionId = table.Column<int>(type: "integer", nullable: false),
+                    Tipo = table.Column<int>(type: "integer", nullable: false),
+                    MonedaId = table.Column<int>(type: "integer", nullable: false),
+                    MontoOriginal = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
                     Fecha = table.Column<DateTime>(type: "date", nullable: false),
-                    MetodoDistribucion = table.Column<int>(type: "int", nullable: false),
-                    TasaCambioUsada = table.Column<decimal>(type: "decimal(18,6)", nullable: false),
-                    MontoLocal = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    Activo = table.Column<bool>(type: "bit", nullable: false)
+                    MetodoDistribucion = table.Column<int>(type: "integer", nullable: false),
+                    TasaCambioUsada = table.Column<decimal>(type: "numeric(18,6)", nullable: false),
+                    MontoLocal = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    Activo = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_LandedCostGastosDetalles", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_LandedCostGastosDetalles_LandedCostResultados_LandedCostResultadoId",
+                        name: "FK_LandedCostGastosDetalles_LandedCostResultados_LandedCostRes~",
                         column: x => x.LandedCostResultadoId,
                         principalTable: "LandedCostResultados",
                         principalColumn: "Id",
@@ -444,7 +445,7 @@ namespace Persistence.Migrations
                 table: "ConfiguracionesImpuestos",
                 column: "Activo",
                 unique: true,
-                filter: "[Activo] = 1");
+                filter: "\"Activo\" = true");
 
             migrationBuilder.CreateIndex(
                 name: "IX_DetallesProducto_OrdenImportacionId_ProductoId",
@@ -520,7 +521,7 @@ namespace Persistence.Migrations
                 table: "Monedas",
                 column: "EsMonedaLocal",
                 unique: true,
-                filter: "[EsMonedaLocal] = 1 AND [Activo] = 1");
+                filter: "\"EsMonedaLocal\" = true AND \"Activo\" = true");
 
             migrationBuilder.CreateIndex(
                 name: "IX_OrdenesImportacion_ImportadorId",

@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Persistence.Entities;
 
@@ -13,10 +13,10 @@ public class ConfiguracionImpuestosConfiguration : IEntityTypeConfiguration<Conf
         builder.Property(entity => entity.PorcentajeTasaServicioAduanal).HasColumnType("decimal(18,2)").IsRequired();
         builder.Property(entity => entity.PorcentajeITBISDefecto).HasColumnType("decimal(18,2)").IsRequired();
         builder.Property(entity => entity.PorcentajeArancelDefecto).HasColumnType("decimal(18,2)").IsRequired();
-        builder.Property(entity => entity.UltimaActualizacion).IsRequired().HasDefaultValueSql("GETUTCDATE()");
+        builder.Property(entity => entity.UltimaActualizacion).IsRequired().HasDefaultValueSql("now() at time zone 'utc'");
         builder.Property(entity => entity.Activo).IsRequired();
         builder.HasIndex(entity => entity.Activo)
             .IsUnique()
-            .HasFilter("[Activo] = 1");
+            .HasFilter("\"Activo\" = true");
     }
 }
