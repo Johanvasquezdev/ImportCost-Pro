@@ -51,8 +51,8 @@
     left: 0;
     bottom: 0;
     width: 260px;
-    background: #0f172a; /* Slate 900 */
-    color: #94a3b8;
+    background: #2563eb; /* Primary blue */
+    color: #bfdbfe; /* Light blue */
     display: flex;
     flex-direction: column;
     z-index: 50;
@@ -88,7 +88,7 @@
     display: flex;
     align-items: center;
     padding: 0 20px;
-    border-bottom: 1px solid rgba(255,255,255,0.05);
+    border-bottom: 1px solid rgba(255,255,255,0.15);
     flex-shrink: 0;
     justify-content: space-between;
   }
@@ -113,15 +113,15 @@
   .sidebar-logo-icon {
     width: 32px;
     height: 32px;
-    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    background: #ffffff;
     border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 14px;
-    color: white;
+    color: #2563eb;
     flex-shrink: 0;
-    box-shadow: 0 2px 10px rgba(99, 102, 241, 0.3);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
   }
 
   body.sidebar-collapsed .sidebar-logo-text {
@@ -157,7 +157,7 @@
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: #475569;
+    color: #93c5fd;
     padding: 0 12px;
     margin: 24px 0 8px;
     white-space: nowrap;
@@ -177,7 +177,7 @@
     gap: 12px;
     padding: 10px 12px;
     border-radius: 8px;
-    color: #94a3b8;
+    color: #bfdbfe;
     text-decoration: none;
     font-size: 13.5px;
     font-weight: 500;
@@ -197,14 +197,14 @@
   }
 
   .sidebar-link:hover {
-    background: rgba(255,255,255,0.05);
-    color: #f8fafc;
+    background: rgba(255,255,255,0.15);
+    color: #ffffff;
   }
 
   .sidebar-link.active {
-    background: #2563eb; /* Primary blue */
-    color: #ffffff;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    background: #ffffff;
+    color: #2563eb;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   }
 
   .sidebar-link i {
@@ -214,7 +214,7 @@
 
   .sidebar-footer {
     padding: 12px;
-    border-top: 1px solid rgba(255,255,255,0.05);
+    border-top: 1px solid rgba(255,255,255,0.15);
     display: flex;
     justify-content: flex-end;
   }
@@ -226,7 +226,7 @@
   .sidebar-collapse-btn {
     background: none;
     border: none;
-    color: #64748b;
+    color: #bfdbfe;
     cursor: pointer;
     width: 32px;
     height: 32px;
@@ -237,8 +237,8 @@
     transition: background 0.2s;
   }
   .sidebar-collapse-btn:hover {
-    background: rgba(255,255,255,0.05);
-    color: #fff;
+    background: rgba(255,255,255,0.15);
+    color: #ffffff;
   }
   @media (max-width: 767px) {
     .sidebar-footer { display: none; }
@@ -279,7 +279,7 @@
   /* ---- TOPBAR ---- */
   .app-topbar {
     height: 64px;
-    background: #ffffff;
+    background: #2563eb;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -288,12 +288,12 @@
     top: 0;
     z-index: 30;
     flex-shrink: 0;
-    border-bottom: 1px solid #e2e8f0;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+    border-bottom: none;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
   }
   body.dark .app-topbar {
-    background: #09090b;
-    border-bottom: 1px solid #27272a;
+    background: #2563eb;
+    border-bottom: none;
   }
 
   .topbar-left { display: flex; align-items: center; gap: 16px; }
@@ -301,7 +301,7 @@
   .mobile-menu-btn {
     background: none;
     border: none;
-    color: #64748b;
+    color: #ffffff;
     cursor: pointer;
     font-size: 24px;
     display: flex;
@@ -312,16 +312,15 @@
   .page-title {
     font-size: 16px;
     font-weight: 600;
-    color: #0f172a;
+    color: #ffffff;
   }
-  body.dark .page-title { color: #f8fafc; }
 
   .topbar-right { display: flex; align-items: center; gap: 16px; }
 
   .theme-toggle-btn {
-    background: #f1f5f9;
-    border: 1px solid #e2e8f0;
-    color: #475569;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #ffffff;
     cursor: pointer;
     width: 36px;
     height: 36px;
@@ -331,13 +330,7 @@
     justify-content: center;
     transition: all 0.2s;
   }
-  .theme-toggle-btn:hover { background: #e2e8f0; color: #0f172a; }
-  body.dark .theme-toggle-btn {
-    background: #18181b;
-    border-color: #27272a;
-    color: #a1a1aa;
-  }
-  body.dark .theme-toggle-btn:hover { background: #27272a; color: #fff; }
+  .theme-toggle-btn:hover { background: rgba(255,255,255,0.25); color: #ffffff; }
 
   .user-avatar {
     width: 36px;
