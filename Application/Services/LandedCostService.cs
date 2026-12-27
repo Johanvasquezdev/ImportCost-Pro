@@ -65,7 +65,7 @@ public class LandedCostService : ILandedCostService
         var resultado = MapToEntity(calculo.Data);
         orden.Estado = EstadoOrden.Calculada;
         orden.TieneCalculoOficial = true;
-        orden.FechaModificacion = DateTime.Now;
+        orden.FechaModificacion = DateTime.UtcNow;
 
         await _repository.AddOfficialCalculationAsync(resultado);
         await _repository.SaveChangesAsync();
@@ -457,7 +457,7 @@ public class LandedCostService : ILandedCostService
             PorcentajeTasaServicioAduanalAplicado = calculo.PorcentajeTasaServicioAduanalAplicado,
             PorcentajeITBISAplicado = calculo.PorcentajeITBISAplicado,
             PorcentajeArancelDefectoAplicado = calculo.PorcentajeArancelDefectoAplicado,
-            FechaCalculo = DateTime.Now,
+            FechaCalculo = DateTime.UtcNow,
             Gastos = calculo.Gastos.Select(g => new LandedCostGastoDetalle
             {
                 GastoImportacionId = g.GastoImportacionId,
