@@ -60,13 +60,13 @@ public class OrdenImportacionService : IOrdenImportacionService
             ProveedorId = dto.ProveedorId,
             PaisOrigenId = dto.PaisOrigenId,
             MonedaId = dto.MonedaId,
-            FechaOrden = dto.FechaOrden,
+            FechaOrden = DateTime.SpecifyKind(dto.FechaOrden.Date, DateTimeKind.Utc),
             ModalidadTransporte = dto.ModalidadTransporte,
             Observaciones = dto.Observaciones,
             Estado = EstadoOrden.Abierta,
             FOBTotal = 0m,
             TieneCalculoOficial = false,
-            FechaCreacion = DateTime.Now
+            FechaCreacion = DateTime.UtcNow
         };
 
         await _repository.AddAsync(orden);
@@ -113,10 +113,10 @@ public class OrdenImportacionService : IOrdenImportacionService
         orden.ProveedorId = dto.ProveedorId;
         orden.PaisOrigenId = dto.PaisOrigenId;
         orden.MonedaId = dto.MonedaId;
-        orden.FechaOrden = dto.FechaOrden;
+        orden.FechaOrden = DateTime.SpecifyKind(dto.FechaOrden.Date, DateTimeKind.Utc);
         orden.ModalidadTransporte = dto.ModalidadTransporte;
         orden.Observaciones = dto.Observaciones;
-        orden.FechaModificacion = DateTime.Now;
+        orden.FechaModificacion = DateTime.UtcNow;
 
         _repository.Update(orden);
         await _repository.SaveChangesAsync();
@@ -185,7 +185,7 @@ public class OrdenImportacionService : IOrdenImportacionService
         }
 
         orden.Estado = EstadoOrden.Cancelada;
-        orden.FechaModificacion = DateTime.Now;
+        orden.FechaModificacion = DateTime.UtcNow;
         _repository.Update(orden);
         await _repository.SaveChangesAsync();
         return ServiceResult.Ok();
@@ -216,7 +216,7 @@ public class OrdenImportacionService : IOrdenImportacionService
         }
 
         orden.Estado = EstadoOrden.Cerrada;
-        orden.FechaModificacion = DateTime.Now;
+        orden.FechaModificacion = DateTime.UtcNow;
         _repository.Update(orden);
         await _repository.SaveChangesAsync();
         return ServiceResult.Ok();
