@@ -29,7 +29,7 @@ public class CategoriaArancelariaRepository : ICategoriaArancelariaRepository
     public Task<bool> HasProductsAsync(int id) =>
         _context.Productos.AnyAsync(p => p.CategoriaArancelariaId == id);
 
-    public Task AddAsync(CategoriaArancelaria entity) => _context.CategoriasArancelarias.AddAsync(entity).AsTask();
+    public Task AddAsync(CategoriaArancelaria entity) => _context.AddOwnedAsync(entity);
 
     public void Update(CategoriaArancelaria entity) => _context.CategoriasArancelarias.Update(entity);
 

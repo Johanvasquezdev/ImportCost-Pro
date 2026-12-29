@@ -27,12 +27,14 @@ public class LandedCostResultadoConfiguration : IEntityTypeConfiguration<LandedC
 
         builder.HasOne(entity => entity.OrdenImportacion)
             .WithOne(entity => entity.LandedCostResultado)
-            .HasForeignKey<LandedCostResultado>(entity => entity.OrdenImportacionId)
+            .HasForeignKey<LandedCostResultado>(entity => new { entity.WorkspaceId, entity.OrdenImportacionId })
+            .HasPrincipalKey<OrdenImportacion>(entity => new { entity.WorkspaceId, entity.Id })
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(entity => entity.MonedaLocal)
             .WithMany()
-            .HasForeignKey(entity => entity.MonedaLocalId)
+            .HasForeignKey(entity => new { entity.WorkspaceId, entity.MonedaLocalId })
+            .HasPrincipalKey(entity => new { entity.WorkspaceId, entity.Id })
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

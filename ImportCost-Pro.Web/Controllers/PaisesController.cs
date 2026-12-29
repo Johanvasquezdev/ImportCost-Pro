@@ -1,10 +1,13 @@
-﻿using Application.Contracts;
+﻿using Microsoft.AspNetCore.Authorization;
+using Application.Contracts;
 using Application.DTOs.Paises;
 using Application.ViewModels.Paises;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ImportCost_Pro.Controllers;
 
+[Authorize(Policy="Enterprise")]
+[ResponseCache(NoStore=true,Location=ResponseCacheLocation.None)]
 public class PaisesController(IPaisService paisService) : Controller
 {
     private readonly IPaisService _paisService = paisService;
@@ -48,7 +51,7 @@ public class PaisesController(IPaisService paisService) : Controller
     {
         var pais = await _paisService.ObtenerPorIdAsync(id);
         var paises = pais.Data!;
-        if (pais == null) return NotFound();
+        if (!pais.Success || pais.Data == null) return NotFound();
 
         var viewModel = new PaisEditViewModel
         {

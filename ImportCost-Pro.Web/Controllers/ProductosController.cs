@@ -1,10 +1,13 @@
-﻿using Application.Contracts;
+﻿using Microsoft.AspNetCore.Authorization;
+using Application.Contracts;
 using Application.DTOs.Productos;
 using Application.ViewModels.Productos;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ImportCost_Pro.Controllers;
 
+[Authorize(Policy="Enterprise")]
+[ResponseCache(NoStore=true,Location=ResponseCacheLocation.None)]
 public class ProductosController( IProductoService productoService, ICategoriaArancelariaService categoriaService) : Controller
 {
     private readonly IProductoService _productoService = productoService;

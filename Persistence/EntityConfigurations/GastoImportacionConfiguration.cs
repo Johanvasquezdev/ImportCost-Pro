@@ -16,12 +16,14 @@ public class GastoImportacionConfiguration : IEntityTypeConfiguration<GastoImpor
 
         builder.HasOne(entity => entity.OrdenImportacion)
             .WithMany(entity => entity.GastosImportacion)
-            .HasForeignKey(entity => entity.OrdenImportacionId)
+            .HasForeignKey(entity => new { entity.WorkspaceId, entity.OrdenImportacionId })
+            .HasPrincipalKey(entity => new { entity.WorkspaceId, entity.Id })
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(entity => entity.Moneda)
             .WithMany(entity => entity.GastosImportacion)
-            .HasForeignKey(entity => entity.MonedaId)
+            .HasForeignKey(entity => new { entity.WorkspaceId, entity.MonedaId })
+            .HasPrincipalKey(entity => new { entity.WorkspaceId, entity.Id })
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

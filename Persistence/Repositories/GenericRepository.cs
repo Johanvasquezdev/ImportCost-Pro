@@ -17,7 +17,7 @@ public class GenericRepository<TEntity> : IGenericRepository<TEntity> where TEnt
 
     public async Task<TEntity?> GetByIdAsync(int id)
     {
-        return await _dbSet.FindAsync(id);
+        return await _dbSet.FirstOrDefaultAsync(e => EF.Property<int>(e, "Id") == id);
     }
 
     public async Task<IReadOnlyList<TEntity>> GetAllAsync()
@@ -27,7 +27,7 @@ public class GenericRepository<TEntity> : IGenericRepository<TEntity> where TEnt
 
     public async Task AddAsync(TEntity entity)
     {
-        await _dbSet.AddAsync(entity);
+        await _context.AddOwnedAsync(entity);
     }
 
     public void Update(TEntity entity)

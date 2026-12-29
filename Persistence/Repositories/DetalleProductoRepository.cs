@@ -27,7 +27,7 @@ public class DetalleProductoRepository : IDetalleProductoRepository
     public Task<bool> ExistsProductInOrderAsync(int ordenId, int productoId) =>
         _context.DetallesProducto.AnyAsync(d => d.OrdenImportacionId == ordenId && d.ProductoId == productoId);
 
-    public Task AddAsync(DetalleProducto entity) => _context.DetallesProducto.AddAsync(entity).AsTask();
+    public Task AddAsync(DetalleProducto entity) => _context.AddOwnedAsync(entity);
 
     public void Update(DetalleProducto entity) => _context.DetallesProducto.Update(entity);
 

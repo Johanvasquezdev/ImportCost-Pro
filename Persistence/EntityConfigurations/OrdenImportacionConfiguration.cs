@@ -16,26 +16,30 @@ public class OrdenImportacionConfiguration : IEntityTypeConfiguration<OrdenImpor
         builder.Property(entity => entity.Observaciones).HasMaxLength(500);
         builder.Property(entity => entity.FechaCreacion).HasDefaultValueSql("now() at time zone 'utc'");
         builder.Property(entity => entity.Activo).IsRequired();
-        builder.HasIndex(entity => entity.NumeroOrden).IsUnique();
+        builder.HasIndex(entity => new { entity.WorkspaceId, entity.NumeroOrden }).IsUnique();
 
         builder.HasOne(entity => entity.Importador)
             .WithMany(entity => entity.OrdenesImportacion)
-            .HasForeignKey(entity => entity.ImportadorId)
+            .HasForeignKey(entity => new { entity.WorkspaceId, entity.ImportadorId })
+            .HasPrincipalKey(entity => new { entity.WorkspaceId, entity.Id })
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(entity => entity.Proveedor)
             .WithMany(entity => entity.OrdenesImportacion)
-            .HasForeignKey(entity => entity.ProveedorId)
+            .HasForeignKey(entity => new { entity.WorkspaceId, entity.ProveedorId })
+            .HasPrincipalKey(entity => new { entity.WorkspaceId, entity.Id })
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(entity => entity.PaisOrigen)
             .WithMany(entity => entity.OrdenesImportacion)
-            .HasForeignKey(entity => entity.PaisOrigenId)
+            .HasForeignKey(entity => new { entity.WorkspaceId, entity.PaisOrigenId })
+            .HasPrincipalKey(entity => new { entity.WorkspaceId, entity.Id })
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(entity => entity.Moneda)
             .WithMany(entity => entity.OrdenesImportacion)
-            .HasForeignKey(entity => entity.MonedaId)
+            .HasForeignKey(entity => new { entity.WorkspaceId, entity.MonedaId })
+            .HasPrincipalKey(entity => new { entity.WorkspaceId, entity.Id })
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

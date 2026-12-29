@@ -20,7 +20,7 @@ public class ConfiguracionImpuestosRepository : IConfiguracionImpuestosRepositor
     public async Task<IReadOnlyList<ConfiguracionImpuestos>> GetAllAsync() =>
         await _context.ConfiguracionesImpuestos.OrderBy(c => c.Id).ToListAsync();
 
-    public Task AddAsync(ConfiguracionImpuestos entity) => _context.ConfiguracionesImpuestos.AddAsync(entity).AsTask();
+    public Task AddAsync(ConfiguracionImpuestos entity) => _context.AddOwnedAsync(entity);
 
     public void Update(ConfiguracionImpuestos entity) => _context.ConfiguracionesImpuestos.Update(entity);
 

@@ -1,12 +1,32 @@
 using ImportCost_Pro.Features.PersonalImport;
+using ImportCost_Pro.Features.Accounts;
+using System.Security.Claims;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
 namespace ImportCost_Pro.Controllers;
 
-public sealed class PersonalImportController(ProductLookup lookup) : Controller
+public sealed class PersonalImportController(ProductLookup lookup, AccountsDbContext db) : Controller
 {
-    public IActionResult Index() => View();
+    [ResponseCache(NoStore=true, Location=ResponseCacheLocation.None)]
+    public async Task<IActionResult> Index(Guid? quoteId=null)
+    {
+        if(User.Identity?.IsAuthenticated == true && Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier),out var userId))
+        {
+            if(quoteId.HasValue)
+            {
+                var quote=await db.SavedQuotes.AsNoTracking().SingleOrDefaultAsync(q=>q.Id==quoteId && q.UserId==userId);
+                if(quote is null) return NotFound();
+                ViewBag.SavedInput=System.Text.Json.JsonSerializer.Serialize(QuoteInput.FromSaved(quote),new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+            }
+            var preferences=await db.Users.AsNoTracking().Where(u=>u.Id==userId)
+                .Select(u=>new {Country=u.PreferredCountry,Currency=u.PreferredCurrency,Courier=u.FavoriteCourier}).SingleOrDefaultAsync();
+            ViewBag.Preferences=System.Text.Json.JsonSerializer.Serialize(preferences,new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+        }
+        else if(quoteId.HasValue) return Challenge();
+        return View();
+    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]

@@ -1,3 +1,4 @@
+@inject Persistence.Security.WorkspaceScope WorkspaceScope
 @{
     ViewData["Title"] = "Dashboard";
 }
@@ -14,6 +15,12 @@
     <p class="text-muted-foreground mt-1 text-sm md:text-base">Acceso rápido a los módulos del sistema.</p>
 </div>
 
+@if(!WorkspaceScope.HasAccess)
+{
+    <section class="account-tile"><h2>ImportCost para empresas</h2><p>Gestiona órdenes, productos y equipos en un espacio privado. Crea o selecciona tu empresa para comenzar.</p><a asp-controller="Workspaces" asp-action="Index" class="account-primary">Mis empresas</a></section>
+}
+else
+{
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
 
     <!-- Tarjeta Nueva Orden -->
@@ -73,3 +80,4 @@
     </a>
 
 </div>
+}

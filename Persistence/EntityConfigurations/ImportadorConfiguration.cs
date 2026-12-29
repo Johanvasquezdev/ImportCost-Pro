@@ -16,11 +16,12 @@ public class ImportadorConfiguration : IEntityTypeConfiguration<Importador>
         builder.Property(entity => entity.Email).HasMaxLength(150);
         builder.Property(entity => entity.Direccion).HasMaxLength(200);
         builder.Property(entity => entity.Activo).IsRequired();
-        builder.HasIndex(entity => entity.RNC).IsUnique();
+        builder.HasIndex(entity => new { entity.WorkspaceId, entity.RNC }).IsUnique();
 
         builder.HasOne(entity => entity.Pais)
             .WithMany()
-            .HasForeignKey(entity => entity.PaisId)
+            .HasForeignKey(entity => new { entity.WorkspaceId, entity.PaisId })
+            .HasPrincipalKey(entity => new { entity.WorkspaceId, entity.Id })
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

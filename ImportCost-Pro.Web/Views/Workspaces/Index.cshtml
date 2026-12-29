@@ -1,0 +1,20 @@
+@model ImportCost_Pro.Features.Accounts.WorkspacePage
+@{ ViewData["Title"]="Mis empresas"; }
+<section class="account-wide">
+    <div class="account-heading"><h1>Mis empresas</h1><p>Cada empresa tiene su gestión independiente. Selecciona el espacio donde quieres trabajar.</p></div>
+    <div class="account-grid">
+    @foreach(var m in Model.Memberships)
+    {
+        <article class="account-tile">
+            <h2>@m.Name</h2><p>@m.Role · @(Model.ActiveId==m.Id?"Espacio activo":"Espacio disponible")</p>
+            <form asp-action="Select" method="post"><input type="hidden" name="id" value="@m.Id" /><button class="account-primary" type="submit">Abrir empresa</button></form>
+        </article>
+    }
+    </div>
+    <div class="account-grid">
+        <section class="account-card"><h2>Nueva empresa</h2><p>Serás propietario de un espacio independiente.</p>
+        <form asp-action="Create" method="post"><label for="workspace-name">Nombre de empresa</label><input id="workspace-name" name="Name" required maxlength="120" /><button class="account-primary" type="submit">Crear empresa</button></form></section>
+        <section class="account-card"><h2>Unirse a un equipo</h2><p>Pide un código de invitación de un solo uso al propietario.</p>
+        <form asp-action="Accept" method="post"><label for="invite-code">Código</label><input id="invite-code" name="code" required minlength="64" maxlength="64" autocomplete="off" /><button class="account-primary" type="submit">Aceptar invitación</button></form></section>
+    </div>
+</section>

@@ -28,7 +28,7 @@ public class ImportadorRepository : IImportadorRepository
     public Task<bool> HasOrdersAsync(int id) =>
         _context.OrdenesImportacion.AnyAsync(o => o.ImportadorId == id);
 
-    public Task AddAsync(Importador entity) => _context.Importadores.AddAsync(entity).AsTask();
+    public Task AddAsync(Importador entity) => _context.AddOwnedAsync(entity);
 
     public void Update(Importador entity) => _context.Importadores.Update(entity);
 

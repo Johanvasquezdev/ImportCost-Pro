@@ -14,16 +14,18 @@ public class TasaCambioConfiguration : IEntityTypeConfiguration<TasaCambio>
         builder.Property(entity => entity.Tasa).HasColumnType("decimal(18,6)").IsRequired();
         builder.Property(entity => entity.FechaVigencia).HasColumnType("date").IsRequired();
         builder.Property(entity => entity.Activo).IsRequired();
-        builder.HasIndex(entity => new { entity.MonedaOrigenId, entity.MonedaDestinoId, entity.FechaVigencia }).IsUnique();
+        builder.HasIndex(entity => new { entity.WorkspaceId, entity.MonedaOrigenId, entity.MonedaDestinoId, entity.FechaVigencia }).IsUnique();
 
         builder.HasOne(entity => entity.MonedaOrigen)
             .WithMany(entity => entity.TasasCambioOrigen)
-            .HasForeignKey(entity => entity.MonedaOrigenId)
+            .HasForeignKey(entity => new { entity.WorkspaceId, entity.MonedaOrigenId })
+            .HasPrincipalKey(entity => new { entity.WorkspaceId, entity.Id })
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(entity => entity.MonedaDestino)
             .WithMany(entity => entity.TasasCambioDestino)
-            .HasForeignKey(entity => entity.MonedaDestinoId)
+            .HasForeignKey(entity => new { entity.WorkspaceId, entity.MonedaDestinoId })
+            .HasPrincipalKey(entity => new { entity.WorkspaceId, entity.Id })
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

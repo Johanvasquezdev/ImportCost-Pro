@@ -33,12 +33,14 @@ public class LandedCostDetalleConfiguration : IEntityTypeConfiguration<LandedCos
 
         builder.HasOne(entity => entity.LandedCostResultado)
             .WithMany(entity => entity.Detalles)
-            .HasForeignKey(entity => entity.LandedCostResultadoId)
+            .HasForeignKey(entity => new { entity.WorkspaceId, entity.LandedCostResultadoId })
+            .HasPrincipalKey(entity => new { entity.WorkspaceId, entity.Id })
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(entity => entity.Producto)
             .WithMany(entity => entity.LandedCostDetalles)
-            .HasForeignKey(entity => entity.ProductoId)
+            .HasForeignKey(entity => new { entity.WorkspaceId, entity.ProductoId })
+            .HasPrincipalKey(entity => new { entity.WorkspaceId, entity.Id })
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

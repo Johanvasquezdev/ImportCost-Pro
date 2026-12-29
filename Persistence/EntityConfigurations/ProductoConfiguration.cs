@@ -18,16 +18,18 @@ public class ProductoConfiguration : IEntityTypeConfiguration<Producto>
         builder.Property(entity => entity.Ancho).HasColumnType("decimal(18,2)");
         builder.Property(entity => entity.Alto).HasColumnType("decimal(18,2)");
         builder.Property(entity => entity.Activo).IsRequired();
-        builder.HasIndex(entity => entity.Codigo).IsUnique();
+        builder.HasIndex(entity => new { entity.WorkspaceId, entity.Codigo }).IsUnique();
 
         builder.HasOne(entity => entity.CategoriaArancelaria)
             .WithMany(entity => entity.Productos)
-            .HasForeignKey(entity => entity.CategoriaArancelariaId)
+            .HasForeignKey(entity => new { entity.WorkspaceId, entity.CategoriaArancelariaId })
+            .HasPrincipalKey(entity => new { entity.WorkspaceId, entity.Id })
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(entity => entity.Pais)
             .WithMany(entity => entity.Productos)
-            .HasForeignKey(entity => entity.PaisId)
+            .HasForeignKey(entity => new { entity.WorkspaceId, entity.PaisId })
+            .HasPrincipalKey(entity => new { entity.WorkspaceId, entity.Id })
             .OnDelete(DeleteBehavior.Restrict)
             .IsRequired(false);
     }

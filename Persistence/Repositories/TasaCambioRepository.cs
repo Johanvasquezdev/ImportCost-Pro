@@ -32,7 +32,7 @@ public class TasaCambioRepository : ITasaCambioRepository
             .OrderByDescending(t => t.FechaVigencia)
             .FirstOrDefaultAsync();
 
-    public Task AddAsync(TasaCambio entity) => _context.TasasCambio.AddAsync(entity).AsTask();
+    public Task AddAsync(TasaCambio entity) => _context.AddOwnedAsync(entity);
 
     public void Update(TasaCambio entity) => _context.TasasCambio.Update(entity);
 

@@ -37,7 +37,7 @@ public class MonedaRepository : IMonedaRepository
         await _context.GastosImportacion.AnyAsync(g => g.MonedaId == id) ||
         await _context.TasasCambio.AnyAsync(t => t.MonedaOrigenId == id || t.MonedaDestinoId == id);
 
-    public Task AddAsync(Moneda entity) => _context.Monedas.AddAsync(entity).AsTask();
+    public Task AddAsync(Moneda entity) => _context.AddOwnedAsync(entity);
 
     public void Update(Moneda entity) => _context.Monedas.Update(entity);
 

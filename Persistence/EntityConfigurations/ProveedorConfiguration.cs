@@ -18,12 +18,14 @@ public class ProveedorConfiguration : IEntityTypeConfiguration<Proveedor>
 
         builder.HasOne(entity => entity.Pais)
             .WithMany(entity => entity.Proveedores)
-            .HasForeignKey(entity => entity.PaisId)
+            .HasForeignKey(entity => new { entity.WorkspaceId, entity.PaisId })
+            .HasPrincipalKey(entity => new { entity.WorkspaceId, entity.Id })
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(entity => entity.Moneda)
             .WithMany(entity => entity.Proveedores)
-            .HasForeignKey(entity => entity.MonedaId)
+            .HasForeignKey(entity => new { entity.WorkspaceId, entity.MonedaId })
+            .HasPrincipalKey(entity => new { entity.WorkspaceId, entity.Id })
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -1,0 +1,15 @@
+@model ImportCost_Pro.Features.Accounts.LoginInput
+@{ ViewData["Title"]="Iniciar sesión"; }
+<section class="account-card">
+    <partial name="_BrandLogo" />
+    <h1>Tu espacio de importaciones</h1>
+    <p>Inicia sesión para guardar cotizaciones y gestionar tu empresa.</p>
+    <form asp-action="Login" method="post">
+        <div asp-validation-summary="All" class="account-errors"></div>
+        <input asp-for="ReturnUrl" type="hidden" />
+        <label asp-for="Email">Correo</label><input asp-for="Email" type="email" autocomplete="username" required />
+        <label asp-for="Password">Contraseña</label><input asp-for="Password" type="password" autocomplete="current-password" required />
+        <button class="account-primary" type="submit">Iniciar sesión</button>
+    </form>
+    <a asp-action="Register">Crear una cuenta</a> · <a asp-controller="PersonalImport" asp-action="Index">Cotizar sin cuenta</a>
+</section>

@@ -1,10 +1,13 @@
-﻿using Application.Contracts;
+﻿using Microsoft.AspNetCore.Authorization;
+using Application.Contracts;
 using Application.DTOs.TasasCambio;
 using Application.ViewModels.TasasCambio;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ImportCost_Pro.Controllers;
 
+[Authorize(Policy="Enterprise")]
+[ResponseCache(NoStore=true,Location=ResponseCacheLocation.None)]
 public class TasasCambioController(ITasaCambioService tasaService, IMonedaService monedaService) : Controller
 {
     private readonly ITasaCambioService _tasaService = tasaService;

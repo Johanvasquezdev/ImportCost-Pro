@@ -1,0 +1,12 @@
+@model ImportCost_Pro.Features.Accounts.PreferencesInput
+@{ ViewData["Title"]="Mis preferencias"; }
+<section class="account-card">
+    <h1>Mis preferencias</h1><p>Usaremos estos datos como punto de partida al cotizar. Puedes cambiarlos siempre.</p>
+    <form asp-action="Preferences" method="post">
+        <div asp-validation-summary="All" class="account-errors"></div>
+        <label asp-for="Country">País (código ISO, ej. DO)</label><input asp-for="Country" maxlength="2" pattern="[A-Z]{2}" placeholder="DO" />
+        <label asp-for="Currency">Moneda (código ISO, ej. DOP)</label><input asp-for="Currency" maxlength="3" pattern="[A-Z]{3}" placeholder="DOP" />
+        <label asp-for="Courier">Courier favorito (opcional)</label><input asp-for="Courier" maxlength="120" />
+        <button class="account-primary" type="submit">Guardar preferencias</button>
+    </form>
+</section>

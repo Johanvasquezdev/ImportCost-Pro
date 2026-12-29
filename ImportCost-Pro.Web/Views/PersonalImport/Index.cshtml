@@ -2,7 +2,7 @@
     ViewData["Title"] = "Compras personales";
 }
 <link rel="stylesheet" href="~/css/personal-import.css" asp-append-version="true" />
-<div class="personal-import">
+<div class="personal-import" data-saved-quote="@ViewBag.SavedInput" data-preferences="@ViewBag.Preferences">
     <header class="pi-hero">
         <div><span class="pi-mark"><i class="bi bi-globe-americas"></i> IMPORTCOST PERSONAL</span>
         <h1>¿Cuánto cuesta traerlo?</h1>
@@ -77,7 +77,19 @@
             <article class="pi-result"><span>Courier</span><strong id="courier-total">—</strong><p id="courier-breakdown">Ingresa los costos.</p></article>
         </div>
         <p id="comparison" class="pi-notice">La comparación aparece cuando ambos escenarios tienen costos e impuestos confirmados.</p>
-        <small>Estimación, no liquidación aduanera. El costo real depende del país de fabricación, clasificación arancelaria, tipo de cambio, restricciones y condiciones de entrega. No se guardan compras ni se modifican tus datos empresariales.</small>
+        <small>Estimación, no liquidación aduanera. El costo real depende del país de fabricación, clasificación arancelaria, tipo de cambio, restricciones y condiciones de entrega. El guardado es opcional y privado. No se modifican tus datos empresariales.</small>
+        @if(User.Identity?.IsAuthenticated == true)
+    {
+        <form id="save-quote-form" asp-controller="History" asp-action="Save" method="post" class="account-actions">
+            <button type="submit" class="pi-button">Guardar cotización</button>
+            <a asp-controller="History" asp-action="Index" class="account-secondary">Ver historial</a>
+            <span id="save-quote-status" role="status"></span>
+        </form>
+    }
+    else
+    {
+        <p>¿Quieres guardar tus compras? <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="/PersonalImport">Inicia sesión</a> para tener tu historial privado.</p>
+    }
     </section>
 </div>
 @section Scripts {

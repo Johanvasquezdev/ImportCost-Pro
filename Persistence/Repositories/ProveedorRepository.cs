@@ -26,7 +26,7 @@ public class ProveedorRepository : IProveedorRepository
     public Task<bool> HasOrdersAsync(int id) =>
         _context.OrdenesImportacion.AnyAsync(o => o.ProveedorId == id);
 
-    public Task AddAsync(Proveedor entity) => _context.Proveedores.AddAsync(entity).AsTask();
+    public Task AddAsync(Proveedor entity) => _context.AddOwnedAsync(entity);
 
     public void Update(Proveedor entity) => _context.Proveedores.Update(entity);
 

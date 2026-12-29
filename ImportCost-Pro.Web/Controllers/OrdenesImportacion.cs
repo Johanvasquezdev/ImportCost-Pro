@@ -1,10 +1,13 @@
-﻿using Application.Contracts;
+﻿using Microsoft.AspNetCore.Authorization;
+using Application.Contracts;
 using Application.DTOs.OrdenesImportacion;
 using Application.ViewModels.Ordenes;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ImportCost_Pro.Controllers;
 
+[Authorize(Policy="Enterprise")]
+[ResponseCache(NoStore=true,Location=ResponseCacheLocation.None)]
 public class OrdenesImportacionController( IOrdenImportacionService ordenService, IImportadorService importadorService, IProveedorService proveedorService, IPaisService paisService, 
     IMonedaService monedaService, IDetalleProductoService detalleService, IGastoImportacionService gastoService, ILandedCostService landedCostService) : Controller
 {

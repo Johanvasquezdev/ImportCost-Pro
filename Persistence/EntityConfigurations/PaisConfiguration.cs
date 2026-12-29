@@ -13,6 +13,6 @@ public class PaisConfiguration : IEntityTypeConfiguration<Pais>
         builder.Property(entity => entity.Nombre).IsRequired().HasMaxLength(100);
         builder.Property(entity => entity.CodigoISO).IsRequired().HasMaxLength(3);
         builder.Property(entity => entity.Activo).IsRequired();
-        builder.HasIndex(entity => entity.CodigoISO).IsUnique();
+        builder.HasIndex(entity => new { entity.WorkspaceId, entity.CodigoISO }).IsUnique();
     }
 }

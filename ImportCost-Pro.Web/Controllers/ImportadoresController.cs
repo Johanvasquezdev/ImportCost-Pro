@@ -1,10 +1,13 @@
-﻿using Application.Contracts;
+﻿using Microsoft.AspNetCore.Authorization;
+using Application.Contracts;
 using Application.DTOs.Importadores;
 using Application.ViewModels.Importadores;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ImportCost_Pro.Controllers;
 
+[Authorize(Policy="Enterprise")]
+[ResponseCache(NoStore=true,Location=ResponseCacheLocation.None)]
 public class ImportadoresController(IImportadorService importadorService, IPaisService paisService) : Controller
 {
     private readonly IImportadorService _importadorService = importadorService;

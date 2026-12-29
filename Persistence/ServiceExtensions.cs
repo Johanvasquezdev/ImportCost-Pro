@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Persistence.Context;
+using Persistence.Security;
 using Persistence.Repositories;
 using Persistence.Repositories.Interfaces;
 
@@ -11,6 +12,7 @@ public static class ServiceExtensions
 {
     public static IServiceCollection AddPersistenceServices(this IServiceCollection services, IConfiguration configuration)
     {
+        services.AddScoped<WorkspaceScope>();
         var provider = configuration["DatabaseProvider"] ?? "PostgreSQL";
         services.AddDbContext<AppDbContext>(options =>
         {

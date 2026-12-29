@@ -27,7 +27,7 @@ public class GastoImportacionRepository : IGastoImportacionRepository
     public Task<bool> ExistsTypeInOrderAsync(int ordenId, TipoGasto tipo) =>
         _context.GastosImportacion.AnyAsync(g => g.OrdenImportacionId == ordenId && g.Tipo == tipo);
 
-    public Task AddAsync(GastoImportacion entity) => _context.GastosImportacion.AddAsync(entity).AsTask();
+    public Task AddAsync(GastoImportacion entity) => _context.AddOwnedAsync(entity);
 
     public void Update(GastoImportacion entity) => _context.GastosImportacion.Update(entity);
 

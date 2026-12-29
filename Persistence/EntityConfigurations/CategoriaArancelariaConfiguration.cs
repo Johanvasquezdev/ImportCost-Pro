@@ -17,6 +17,6 @@ public class CategoriaArancelariaConfiguration : IEntityTypeConfiguration<Catego
         builder.Property(entity => entity.PorcentajeITBIS).HasColumnType("decimal(18,2)").IsRequired();
         builder.Property(entity => entity.PorcentajeImpuestoSelectivo).HasColumnType("decimal(18,2)").IsRequired();
         builder.Property(entity => entity.Activo).IsRequired();
-        builder.HasIndex(entity => entity.Codigo).IsUnique();
+        builder.HasIndex(entity => new { entity.WorkspaceId, entity.Codigo }).IsUnique();
     }
 }

@@ -17,7 +17,7 @@ namespace Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.0")
+                .HasAnnotation("ProductVersion", "9.0.23")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -58,9 +58,13 @@ namespace Persistence.Migrations
                     b.Property<decimal>("PorcentajeImpuestoSelectivo")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<Guid>("WorkspaceId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("Codigo")
+                    b.HasIndex("WorkspaceId", "Codigo")
                         .IsUnique();
 
                     b.ToTable("CategoriasArancelarias", (string)null);
@@ -91,9 +95,15 @@ namespace Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasDefaultValueSql("now() at time zone 'utc'");
 
+                    b.Property<Guid>("WorkspaceId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("Activo")
+                    b.HasAlternateKey("WorkspaceId", "Id");
+
+                    b.HasIndex("WorkspaceId", "Activo")
                         .IsUnique()
                         .HasFilter("\"Activo\" = true");
 
@@ -129,11 +139,17 @@ namespace Persistence.Migrations
                     b.Property<int>("ProductoId")
                         .HasColumnType("integer");
 
+                    b.Property<Guid>("WorkspaceId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("ProductoId");
+                    b.HasAlternateKey("WorkspaceId", "Id");
 
-                    b.HasIndex("OrdenImportacionId", "ProductoId")
+                    b.HasIndex("WorkspaceId", "ProductoId");
+
+                    b.HasIndex("WorkspaceId", "OrdenImportacionId", "ProductoId")
                         .IsUnique();
 
                     b.ToTable("DetallesProducto", (string)null);
@@ -168,11 +184,15 @@ namespace Persistence.Migrations
                     b.Property<int>("Tipo")
                         .HasColumnType("integer");
 
+                    b.Property<Guid>("WorkspaceId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("MonedaId");
+                    b.HasIndex("WorkspaceId", "MonedaId");
 
-                    b.HasIndex("OrdenImportacionId");
+                    b.HasIndex("WorkspaceId", "OrdenImportacionId");
 
                     b.ToTable("GastosImportacion", (string)null);
                 });
@@ -213,11 +233,15 @@ namespace Persistence.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<Guid>("WorkspaceId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("PaisId");
+                    b.HasIndex("WorkspaceId", "PaisId");
 
-                    b.HasIndex("RNC")
+                    b.HasIndex("WorkspaceId", "RNC")
                         .IsUnique();
 
                     b.ToTable("Importadores", (string)null);
@@ -297,11 +321,17 @@ namespace Persistence.Migrations
                     b.Property<decimal>("TasaServicioAduanal")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<Guid>("WorkspaceId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("LandedCostResultadoId");
+                    b.HasAlternateKey("WorkspaceId", "Id");
 
-                    b.HasIndex("ProductoId");
+                    b.HasIndex("WorkspaceId", "LandedCostResultadoId");
+
+                    b.HasIndex("WorkspaceId", "ProductoId");
 
                     b.ToTable("LandedCostDetalles", (string)null);
                 });
@@ -344,11 +374,19 @@ namespace Persistence.Migrations
                     b.Property<int>("Tipo")
                         .HasColumnType("integer");
 
+                    b.Property<Guid>("WorkspaceId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("LandedCostResultadoId");
+                    b.HasAlternateKey("WorkspaceId", "Id");
 
-                    b.HasIndex("MonedaId");
+                    b.HasIndex("WorkspaceId", "GastoImportacionId");
+
+                    b.HasIndex("WorkspaceId", "LandedCostResultadoId");
+
+                    b.HasIndex("WorkspaceId", "MonedaId");
 
                     b.ToTable("LandedCostGastosDetalles", (string)null);
                 });
@@ -412,11 +450,15 @@ namespace Persistence.Migrations
                     b.Property<decimal>("TasaServicioAduanalTotal")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<Guid>("WorkspaceId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("MonedaLocalId");
+                    b.HasIndex("WorkspaceId", "MonedaLocalId");
 
-                    b.HasIndex("OrdenImportacionId")
+                    b.HasIndex("WorkspaceId", "OrdenImportacionId")
                         .IsUnique();
 
                     b.ToTable("LandedCostResultados", (string)null);
@@ -452,12 +494,16 @@ namespace Persistence.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("character varying(10)");
 
+                    b.Property<Guid>("WorkspaceId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("CodigoISO")
+                    b.HasIndex("WorkspaceId", "CodigoISO")
                         .IsUnique();
 
-                    b.HasIndex("EsMonedaLocal")
+                    b.HasIndex("WorkspaceId", "EsMonedaLocal")
                         .IsUnique()
                         .HasFilter("\"EsMonedaLocal\" = true AND \"Activo\" = true");
 
@@ -521,18 +567,22 @@ namespace Persistence.Migrations
                     b.Property<bool>("TieneCalculoOficial")
                         .HasColumnType("boolean");
 
+                    b.Property<Guid>("WorkspaceId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("ImportadorId");
+                    b.HasIndex("WorkspaceId", "ImportadorId");
 
-                    b.HasIndex("MonedaId");
+                    b.HasIndex("WorkspaceId", "MonedaId");
 
-                    b.HasIndex("NumeroOrden")
+                    b.HasIndex("WorkspaceId", "NumeroOrden")
                         .IsUnique();
 
-                    b.HasIndex("PaisOrigenId");
+                    b.HasIndex("WorkspaceId", "PaisOrigenId");
 
-                    b.HasIndex("ProveedorId");
+                    b.HasIndex("WorkspaceId", "ProveedorId");
 
                     b.ToTable("OrdenesImportacion", (string)null);
                 });
@@ -558,9 +608,13 @@ namespace Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<Guid>("WorkspaceId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("CodigoISO")
+                    b.HasIndex("WorkspaceId", "CodigoISO")
                         .IsUnique();
 
                     b.ToTable("Paises", (string)null);
@@ -612,14 +666,18 @@ namespace Persistence.Migrations
                     b.Property<int>("UnidadMedida")
                         .HasColumnType("integer");
 
+                    b.Property<Guid>("WorkspaceId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("CategoriaArancelariaId");
+                    b.HasIndex("WorkspaceId", "CategoriaArancelariaId");
 
-                    b.HasIndex("Codigo")
+                    b.HasIndex("WorkspaceId", "Codigo")
                         .IsUnique();
 
-                    b.HasIndex("PaisId");
+                    b.HasIndex("WorkspaceId", "PaisId");
 
                     b.ToTable("Productos", (string)null);
                 });
@@ -658,11 +716,15 @@ namespace Persistence.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<Guid>("WorkspaceId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("MonedaId");
+                    b.HasIndex("WorkspaceId", "MonedaId");
 
-                    b.HasIndex("PaisId");
+                    b.HasIndex("WorkspaceId", "PaisId");
 
                     b.ToTable("Proveedores", (string)null);
                 });
@@ -690,11 +752,17 @@ namespace Persistence.Migrations
                     b.Property<decimal>("Tasa")
                         .HasColumnType("decimal(18,6)");
 
+                    b.Property<Guid>("WorkspaceId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("MonedaDestinoId");
+                    b.HasAlternateKey("WorkspaceId", "Id");
 
-                    b.HasIndex("MonedaOrigenId", "MonedaDestinoId", "FechaVigencia")
+                    b.HasIndex("WorkspaceId", "MonedaDestinoId");
+
+                    b.HasIndex("WorkspaceId", "MonedaOrigenId", "MonedaDestinoId", "FechaVigencia")
                         .IsUnique();
 
                     b.ToTable("TasasCambio", (string)null);
@@ -704,13 +772,15 @@ namespace Persistence.Migrations
                 {
                     b.HasOne("Persistence.Entities.OrdenImportacion", "OrdenImportacion")
                         .WithMany("DetallesProducto")
-                        .HasForeignKey("OrdenImportacionId")
+                        .HasForeignKey("WorkspaceId", "OrdenImportacionId")
+                        .HasPrincipalKey("WorkspaceId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Persistence.Entities.Producto", "Producto")
                         .WithMany("DetallesOrden")
-                        .HasForeignKey("ProductoId")
+                        .HasForeignKey("WorkspaceId", "ProductoId")
+                        .HasPrincipalKey("WorkspaceId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -723,13 +793,15 @@ namespace Persistence.Migrations
                 {
                     b.HasOne("Persistence.Entities.Moneda", "Moneda")
                         .WithMany("GastosImportacion")
-                        .HasForeignKey("MonedaId")
+                        .HasForeignKey("WorkspaceId", "MonedaId")
+                        .HasPrincipalKey("WorkspaceId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Persistence.Entities.OrdenImportacion", "OrdenImportacion")
                         .WithMany("GastosImportacion")
-                        .HasForeignKey("OrdenImportacionId")
+                        .HasForeignKey("WorkspaceId", "OrdenImportacionId")
+                        .HasPrincipalKey("WorkspaceId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -742,7 +814,8 @@ namespace Persistence.Migrations
                 {
                     b.HasOne("Persistence.Entities.Pais", "Pais")
                         .WithMany()
-                        .HasForeignKey("PaisId")
+                        .HasForeignKey("WorkspaceId", "PaisId")
+                        .HasPrincipalKey("WorkspaceId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -753,13 +826,15 @@ namespace Persistence.Migrations
                 {
                     b.HasOne("Persistence.Entities.LandedCostResultado", "LandedCostResultado")
                         .WithMany("Detalles")
-                        .HasForeignKey("LandedCostResultadoId")
+                        .HasForeignKey("WorkspaceId", "LandedCostResultadoId")
+                        .HasPrincipalKey("WorkspaceId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Persistence.Entities.Producto", "Producto")
                         .WithMany("LandedCostDetalles")
-                        .HasForeignKey("ProductoId")
+                        .HasForeignKey("WorkspaceId", "ProductoId")
+                        .HasPrincipalKey("WorkspaceId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -770,15 +845,24 @@ namespace Persistence.Migrations
 
             modelBuilder.Entity("Persistence.Entities.LandedCostGastoDetalle", b =>
                 {
+                    b.HasOne("Persistence.Entities.GastoImportacion", null)
+                        .WithMany()
+                        .HasForeignKey("WorkspaceId", "GastoImportacionId")
+                        .HasPrincipalKey("WorkspaceId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Persistence.Entities.LandedCostResultado", "LandedCostResultado")
                         .WithMany("Gastos")
-                        .HasForeignKey("LandedCostResultadoId")
+                        .HasForeignKey("WorkspaceId", "LandedCostResultadoId")
+                        .HasPrincipalKey("WorkspaceId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Persistence.Entities.Moneda", "Moneda")
                         .WithMany()
-                        .HasForeignKey("MonedaId")
+                        .HasForeignKey("WorkspaceId", "MonedaId")
+                        .HasPrincipalKey("WorkspaceId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -791,13 +875,15 @@ namespace Persistence.Migrations
                 {
                     b.HasOne("Persistence.Entities.Moneda", "MonedaLocal")
                         .WithMany()
-                        .HasForeignKey("MonedaLocalId")
+                        .HasForeignKey("WorkspaceId", "MonedaLocalId")
+                        .HasPrincipalKey("WorkspaceId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Persistence.Entities.OrdenImportacion", "OrdenImportacion")
                         .WithOne("LandedCostResultado")
-                        .HasForeignKey("Persistence.Entities.LandedCostResultado", "OrdenImportacionId")
+                        .HasForeignKey("Persistence.Entities.LandedCostResultado", "WorkspaceId", "OrdenImportacionId")
+                        .HasPrincipalKey("Persistence.Entities.OrdenImportacion", "WorkspaceId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -810,25 +896,29 @@ namespace Persistence.Migrations
                 {
                     b.HasOne("Persistence.Entities.Importador", "Importador")
                         .WithMany("OrdenesImportacion")
-                        .HasForeignKey("ImportadorId")
+                        .HasForeignKey("WorkspaceId", "ImportadorId")
+                        .HasPrincipalKey("WorkspaceId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Persistence.Entities.Moneda", "Moneda")
                         .WithMany("OrdenesImportacion")
-                        .HasForeignKey("MonedaId")
+                        .HasForeignKey("WorkspaceId", "MonedaId")
+                        .HasPrincipalKey("WorkspaceId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Persistence.Entities.Pais", "PaisOrigen")
                         .WithMany("OrdenesImportacion")
-                        .HasForeignKey("PaisOrigenId")
+                        .HasForeignKey("WorkspaceId", "PaisOrigenId")
+                        .HasPrincipalKey("WorkspaceId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Persistence.Entities.Proveedor", "Proveedor")
                         .WithMany("OrdenesImportacion")
-                        .HasForeignKey("ProveedorId")
+                        .HasForeignKey("WorkspaceId", "ProveedorId")
+                        .HasPrincipalKey("WorkspaceId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -845,13 +935,15 @@ namespace Persistence.Migrations
                 {
                     b.HasOne("Persistence.Entities.CategoriaArancelaria", "CategoriaArancelaria")
                         .WithMany("Productos")
-                        .HasForeignKey("CategoriaArancelariaId")
+                        .HasForeignKey("WorkspaceId", "CategoriaArancelariaId")
+                        .HasPrincipalKey("WorkspaceId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Persistence.Entities.Pais", "Pais")
                         .WithMany("Productos")
-                        .HasForeignKey("PaisId")
+                        .HasForeignKey("WorkspaceId", "PaisId")
+                        .HasPrincipalKey("WorkspaceId", "Id")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("CategoriaArancelaria");
@@ -863,13 +955,15 @@ namespace Persistence.Migrations
                 {
                     b.HasOne("Persistence.Entities.Moneda", "Moneda")
                         .WithMany("Proveedores")
-                        .HasForeignKey("MonedaId")
+                        .HasForeignKey("WorkspaceId", "MonedaId")
+                        .HasPrincipalKey("WorkspaceId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Persistence.Entities.Pais", "Pais")
                         .WithMany("Proveedores")
-                        .HasForeignKey("PaisId")
+                        .HasForeignKey("WorkspaceId", "PaisId")
+                        .HasPrincipalKey("WorkspaceId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -882,13 +976,15 @@ namespace Persistence.Migrations
                 {
                     b.HasOne("Persistence.Entities.Moneda", "MonedaDestino")
                         .WithMany("TasasCambioDestino")
-                        .HasForeignKey("MonedaDestinoId")
+                        .HasForeignKey("WorkspaceId", "MonedaDestinoId")
+                        .HasPrincipalKey("WorkspaceId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Persistence.Entities.Moneda", "MonedaOrigen")
                         .WithMany("TasasCambioOrigen")
-                        .HasForeignKey("MonedaOrigenId")
+                        .HasForeignKey("WorkspaceId", "MonedaOrigenId")
+                        .HasPrincipalKey("WorkspaceId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 

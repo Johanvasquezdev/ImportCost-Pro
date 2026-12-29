@@ -1,10 +1,13 @@
-﻿using Application.Contracts;
+﻿using Microsoft.AspNetCore.Authorization;
+using Application.Contracts;
 using Application.DTOs.DetalleProductos;
 using Application.ViewModels.DetallesProducto;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ImportCost_Pro.Controllers;
 
+[Authorize(Policy="Enterprise")]
+[ResponseCache(NoStore=true,Location=ResponseCacheLocation.None)]
 public class DetallesProductoController( IDetalleProductoService detalleService, IOrdenImportacionService ordenService, IProductoService productoService) : Controller
 {
     private readonly IDetalleProductoService _detalleService = detalleService;

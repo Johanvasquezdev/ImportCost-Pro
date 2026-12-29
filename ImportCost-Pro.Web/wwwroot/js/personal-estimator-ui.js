@@ -123,5 +123,29 @@
         finally{if(bitmap)bitmap.close();if(worker)await worker.terminate().catch(()=>{});$("photo").disabled=false;}
     });
     root.addEventListener("input",refresh);root.addEventListener("change",refresh);
+    // Restore preferences and a saved quote only from server-authorized, HTML-encoded state.
+    try {
+        const pref=JSON.parse(root.dataset.preferences||"null");
+        if(pref?.country && codes.includes(pref.country)) $("destination").value=pref.country;
+        if(pref?.currency && currencies.includes(pref.currency)) $("destination-currency").value=pref.currency;
+        if(pref?.courier) $("courier-rate").placeholder="Tarifa de "+pref.courier;
+        const map={name:"product-name",category:"product-category",price:"price",purchaseCurrency:"purchase-currency",destinationCurrency:"destination-currency",destination:"destination",origin:"origin",exchange:"exchange",directFreight:"direct-freight",directFees:"direct-fees",directTax:"direct-tax",weight:"weight",divisor:"divisor",length:"length",width:"width",height:"height",courierRate:"courier-rate",courierQuote:"courier-quote",courierFees:"courier-fees",courierTax:"courier-tax"};
+        const saved=JSON.parse(root.dataset.savedQuote||"null");
+        if(saved) for(const [field,id] of Object.entries(map)) if(saved[field]!==null&&saved[field]!==undefined) $(id).value=saved[field];
+        const form=$("save-quote-form");
+        if(form) form.addEventListener("submit",async e=>{
+            e.preventDefault();const button=form.querySelector("button"),label=$("save-quote-status");
+            button.disabled=true;label.textContent="Guardando…";
+            try{
+                const body=new URLSearchParams(new FormData(form));
+                for(const [field,id] of Object.entries(map)) body.set(field,$(id).value);
+                const response=await fetch(form.action,{method:"POST",body,credentials:"same-origin"});
+                if(response.redirected){label.textContent="La sesión terminó. Inicia sesión de nuevo.";return;}
+                const data=await response.json();
+                label.textContent=data.message||"No se pudo guardar.";
+            }catch{label.textContent="No se pudo guardar. Vuelve a intentar."}
+            finally{button.disabled=false}
+        });
+    }catch{}
     guidance();refresh();
 })();

@@ -1,13 +1,16 @@
+@inject Persistence.Security.WorkspaceScope WorkspaceScope
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - ImportCost Pro</title>
+    <link rel="icon" type="image/webp" href="~/images/brand/mark.webp" asp-append-version="true" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="~/css/tailwind.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/accounts.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/ImportCost_Pro.styles.css" asp-append-version="true" />
     <!-- Prevent flash of wrong theme -->
     <script>
@@ -21,12 +24,11 @@
 
     <!-- Sidebar -->
     <aside id="sidebar" class="app-sidebar">
-        <div class="sidebar-header">
+        <div class="sidebar-header brand-header">
             <a href="/" class="sidebar-logo">
-                <div class="sidebar-logo-icon">
-                    <i class="bi bi-calculator-fill"></i>
-                </div>
-                <span class="sidebar-logo-text">ImportCost Pro</span>
+                <partial name="_BrandLogo" />
+                <img class="brand-icon brand-light" src="~/images/brand/icon-light.png" width="37" height="37" alt="ImportCost Pro" asp-append-version="true" />
+                <img class="brand-icon brand-dark" src="~/images/brand/icon-dark.png" width="37" height="37" alt="ImportCost Pro" asp-append-version="true" />
             </a>
             <button id="sidebar-close-btn" class="sidebar-close-btn" title="Cerrar menú">
                 <i class="bi bi-x-lg"></i>
@@ -38,7 +40,20 @@
             <a asp-controller="PersonalImport" asp-action="Index" class="sidebar-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "PersonalImport" ? "active" : "")">
                 <i class="bi bi-bag-check"></i> <span class="sidebar-link-text">Cotizar compra</span>
             </a>
+            @if(User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="History" asp-action="Index" class="sidebar-link"><i class="bi bi-clock-history"></i> <span class="sidebar-link-text">Mi historial</span></a>
+                <a asp-controller="History" asp-action="Index" asp-route-favorites="true" class="sidebar-link"><i class="bi bi-star"></i> <span class="sidebar-link-text">Favoritos</span></a>
+                <a asp-controller="Account" asp-action="Preferences" class="sidebar-link"><i class="bi bi-person-gear"></i> <span class="sidebar-link-text">Preferencias</span></a>
+            }
             <div class="sidebar-section-label">Gestión empresarial</div>
+            <a asp-controller="Workspaces" asp-action="Index" class="sidebar-link"><i class="bi bi-buildings"></i> <span class="sidebar-link-text">Mis empresas</span></a>
+            @if(WorkspaceScope.HasAccess)
+            {
+            <div class="sidebar-section-label workspace-name">@WorkspaceScope.Name · @WorkspaceScope.Role</div>
+            @if(WorkspaceScope.IsOwner)
+            {<a asp-controller="Workspaces" asp-action="Team" class="sidebar-link"><i class="bi bi-people"></i> <span class="sidebar-link-text">Mi equipo</span></a>}
+
             <a href="/" class="sidebar-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" ? "active" : "")">
                 <i class="bi bi-house-door"></i> <span class="sidebar-link-text">Dashboard</span>
             </a>
@@ -75,6 +90,7 @@
             <a href="/ConfiguracionImpuestos" class="sidebar-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "ConfiguracionImpuestos" ? "active" : "")">
                 <i class="bi bi-gear"></i> <span class="sidebar-link-text">Impuestos</span>
             </a>
+            }
         </nav>
         
         <div class="sidebar-footer">
@@ -96,6 +112,12 @@
                 <span class="page-title">@ViewData["Title"]</span>
             </div>
             <div class="topbar-right">
+                <div class="account-signed-in">
+                    @if(User.Identity?.IsAuthenticated == true)
+                    {<form asp-controller="Account" asp-action="Logout" method="post"><button class="account-secondary" type="submit">Cerrar sesión</button></form>}
+                    else
+                    {<a asp-controller="Account" asp-action="Login" class="account-secondary">Iniciar sesión</a>}
+                </div>
                 <button id="theme-toggle" class="theme-toggle-btn" title="Cambiar tema">
                     <i class="bi bi-sun-fill"></i>
                 </button>

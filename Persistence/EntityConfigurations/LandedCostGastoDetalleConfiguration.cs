@@ -20,12 +20,20 @@ public class LandedCostGastoDetalleConfiguration : IEntityTypeConfiguration<Land
 
         builder.HasOne(entity => entity.LandedCostResultado)
             .WithMany(entity => entity.Gastos)
-            .HasForeignKey(entity => entity.LandedCostResultadoId)
+            .HasForeignKey(entity => new { entity.WorkspaceId, entity.LandedCostResultadoId })
+            .HasPrincipalKey(entity => new { entity.WorkspaceId, entity.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne<GastoImportacion>()
+            .WithMany()
+            .HasForeignKey(entity => new { entity.WorkspaceId, entity.GastoImportacionId })
+            .HasPrincipalKey(entity => new { entity.WorkspaceId, entity.Id })
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(entity => entity.Moneda)
             .WithMany()
-            .HasForeignKey(entity => entity.MonedaId)
+            .HasForeignKey(entity => new { entity.WorkspaceId, entity.MonedaId })
+            .HasPrincipalKey(entity => new { entity.WorkspaceId, entity.Id })
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -15,16 +15,18 @@ public class DetalleProductoConfiguration : IEntityTypeConfiguration<DetalleProd
         builder.Property(entity => entity.MargenDeseado).HasColumnType("decimal(18,2)").IsRequired();
         builder.Property(entity => entity.FOBSubtotal).HasColumnType("decimal(18,2)").IsRequired();
         builder.Property(entity => entity.Activo).IsRequired();
-        builder.HasIndex(entity => new { entity.OrdenImportacionId, entity.ProductoId }).IsUnique();
+        builder.HasIndex(entity => new { entity.WorkspaceId, entity.OrdenImportacionId, entity.ProductoId }).IsUnique();
 
         builder.HasOne(entity => entity.OrdenImportacion)
             .WithMany(entity => entity.DetallesProducto)
-            .HasForeignKey(entity => entity.OrdenImportacionId)
+            .HasForeignKey(entity => new { entity.WorkspaceId, entity.OrdenImportacionId })
+            .HasPrincipalKey(entity => new { entity.WorkspaceId, entity.Id })
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(entity => entity.Producto)
             .WithMany(entity => entity.DetallesOrden)
-            .HasForeignKey(entity => entity.ProductoId)
+            .HasForeignKey(entity => new { entity.WorkspaceId, entity.ProductoId })
+            .HasPrincipalKey(entity => new { entity.WorkspaceId, entity.Id })
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

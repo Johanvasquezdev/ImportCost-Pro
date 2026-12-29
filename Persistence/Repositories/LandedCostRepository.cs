@@ -45,7 +45,7 @@ public class LandedCostRepository : ILandedCostRepository
             .FirstOrDefaultAsync(r => r.OrdenImportacionId == ordenId);
 
     public Task AddOfficialCalculationAsync(LandedCostResultado resultado) =>
-        _context.LandedCostResultados.AddAsync(resultado).AsTask();
+        _context.AddOwnedAsync(resultado);
 
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) =>
         _context.SaveChangesAsync(cancellationToken);

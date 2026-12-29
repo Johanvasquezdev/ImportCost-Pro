@@ -15,7 +15,7 @@ public class ConfiguracionImpuestosConfiguration : IEntityTypeConfiguration<Conf
         builder.Property(entity => entity.PorcentajeArancelDefecto).HasColumnType("decimal(18,2)").IsRequired();
         builder.Property(entity => entity.UltimaActualizacion).IsRequired().HasDefaultValueSql("now() at time zone 'utc'");
         builder.Property(entity => entity.Activo).IsRequired();
-        builder.HasIndex(entity => entity.Activo)
+        builder.HasIndex(entity => new { entity.WorkspaceId, entity.Activo })
             .IsUnique()
             .HasFilter("\"Activo\" = true");
     }

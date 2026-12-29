@@ -1,10 +1,13 @@
-﻿using Application.Contracts;
+﻿using Microsoft.AspNetCore.Authorization;
+using Application.Contracts;
 using Application.DTOs.Proveedores;
 using Application.ViewModels.Proveedores;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ImportCost_Pro.Controllers;
 
+[Authorize(Policy="Enterprise")]
+[ResponseCache(NoStore=true,Location=ResponseCacheLocation.None)]
 public class ProveedoresController(IProveedorService proveedorService, IPaisService paisService, IMonedaService monedaService) : Controller
 {
     private readonly IProveedorService _proveedorService = proveedorService;

@@ -48,7 +48,7 @@ public class OrdenImportacionRepository : IOrdenImportacionRepository
             .Select(r => (decimal?)r.CostoTotalImportacion)
             .FirstOrDefaultAsync();
 
-    public Task AddAsync(OrdenImportacion entity) => _context.OrdenesImportacion.AddAsync(entity).AsTask();
+    public Task AddAsync(OrdenImportacion entity) => _context.AddOwnedAsync(entity);
 
     public void Update(OrdenImportacion entity) => _context.OrdenesImportacion.Update(entity);
 

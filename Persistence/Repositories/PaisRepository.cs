@@ -30,7 +30,7 @@ public class PaisRepository : IPaisRepository
         await _context.Productos.AnyAsync(p => p.PaisId == id) ||
         await _context.OrdenesImportacion.AnyAsync(o => o.PaisOrigenId == id);
 
-    public Task AddAsync(Pais entity) => _context.Paises.AddAsync(entity).AsTask();
+    public Task AddAsync(Pais entity) => _context.AddOwnedAsync(entity);
 
     public void Update(Pais entity) => _context.Paises.Update(entity);
 

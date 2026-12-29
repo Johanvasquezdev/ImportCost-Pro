@@ -29,7 +29,7 @@ public class ProductoRepository : IProductoRepository
     public Task<bool> HasOrderDetailsAsync(int id) =>
         _context.DetallesProducto.AnyAsync(d => d.ProductoId == id);
 
-    public Task AddAsync(Producto entity) => _context.Productos.AddAsync(entity).AsTask();
+    public Task AddAsync(Producto entity) => _context.AddOwnedAsync(entity);
 
     public void Update(Producto entity) => _context.Productos.Update(entity);
 

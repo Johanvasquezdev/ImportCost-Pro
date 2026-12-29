@@ -1,0 +1,16 @@
+@model ImportCost_Pro.Features.Accounts.RegistrationInput
+@{ ViewData["Title"]="Crear cuenta"; }
+<section class="account-card">
+    <partial name="_BrandLogo" />
+    <h1>Crea tu cuenta</h1>
+    <p>Guarda tus estimaciones y organiza tus compras o empresas.</p>
+    <form asp-action="Register" method="post">
+        <div asp-validation-summary="All" class="account-errors"></div>
+        <label asp-for="Email">Correo</label><input asp-for="Email" type="email" autocomplete="username" required />
+        <label asp-for="Password">Contraseña</label><input asp-for="Password" type="password" autocomplete="new-password" required />
+        <small>Al menos 12 caracteres, mayúscula, minúscula, número y símbolo.</small>
+        <label asp-for="ConfirmPassword">Confirma contraseña</label><input asp-for="ConfirmPassword" type="password" autocomplete="new-password" required />
+        <button class="account-primary" type="submit">Crear cuenta</button>
+    </form>
+    <a asp-action="Login">Ya tengo una cuenta</a>
+</section>

@@ -1,10 +1,13 @@
-﻿using Application.Contracts;
+﻿using Microsoft.AspNetCore.Authorization;
+using Application.Contracts;
 using Application.DTOs.ConfiguracionImpuestos;
 using Application.ViewModels.Configuracion;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ImportCost_Pro.Controllers;
 
+[Authorize(Policy="Enterprise")]
+[ResponseCache(NoStore=true,Location=ResponseCacheLocation.None)]
 public class ConfiguracionImpuestosController(IConfiguracionImpuestosService configuracionService) : Controller
 {
     private readonly IConfiguracionImpuestosService _configuracionService = configuracionService;

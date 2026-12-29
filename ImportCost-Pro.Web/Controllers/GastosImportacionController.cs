@@ -1,10 +1,13 @@
-﻿using Application.Contracts;
+﻿using Microsoft.AspNetCore.Authorization;
+using Application.Contracts;
 using Application.DTOs.GastosImportacion;
 using Application.ViewModels.GastosImportacion;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ImportCost_Pro.Controllers;
 
+[Authorize(Policy="Enterprise")]
+[ResponseCache(NoStore=true,Location=ResponseCacheLocation.None)]
 public class GastosImportacionController( IGastoImportacionService gastoService, IOrdenImportacionService ordenService, IMonedaService monedaService) : Controller
 {
     private readonly IGastoImportacionService _gastoService = gastoService;

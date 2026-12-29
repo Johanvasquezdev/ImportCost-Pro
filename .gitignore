@@ -54,3 +54,10 @@ Persistence/Migrations/MySql/20260605023702_createWithMysql.Designer.cs
 Persistence/Migrations/MySql/AppDbContextModelSnapshot.cs
 # Generated local OCR assets
 /ImportCost-Pro.Web/wwwroot/ocr/
+
+# Local auth validation only
+/.testhome/
+/.testnuget/
+/.local-tools/
+/.test-db/
+/.test-runtime/

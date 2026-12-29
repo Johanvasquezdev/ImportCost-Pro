@@ -1,0 +1,17 @@
+@model ImportCost_Pro.Features.Accounts.TeamPage
+@{ ViewData["Title"]="Equipo de " + Model.Name; }
+<section class="account-wide">
+    <div class="account-heading"><h1>Equipo de @Model.Name</h1><p>Solo el propietario puede invitar o revocar acceso. Los editores gestionan operaciones; los lectores consultan.</p></div>
+    <section class="account-card"><h2>Crear invitación (vence en 24 horas)</h2>
+        <form asp-action="Invite" method="post"><label for="role">Rol</label><select id="role" name="role"><option value="Editor">Editor</option><option value="Viewer">Lector</option></select><button class="account-primary" type="submit">Generar código</button></form>
+        @if(Model.InviteCode is not null){<p>Comparte este código solamente con la persona invitada:</p><input aria-label="Código de invitación" readonly value="@Model.InviteCode" />}
+    </section>
+    <div class="account-grid">
+    @foreach(var m in Model.Members)
+    {
+        <article class="account-tile"><h2>@m.Email</h2><p>@m.Role</p>
+         @if(m.Role!="Owner"){<form asp-action="RemoveMember" method="post"><input type="hidden" name="userId" value="@m.UserId" /><button class="account-secondary" type="submit">Revocar acceso</button></form>}
+        </article>
+    }
+    </div>
+</section>

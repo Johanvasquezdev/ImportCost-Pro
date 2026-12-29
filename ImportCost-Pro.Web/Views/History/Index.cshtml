@@ -1,0 +1,26 @@
+@model IReadOnlyList<ImportCost_Pro.Features.Accounts.SavedQuote>
+@{ ViewData["Title"]="Mi historial"; bool favorites=ViewBag.OnlyFavorites==true; }
+<section class="account-wide">
+    <div class="account-heading"><h1>@(favorites?"Mis favoritos":"Mis cotizaciones")</h1><p>Los resultados son estimaciones basadas en tus datos confirmados al guardar. Revisa tarifas antes de comprar.</p></div>
+    <div class="account-actions">
+       <a class="account-primary" asp-controller="PersonalImport" asp-action="Index">Nueva cotización</a>
+       <a class="account-secondary" asp-action="Index" asp-route-favorites="@(!favorites)">@(favorites?"Ver historial":"Solo favoritos")</a>
+    </div>
+    @if(Model.Count==0){<div class="account-tile"><p>No tienes cotizaciones guardadas.</p></div>}
+    <div class="account-grid">
+    @foreach(var q in Model)
+    {
+        <article class="account-tile">
+            <h2>@q.Name @(q.Favorite?"★":"")</h2>
+            <p>@q.Destination · @q.CreatedAt.ToString("yyyy-MM-dd") · @q.Price.ToString("N2") @q.PurchaseCurrency</p>
+            <p>Envío directo: @(q.DirectTotal.HasValue?q.DirectTotal.Value.ToString("N2")+" "+q.DestinationCurrency:"Pendiente")</p>
+            <p>Courier: @(q.CourierTotal.HasValue?q.CourierTotal.Value.ToString("N2")+" "+q.DestinationCurrency:"Pendiente")</p>
+            <div class="account-actions">
+                <a class="account-secondary" asp-controller="PersonalImport" asp-action="Index" asp-route-quoteId="@q.Id">Reutilizar</a>
+                <form asp-action="Favorite" method="post"><input type="hidden" name="id" value="@q.Id"/><button class="account-secondary" type="submit">@(q.Favorite?"Quitar favorito":"Favorito")</button></form>
+                <form asp-action="Delete" method="post"><input type="hidden" name="id" value="@q.Id"/><button class="account-secondary" type="submit" onclick="return confirm('¿Eliminar esta cotización guardada?')">Eliminar</button></form>
+            </div>
+        </article>
+    }
+    </div>
+</section>
