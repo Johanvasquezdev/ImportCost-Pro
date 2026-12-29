@@ -217,6 +217,23 @@ namespace ImportCost_Pro.Features.Accounts.Migrations
                     b.ToTable("SavedQuotes", "accounts");
                 });
 
+            modelBuilder.Entity("ImportCost_Pro.Features.Accounts.SavedQuoteThumbnail", b =>
+                {
+                    b.Property<Guid>("QuoteId")
+                        .HasColumnType("uuid");
+
+                    b.Property<byte[]>("Png")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.HasKey("QuoteId");
+
+                    b.ToTable("SavedQuoteThumbnails", "accounts", t =>
+                        {
+                            t.HasCheckConstraint("CK_QuoteThumbnail_Size", "octet_length(\"Png\") BETWEEN 1 AND 262144");
+                        });
+                });
+
             modelBuilder.Entity("ImportCost_Pro.Features.Accounts.Workspace", b =>
                 {
                     b.Property<Guid>("Id")
@@ -442,6 +459,17 @@ namespace ImportCost_Pro.Features.Accounts.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("ImportCost_Pro.Features.Accounts.SavedQuoteThumbnail", b =>
+                {
+                    b.HasOne("ImportCost_Pro.Features.Accounts.SavedQuote", "Quote")
+                        .WithOne("Thumbnail")
+                        .HasForeignKey("ImportCost_Pro.Features.Accounts.SavedQuoteThumbnail", "QuoteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Quote");
+                });
+
             modelBuilder.Entity("ImportCost_Pro.Features.Accounts.WorkspaceInvitation", b =>
                 {
                     b.HasOne("ImportCost_Pro.Features.Accounts.Workspace", "Workspace")
@@ -521,6 +549,11 @@ namespace ImportCost_Pro.Features.Accounts.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("ImportCost_Pro.Features.Accounts.SavedQuote", b =>
+                {
+                    b.Navigation("Thumbnail");
                 });
 
             modelBuilder.Entity("ImportCost_Pro.Features.Accounts.Workspace", b =>

@@ -137,7 +137,9 @@
             e.preventDefault();const button=form.querySelector("button"),label=$("save-quote-status");
             button.disabled=true;label.textContent="Guardando…";
             try{
-                const body=new URLSearchParams(new FormData(form));
+                if(window.QuoteThumbnail?.pending) {label.textContent="Espera a que termine de preparar la foto.";return;}
+                const body=new FormData(form);
+                if(window.QuoteThumbnail?.blob)body.set("thumbnail",window.QuoteThumbnail.blob,"thumbnail.png");
                 for(const [field,id] of Object.entries(map)) body.set(field,$(id).value);
                 const response=await fetch(form.action,{method:"POST",body,credentials:"same-origin"});
                 if(response.redirected){label.textContent="La sesión terminó. Inicia sesión de nuevo.";return;}

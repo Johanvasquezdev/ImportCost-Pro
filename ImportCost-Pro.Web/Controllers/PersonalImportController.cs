@@ -18,6 +18,8 @@ public sealed class PersonalImportController(ProductLookup lookup, AccountsDbCon
             {
                 var quote=await db.SavedQuotes.AsNoTracking().SingleOrDefaultAsync(q=>q.Id==quoteId && q.UserId==userId);
                 if(quote is null) return NotFound();
+                ViewBag.HasThumbnail=await db.SavedQuoteThumbnails.AsNoTracking().AnyAsync(t=>t.QuoteId==quote.Id&&t.Quote.UserId==userId);
+                ViewBag.QuoteId=quote.Id;
                 ViewBag.SavedInput=System.Text.Json.JsonSerializer.Serialize(QuoteInput.FromSaved(quote),new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
             }
             var preferences=await db.Users.AsNoTracking().Where(u=>u.Id==userId)

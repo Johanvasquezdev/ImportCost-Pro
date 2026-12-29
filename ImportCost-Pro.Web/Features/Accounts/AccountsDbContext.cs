@@ -68,6 +68,15 @@ public sealed class SavedQuote
     public decimal? DirectTotal { get; set; }
     public decimal? CourierTotal { get; set; }
     public bool Favorite { get; set; }
+    public SavedQuoteThumbnail? Thumbnail { get; set; }
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped] public bool HasThumbnail { get; set; }
+}
+
+public sealed class SavedQuoteThumbnail
+{
+    public Guid QuoteId { get; set; }
+    public SavedQuote Quote { get; set; } = null!;
+    public byte[] Png { get; set; } = [];
 }
 
 public sealed class AccountsDbContext(DbContextOptions<AccountsDbContext> options)
@@ -77,6 +86,7 @@ public sealed class AccountsDbContext(DbContextOptions<AccountsDbContext> option
     public DbSet<WorkspaceMember> WorkspaceMembers => Set<WorkspaceMember>();
     public DbSet<WorkspaceInvitation> WorkspaceInvitations => Set<WorkspaceInvitation>();
     public DbSet<SavedQuote> SavedQuotes => Set<SavedQuote>();
+    public DbSet<SavedQuoteThumbnail> SavedQuoteThumbnails => Set<SavedQuoteThumbnail>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -95,6 +105,9 @@ public sealed class AccountsDbContext(DbContextOptions<AccountsDbContext> option
         builder.Entity<WorkspaceInvitation>().HasOne(x=>x.Workspace).WithMany().HasForeignKey(x=>x.WorkspaceId);
         builder.Entity<SavedQuote>().HasOne(x=>x.User).WithMany().HasForeignKey(x=>x.UserId).OnDelete(DeleteBehavior.Cascade);
         builder.Entity<SavedQuote>().HasIndex(x=>new{x.UserId,x.CreatedAt});
+        builder.Entity<SavedQuoteThumbnail>().HasKey(x=>x.QuoteId);
+        builder.Entity<SavedQuoteThumbnail>().HasOne(x=>x.Quote).WithOne(x=>x.Thumbnail).HasForeignKey<SavedQuoteThumbnail>(x=>x.QuoteId).OnDelete(DeleteBehavior.Cascade);
+        builder.Entity<SavedQuoteThumbnail>().ToTable(t=>t.HasCheckConstraint("CK_QuoteThumbnail_Size","octet_length(\"Png\") BETWEEN 1 AND 262144"));
         foreach(var property in builder.Entity<SavedQuote>().Metadata.GetProperties().Where(x=>x.ClrType==typeof(decimal)||x.ClrType==typeof(decimal?)))
             property.SetPrecision(28);
         foreach(var property in builder.Entity<SavedQuote>().Metadata.GetProperties().Where(x=>x.ClrType==typeof(decimal)||x.ClrType==typeof(decimal?)))

@@ -13,11 +13,19 @@
             <p>@(favorites?"Marca como favorita una cotización de tu historial para encontrarla aquí.":"Calcula el costo de una compra y guarda el presupuesto para consultarlo o reutilizarlo después.")</p>
         </div>
     }
-    <div class="account-grid">
+    <div class="account-grid history-grid">
     @foreach(var q in Model)
     {
-        <article class="account-tile">
-            <h2>@q.Name @(q.Favorite?"★":"")</h2>
+        <article class="account-tile quote-card">
+            <div class="quote-photo">
+                @if(q.HasThumbnail)
+                {<img src="@Url.Action("Thumbnail",new{id=q.Id})" alt="Foto de @q.Name" loading="lazy" decoding="async" width="256" height="256" />}
+                else
+                {<div class="quote-photo-fallback"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></svg><span>Sin foto</span></div>}
+                @if(q.Favorite){<span class="quote-favorite" aria-label="Favorito"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg></span>}
+            </div>
+            <div class="quote-card-body">
+            <h2>@q.Name</h2>
             <p>@q.Destination · @q.CreatedAt.ToString("yyyy-MM-dd") · @q.Price.ToString("N2") @q.PurchaseCurrency</p>
             <p>Envío directo: @(q.DirectTotal.HasValue?q.DirectTotal.Value.ToString("N2")+" "+q.DestinationCurrency:"Pendiente")</p>
             <p>Courier: @(q.CourierTotal.HasValue?q.CourierTotal.Value.ToString("N2")+" "+q.DestinationCurrency:"Pendiente")</p>
@@ -25,6 +33,7 @@
                 <a class="account-secondary" asp-controller="PersonalImport" asp-action="Index" asp-route-quoteId="@q.Id">Reutilizar</a>
                 <form asp-action="Favorite" method="post"><input type="hidden" name="id" value="@q.Id"/><button class="account-secondary" type="submit">@(q.Favorite?"Quitar favorito":"Favorito")</button></form>
                 <form asp-action="Delete" method="post"><input type="hidden" name="id" value="@q.Id"/><button class="account-secondary" type="submit" onclick="return confirm('¿Eliminar esta cotización guardada?')">Eliminar</button></form>
+            </div>
             </div>
         </article>
     }
