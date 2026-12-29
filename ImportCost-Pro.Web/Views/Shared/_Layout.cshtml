@@ -34,7 +34,11 @@
         </div>
 
         <nav class="sidebar-nav">
-            <div class="sidebar-section-label">Principal</div>
+            <div class="sidebar-section-label">Compras personales</div>
+            <a asp-controller="PersonalImport" asp-action="Index" class="sidebar-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "PersonalImport" ? "active" : "")">
+                <i class="bi bi-bag-check"></i> <span class="sidebar-link-text">Cotizar compra</span>
+            </a>
+            <div class="sidebar-section-label">Gestión empresarial</div>
             <a href="/" class="sidebar-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" ? "active" : "")">
                 <i class="bi bi-house-door"></i> <span class="sidebar-link-text">Dashboard</span>
             </a>

@@ -1,0 +1,87 @@
+@{
+    ViewData["Title"] = "Compras personales";
+}
+<link rel="stylesheet" href="~/css/personal-import.css" asp-append-version="true" />
+<div class="personal-import">
+    <header class="pi-hero">
+        <div><span class="pi-mark"><i class="bi bi-globe-americas"></i> IMPORTCOST PERSONAL</span>
+        <h1>¿Cuánto cuesta traerlo?</h1>
+        <p>Convierte una compra del exterior en un presupuesto claro. Compara el envío directo con un courier antes de decidir.</p></div>
+        <a asp-controller="Home" asp-action="Index" class="pi-button pi-secondary"><i class="bi bi-building"></i> Gestión empresarial</a>
+    </header>
+    <div class="pi-grid">
+        <section class="pi-panel" aria-labelledby="product-title">
+            <p class="pi-step">01 / PRODUCTO</p><h2 id="product-title">¿Qué quieres comprar?</h2>
+            <form id="lookup-form" asp-action="Lookup" asp-controller="PersonalImport" method="post">
+                <label for="product-url">Enlace del producto</label>
+                <div class="pi-row"><input id="product-url" name="url" type="url" maxlength="2048" placeholder="https://www.amazon.com/..." autocomplete="off"><button class="pi-button" type="submit">Leer enlace</button></div>
+                <small>Lee metadatos públicos en tiendas compatibles; otras tiendas pueden bloquearlo.</small>
+            </form>
+            <label for="photo">O sube una captura del producto</label>
+            <div class="pi-upload"><i class="bi bi-camera"></i><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG o WebP hasta 8 MB. OCR local: la imagen no se envía al servidor.</small></div>
+            <p id="source-status" class="pi-notice" role="status">Confirma los datos detectados. No se inventan valores faltantes.</p>
+            <div id="candidate-wrap" hidden><label for="price-candidate">Precios detectados (elige el correcto)</label><select id="price-candidate"></select></div>
+            <label for="product-name">Nombre</label><input id="product-name" maxlength="250" placeholder="Ej. Teclado mecánico">
+            <label for="product-category">Categoría (referencia, no código arancelario)</label><input id="product-category" maxlength="250" placeholder="Ej. Electrónica">
+            <div class="pi-fields">
+                <div><label for="price">Precio del producto</label><input id="price" type="number" min="0" max="100000000" step="any" placeholder="0.00"></div>
+                <div><label for="purchase-currency">Moneda de compra</label><select id="purchase-currency"></select></div>
+            </div>
+            <div class="pi-fields">
+                <div><label for="origin">País de origen declarado</label><select id="origin"><option value="">No confirmado</option></select></div>
+                <div><label for="destination">País de destino</label><select id="destination"></select></div>
+            </div>
+            <div class="pi-fields">
+                <div><label for="destination-currency">Moneda del presupuesto</label><select id="destination-currency"></select></div>
+                <div><label for="exchange">Tasa: moneda destino por 1 de compra</label><input id="exchange" type="number" min="0.000000001" step="any" placeholder="Confirma el tipo de cambio"></div>
+            </div>
+            <p class="pi-notice" id="country-guidance">Consulta tarifas vigentes de aduana y courier; este presupuesto no determina impuestos automáticamente.</p>
+        </section>
+        <section class="pi-panel" aria-labelledby="shipping-title">
+            <p class="pi-step">02 / ENVÍO</p><h2 id="shipping-title">Escenarios de importación</h2>
+            <p class="pi-muted">Ingresa todos los costos de esta sección en tu moneda de destino.</p>
+            <div class="pi-scenario">
+                <h3><i class="bi bi-box-arrow-in-down"></i> Envío directo</h3>
+                <div class="pi-fields">
+                    <div><label for="direct-freight">Envío internacional</label><input id="direct-freight" type="number" min="0" step="any" placeholder="Cotización"></div>
+                    <div><label for="direct-fees">Seguro / otras comisiones</label><input id="direct-fees" type="number" min="0" step="any" placeholder="0 si no aplica"></div>
+                </div>
+                <label for="direct-tax">Aranceles e impuestos estimados o cotizados</label><input id="direct-tax" type="number" min="0" step="any" placeholder="Pendiente de verificar">
+                <small>Deja vacío si todavía no conoces este valor. No se contará como cero.</small>
+            </div>
+            <div class="pi-scenario">
+                <h3><i class="bi bi-truck"></i> Courier / casillero</h3>
+                <div class="pi-fields">
+                    <div><label for="weight">Peso del paquete (kg)</label><input id="weight" type="number" min="0" step="any" placeholder="Peso de empaque"></div>
+                    <div><label for="divisor">Divisor volumétrico (cm³/kg)</label><input id="divisor" type="number" min="1" step="any" value="5000"></div>
+                </div>
+                <div class="pi-fields pi-three">
+                    <div><label for="length">Largo (cm)</label><input id="length" type="number" min="0.01" step="any"></div>
+                    <div><label for="width">Ancho (cm)</label><input id="width" type="number" min="0.01" step="any"></div>
+                    <div><label for="height">Alto (cm)</label><input id="height" type="number" min="0.01" step="any"></div>
+                </div>
+                <small id="billable-weight">Confirma peso y divisor con el courier. Si no conoces dimensiones, solo estimamos con el peso real.</small>
+                <div class="pi-fields">
+                    <div><label for="courier-rate">Tarifa courier por kg</label><input id="courier-rate" type="number" min="0" step="any" placeholder="Tarifa"></div>
+                    <div><label for="courier-quote">O cotización de envío total</label><input id="courier-quote" type="number" min="0" step="any" placeholder="Tiene prioridad"></div>
+                    <div><label for="courier-fees">Entrega local / seguros / comisiones</label><input id="courier-fees" type="number" min="0" step="any" placeholder="0 si no aplica"></div>
+                    <div><label for="courier-tax">Aranceles e impuestos</label><input id="courier-tax" type="number" min="0" step="any" placeholder="Pendiente de verificar"></div>
+                </div>
+            </div>
+        </section>
+    </div>
+    <section class="pi-panel pi-results" aria-live="polite" aria-labelledby="results-title">
+        <p class="pi-step">03 / COMPARACIÓN</p><h2 id="results-title">Tu presupuesto</h2>
+        <div class="pi-grid">
+            <article class="pi-result"><span>Envío directo</span><strong id="direct-total">—</strong><p id="direct-breakdown">Ingresa los costos.</p></article>
+            <article class="pi-result"><span>Courier</span><strong id="courier-total">—</strong><p id="courier-breakdown">Ingresa los costos.</p></article>
+        </div>
+        <p id="comparison" class="pi-notice">La comparación aparece cuando ambos escenarios tienen costos e impuestos confirmados.</p>
+        <small>Estimación, no liquidación aduanera. El costo real depende del país de fabricación, clasificación arancelaria, tipo de cambio, restricciones y condiciones de entrega. No se guardan compras ni se modifican tus datos empresariales.</small>
+    </section>
+</div>
+@section Scripts {
+    <script src="~/ocr/tesseract.min.js" asp-append-version="true"></script>
+    <script src="~/js/personal-estimator-core.js" asp-append-version="true"></script>
+    <script src="~/js/personal-estimator-ui.js" asp-append-version="true"></script>
+}

@@ -52,3 +52,5 @@ node_modules/
 Persistence/Migrations/MySql/20260605023702_createWithMysql.cs
 Persistence/Migrations/MySql/20260605023702_createWithMysql.Designer.cs
 Persistence/Migrations/MySql/AppDbContextModelSnapshot.cs
+# Generated local OCR assets
+/ImportCost-Pro.Web/wwwroot/ocr/
