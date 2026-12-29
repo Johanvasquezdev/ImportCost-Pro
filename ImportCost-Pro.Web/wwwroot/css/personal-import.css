@@ -12,3 +12,6 @@
 .pi-scenario{border:1px solid var(--pi-border);border-radius:12px;padding:16px;margin-top:14px}.pi-scenario h3 i{color:#2563eb;margin-right:6px}
 .pi-results{margin-top:20px}.pi-result{padding:20px;border-radius:12px;background:#3b82f60b;border:1px solid var(--pi-border)}.pi-result>span{display:block;font-size:.85rem;font-weight:600;color:var(--muted-foreground,#65738b)}.pi-result strong{display:block;font-size:clamp(1.5rem,3vw,2.15rem);font-weight:750;margin:9px 0;letter-spacing:-.025em;overflow-wrap:anywhere}.pi-result p{font-size:.82rem;line-height:1.6;color:var(--muted-foreground,#65738b)}
 @media(max-width:850px){.pi-grid{grid-template-columns:1fr}.pi-hero{flex-direction:column;padding:22px}.pi-panel{padding:18px}}@media(max-width:400px){.pi-row{flex-direction:column;align-items:stretch}.pi-fields{grid-template-columns:1fr}}
+/* Put the form, rather than decoration, at the center of the estimator. */
+.personal-import{max-width:1440px}.pi-hero{background:#102b56;border-radius:12px;box-shadow:none;padding:28px 32px}.pi-hero h1{font-weight:650}.pi-panel{border-radius:12px;box-shadow:none}.pi-button:focus-visible,.personal-import input:focus-visible,.personal-import select:focus-visible{outline:2px solid #60a5fa;outline-offset:3px}.pi-step{letter-spacing:.04em}
+@media(max-width:600px){.pi-hero{padding:24px}}

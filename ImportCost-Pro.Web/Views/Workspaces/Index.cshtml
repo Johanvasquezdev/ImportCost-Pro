@@ -2,7 +2,8 @@
 @{ ViewData["Title"]="Mis empresas"; }
 <section class="account-wide">
     <div class="account-heading"><h1>Mis empresas</h1><p>Cada empresa tiene su gestión independiente. Selecciona el espacio donde quieres trabajar.</p></div>
-    <div class="account-grid">
+    @if(Model.Memberships.Count == 0){<p class="workspace-empty">Aún no perteneces a ninguna empresa. Crea un espacio propio o utiliza una invitación.</p>}
+    <div class="account-grid workspace-members">
     @foreach(var m in Model.Memberships)
     {
         <article class="account-tile">

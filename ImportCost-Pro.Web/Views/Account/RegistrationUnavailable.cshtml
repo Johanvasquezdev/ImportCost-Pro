@@ -1,2 +1,7 @@
-@{ ViewData["Title"]="Registro no disponible"; }
-<section class="account-card"><partial name="_BrandLogo" /><h1>Registro próximo a habilitarse</h1><p>Las nuevas cuentas se habilitarán con verificación de correo. Puedes seguir cotizando sin registrarte.</p><a asp-controller="PersonalImport" asp-action="Index" class="account-primary">Cotizar sin cuenta</a></section>
+@{ ViewData["Title"]="Registro no disponible"; Layout="_AuthLayout"; }
+<section class="auth-form-panel" aria-labelledby="auth-title">
+    <h1 id="auth-title">Registro próximo a habilitarse</h1>
+    <p class="auth-intro">Las nuevas cuentas se habilitarán con verificación de correo. Puedes seguir cotizando sin registrarte.</p>
+    <a asp-controller="PersonalImport" asp-action="Index" class="auth-primary">Cotizar sin cuenta <span aria-hidden="true">→</span></a>
+    <p class="auth-switch">¿Ya tienes una cuenta? <a asp-action="Login">Iniciar sesión</a></p>
+</section>

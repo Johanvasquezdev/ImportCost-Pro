@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>@ViewData["Title"] - ImportCost Pro</title>
+    <link rel="icon" type="image/webp" href="~/images/brand/mark.webp" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+    <script>
+        (function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark';}catch(e){}})();
+    </script>
+</head>
+<body class="auth-page">
+    <div class="auth-shell">
+        <div class="auth-main">
+            <header class="auth-header">
+                <a asp-controller="PersonalImport" asp-action="Index" class="auth-brand" aria-label="ImportCost Pro, cotizar compra"><partial name="_BrandLogo" /></a>
+                <button class="auth-theme" type="button" id="auth-theme" aria-label="Cambiar tema" aria-pressed="false">
+                    <svg class="auth-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19"/></svg>
+                    <svg class="auth-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15.1A8 8 0 0 1 8.9 4 8.5 8.5 0 1 0 20 15.1Z"/></svg>
+                </button>
+            </header>
+            <main class="auth-content" id="main">
+                @if (TempData["Error"] != null){<p role="alert" class="auth-alert">@TempData["Error"]</p>}
+                @if (TempData["Success"] != null){<p role="status" class="auth-success">@TempData["Success"]</p>}
+                @RenderBody()
+            </main>
+            <footer class="auth-footer"><span>ImportCost Pro</span><span>Presupuestos de importación</span></footer>
+        </div>
+        <aside class="auth-story" aria-label="Cómo funciona ImportCost Pro">
+            <div class="auth-story-inner">
+                <div class="story-copy">
+                    <h2>Del precio de compra<br />al costo de llegada.</h2>
+                    <p>Compara alternativas de envío, organiza tus cotizaciones y administra las importaciones de tu empresa.</p>
+                </div>
+                <figure class="story-figure">
+                    <svg class="route-blueprint" viewBox="0 0 640 320" role="img" aria-labelledby="route-title route-description">
+                        <title id="route-title">Ruta ilustrada de importación</title>
+                        <desc id="route-description">Un paquete sale de una tienda, pasa por transporte y aduana y llega a su destino. No representa seguimiento real.</desc>
+                        <defs>
+                            <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" stroke="#6fa7dc" stroke-opacity=".14" fill="none"/></pattern>
+                        </defs>
+                        <rect x="0" y="0" width="640" height="320" rx="12" fill="#102a4e"/>
+                        <rect x="0" y="0" width="640" height="320" rx="12" fill="url(#grid)"/>
+                        <g stroke="#6d9bc9" stroke-width="1" fill="none" opacity=".65">
+                            <ellipse cx="320" cy="161" rx="208" ry="127"/><ellipse cx="320" cy="161" rx="151" ry="127"/><ellipse cx="320" cy="161" rx="65" ry="127"/><path d="M112 161h416M139 99h362M139 223h362M320 34v254"/>
+                        </g>
+                        <path d="M105 226C180 226 177 64 320 64S478 226 535 226" fill="none" stroke="#72c9ff" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="7 8"/>
+                        <g fill="#102a4e" stroke="#b9deff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="105" cy="226" r="35"/><path d="m89 220 16-9 16 9v17l-16 9-16-9zM89 220l16 9 16-9m-16 9v17m-8-30 16 9"/>
+                            <circle cx="320" cy="64" r="35"/><path d="m299 66 32-16 9 3-13 15 11 9-4 3-16-7-13 8-4-3 6-10-8-1Z"/>
+                            <circle cx="535" cy="226" r="35"/><path d="M518 222l17-12 17 12v17h-34zM529 239v-13h12v13"/>
+                        </g>
+                        <g fill="#e1efff" font-size="13" font-weight="600" text-anchor="middle" font-family="system-ui,sans-serif">
+                            <text x="105" y="282">Origen</text><text x="320" y="117">Transporte</text><text x="535" y="282">Destino</text>
+                        </g>
+                        <g transform="translate(263 192)">
+                            <rect width="114" height="36" rx="5" fill="#193c63" stroke="#6ea5dc"/>
+                            <path d="M15 13h12v11H15zM18 10h6v3" fill="none" stroke="#b9deff" stroke-width="1.5" stroke-linejoin="round"/>
+                            <text x="37" y="23" font-family="system-ui,sans-serif" font-size="13" fill="#e7f2ff">Aduana</text>
+                        </g>
+                        <g stroke="#addbff" stroke-width="1.5" stroke-linecap="round"><path d="M18 18h13M18 18v13M622 18h-13M622 18v13M18 302h13M18 302v-13M622 302h-13M622 302v-13"/></g>
+                    </svg>
+                    <figcaption><span>Ruta de importación</span><span>Esquema ilustrativo</span></figcaption>
+                </figure>
+                <div class="story-ledger">
+                    <div class="ledger-head"><h3>Tu presupuesto, desglosado</h3><span>Componentes</span></div>
+                    <dl><div><dt>Precio del producto</dt><dd>Compra</dd></div><div><dt>Transporte internacional</dt><dd>Directo o courier</dd></div><div><dt>Aranceles y otros gastos</dt><dd>Por confirmar</dd></div></dl>
+                    <div class="ledger-total"><span>Costo estimado de llegada</span><span>Σ</span></div>
+                </div>
+            </div>
+        </aside>
+    </div>
+    <script src="~/js/auth-theme.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
