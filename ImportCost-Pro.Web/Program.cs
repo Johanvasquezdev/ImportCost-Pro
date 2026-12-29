@@ -12,7 +12,8 @@ using Persistence;
 var builder = WebApplication.CreateBuilder(args);
 builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting.Diagnostics",LogLevel.Warning);
 var mailSettings=AccountEmailSettings.Load(builder.Configuration,builder.Environment);
-ProductionSecurity.Configure(builder,mailSettings);
+var proxyTrust=ProxyTrust.Load(builder.Configuration);
+ProductionSecurity.Configure(builder,mailSettings,proxyTrust);
 builder.Services.AddHttpClient("account-brevo",c=>c.Timeout=TimeSpan.FromSeconds(15))
     .ConfigurePrimaryHttpMessageHandler(()=>new SocketsHttpHandler{AllowAutoRedirect=false,UseCookies=false});
 builder.Logging.AddFilter("System.Net.Http.HttpClient.account-brevo",LogLevel.Warning);
@@ -77,8 +78,8 @@ if(!app.Environment.IsDevelopment())
         .CreateProtector("ImportCostPro.StartupCheck").Protect(new byte[]{1});
 }
 
-if((builder.Configuration.GetSection("Accounts:TrustedProxies").Get<string[]>()??[]).Length+
-   (builder.Configuration.GetSection("Accounts:TrustedProxyNetworks").Get<string[]>()??[]).Length>0)app.UseForwardedHeaders();
+if(proxyTrust.Standard&&((builder.Configuration.GetSection("Accounts:TrustedProxies").Get<string[]>()??[]).Length+
+   (builder.Configuration.GetSection("Accounts:TrustedProxyNetworks").Get<string[]>()??[]).Length>0))app.UseForwardedHeaders();
 app.Use(async (context,next)=>{
     context.Response.Headers["X-Content-Type-Options"]="nosniff";
     context.Response.Headers["Referrer-Policy"]="no-referrer";
@@ -87,6 +88,17 @@ app.Use(async (context,next)=>{
     {
         context.Response.ContentType="text/plain";await context.Response.WriteAsync("ok");return;
     }
+    if(!proxyTrust.Apply(context,mailSettings.PublicOrigin))
+    {
+        context.Response.StatusCode=400;await context.Response.WriteAsync("Proxy HTTPS no autorizado.");return;
+    }
+    if(proxyTrust.Gateway)
+        context.Response.OnStarting(()=>{
+            context.Response.Headers["Cache-Control"]="private, no-store";
+            context.Response.Headers["CDN-Cache-Control"]="no-store";
+            context.Response.Headers["Vercel-CDN-Cache-Control"]="no-store";
+            return Task.CompletedTask;
+        });
     if(!app.Environment.IsDevelopment())
     {
         var origin=mailSettings.PublicOrigin!;

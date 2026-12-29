@@ -8,7 +8,7 @@ namespace ImportCost_Pro.Features.Accounts;
 
 public static class ProductionSecurity
 {
-    public static void Configure(WebApplicationBuilder builder,AccountEmailSettings settings)
+    public static void Configure(WebApplicationBuilder builder,AccountEmailSettings settings,ProxyTrust proxyTrust)
     {
         var config=builder.Configuration;
         var production=!builder.Environment.IsDevelopment();
@@ -56,7 +56,7 @@ public static class ProductionSecurity
         var proxies=config.GetSection("Accounts:TrustedProxies").Get<string[]>()??[];
         var networks=config.GetSection("Accounts:TrustedProxyNetworks").Get<string[]>()??[];
         if(proxies.Length+networks.Length>32)throw new InvalidOperationException("Too many trusted reverse proxy entries.");
-        if(proxies.Length+networks.Length>0)
+        if(proxyTrust.Standard&&proxies.Length+networks.Length>0)
         {
             builder.Services.Configure<ForwardedHeadersOptions>(options=>{
                 options.ForwardedHeaders=ForwardedHeaders.XForwardedFor|ForwardedHeaders.XForwardedProto;
