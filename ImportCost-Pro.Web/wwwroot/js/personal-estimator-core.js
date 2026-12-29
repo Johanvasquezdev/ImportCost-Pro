@@ -67,5 +67,15 @@
         }
         return result;
     }
-    return { weight, calculate, parseMoney, extractText };
+    function rdCategoryB({destination,origin,cif,personal,licensed,exclusions,fees,reviewDate,now}) {
+        // Eligibility guidance only; the CIF is supplied by the user and never inferred from retail price.
+        const validDate = date => typeof date==="string" && /^\d{4}-\d{2}-\d{2}$/.test(date);
+        const days = validDate(reviewDate)&&validDate(now) ? (Date.parse(now)-Date.parse(reviewDate))/86400000 : NaN;
+        if (!Number.isFinite(days)||days<0||days>90) return {eligible:false,reason:"Revisa la vigencia de la norma con Aduanas."};
+        if(destination!=="DO" || !/^[A-Z]{2}$/.test(origin||"") || origin==="DO")return {eligible:false,reason:"Confirma el origen extranjero y que República Dominicana sea el destino."};
+        if(!finite(cif,.01)||cif>200)return {eligible:false,reason:"CIF confirmado mayor de US$0 y no superior a US$200 requerido."};
+        if(!(personal===true&&licensed===true&&exclusions===true&&fees===true))return {eligible:false,reason:"Confirma todas las condiciones y cargos antes de aplicar el escenario."};
+        return {eligible:true,reason:"Escenario posible de derechos e impuestos 0; otros cargos siguen aplicando. No es una liquidación oficial."};
+    }
+    return { weight, calculate, parseMoney, extractText, rdCategoryB };
 });

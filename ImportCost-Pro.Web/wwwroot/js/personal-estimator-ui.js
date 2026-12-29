@@ -21,26 +21,82 @@
     $("purchase-currency").value = "USD";
     $("destination-currency").value = "DOP";
     const commonLocal = {DO:"DOP",CR:"CRC",US:"USD",MX:"MXN",CA:"CAD",GB:"GBP",ES:"EUR",DE:"EUR",FR:"EUR",JP:"JPY",BR:"BRL",CO:"COP",AR:"ARS",CL:"CLP",PE:"PEN"};
+    const sourceLinks = {
+        DO:{url:"https://www.bancentral.gov.do/a/CustomView/2538-mercado-cambiario",label:"Banco Central de la República Dominicana"},
+        CR:{url:"https://sdd.bccr.fi.cr/es/IndicadoresEconomicos/Inicio/Submenu/5",label:"Banco Central de Costa Rica"}
+    };
+    let fxCandidate=null, fxRequest=0, fxBusy=false, rdApplied=false;
+    function fxLink(source) {
+        const link=$("fx-source");
+        link.hidden=!source;
+        if(source){link.href=source.url;link.textContent=source.label;}
+    }
+    function fxReset() {
+        fxCandidate=null;fxRequest++;
+        $("fx-use").hidden=true;
+        const codes=[$("purchase-currency").value,$("destination-currency").value];
+        fxLink(codes.includes("DOP")?sourceLinks.DO:codes.includes("CRC")?sourceLinks.CR:null);
+        $("fx-status").textContent="Consulta una referencia fechada o confirma la tasa real de tu banco.";
+    }
+    $("fx-lookup").addEventListener("click",async()=>{
+        const from=$("purchase-currency").value,to=$("destination-currency").value;
+        fxReset();const request=fxRequest;
+        if(!from||!to||from===to||fxBusy)return;
+        fxBusy=true;$("fx-lookup").disabled=true;$("fx-status").textContent="Consultando referencia oficial…";
+        try {
+            const query=new URLSearchParams({from,to});
+            const res=await fetch(root.dataset.fxUrl+"?"+query,{credentials:"same-origin",cache:"no-store"});
+            const data=await res.json();
+            if(request!==fxRequest)return;
+            if(!res.ok){$("fx-status").textContent=data.message||"No hay referencia; introduce la tasa manualmente.";return;}
+            if(data.from!==from||data.to!==to||!Number.isFinite(data.rate)||data.rate<=0||!/^\d{4}-\d{2}-\d{2}$/.test(data.date))throw Error("Invalid reference");
+            const allowedSources=[sourceLinks.DO.url,sourceLinks.CR.url,"https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html"];
+            if(!allowedSources.includes(data.source))throw Error("Unrecognized source");
+            fxCandidate=data;
+            fxLink({url:data.source,label:data.authority+" · fuente oficial"});
+            $("fx-status").textContent=data.rate+" "+to+" por 1 "+from+" · "+data.date+". Referencia informativa; no es cotización de tu banco ni tipo de cambio aduanero.";
+            $("fx-use").hidden=false;
+        }catch{if(request===fxRequest)$("fx-status").textContent="No se pudo consultar una referencia; usa la tasa cotizada por tu banco.";}
+        finally{fxBusy=false;refresh();}
+    });
+    $("fx-use").addEventListener("click",()=>{
+        if(!fxCandidate||fxCandidate.from!==$("purchase-currency").value||fxCandidate.to!==$("destination-currency").value)return;
+        $("exchange").value=fxCandidate.rate;
+        $("fx-status").textContent="Referencia del "+fxCandidate.date+" aplicada a tu estimación. Puedes reemplazarla por tu tasa real.";
+        $("fx-use").hidden=true;invalidateRd();refresh();
+    });
+    function invalidateRd(){
+        if(rdApplied){$("courier-tax").value="";rdApplied=false;}
+        for(const id of ["rd-personal","rd-licensed","rd-exclusions","rd-fees"])$(id).checked=false;
+        $("rd-cif").value="";
+    }
     function guidance(){
         const info = $("country-guidance");
         info.replaceChildren();
         const dest = $("destination").value;
         const sources = {
             DO:["DGA: las compras personales por courier pueden tener un régimen de bajo valor sujeto a condiciones. Verifica el valor en aduana, registro, restricciones y finalidad; no se aplica una exención automática.", "https://www.aduanas.gob.do/preguntas-frecuentes/"],
-            CR:["Costa Rica: confirma los impuestos y permisos aplicables según la mercancía.", "https://www.hacienda.go.cr/docs/CP1022024.pdf"],
-            US:["EE. UU.: comprueba el régimen de derechos e impuestos vigente para el envío y el origen del producto.", "https://www.help.cbp.gov/s/article/Article-1919?language=en_US"]
+            CR:["Costa Rica: verifica impuestos por clasificación arancelaria, origen, valor aduanero y permisos; no se presume una exención.", "https://www.hacienda.go.cr/docs/MH-DGA-RES-0943-2026.pdf#page=12"],
+            US:["EE. UU.: CBP informa la suspensión del trato de minimis de US$800 desde el 29/08/2025 con excepciones. Confirma reglas vigentes, clasificación, origen y cargos; no se calcula una exención.", "https://www.help.cbp.gov/s/article/Article-1919?language=en_US"]
         };
         const source = sources[dest];
         info.append(document.createTextNode(source ? source[0]+" " : "No hay reglas aduaneras automáticas verificadas para este destino. Introduce una cotización de tributos de la autoridad o del transportista."));
         if (source) {
             const a = document.createElement("a"); a.href=source[1]; a.target="_blank"; a.rel="noopener noreferrer"; a.textContent="Fuente oficial (consultada 29/12/2026)"; info.append(a);
         }
+        const provider=dest==="DO"?{url:"https://www.bmcargo.com/preguntas-frecuentes/como-puedo-solicitar-una-cotizacion-de-importacion-incluyendo-los-cargos-de-aduanas",name:"BMCargo (RD)",note:"Cotiza flete con peso, medidas, valor y servicio; no incluye impuestos ni gastos aduanales."}:dest==="CR"?{url:"https://www.boxcorreos.com/calcula.aspx",name:"Box Correos (Miami → Costa Rica)",note:"Cotizador de Correos de Costa Rica. Flete por peso real, incrementos de 0.5 kg; tarifas dependen de localidad y excluyen impuestos y manejo aduanal. Usa el flete cotizado, no la tarifa genérica por kg."}:null;
+        $("courier-source-text").textContent=provider?provider.name+" · "+provider.note+" Fuente consultada 29/12/2026.":"Introduce una cotización manual del transportista para tu ruta.";
+        const link=$("courier-source");link.hidden=!provider;
+        if(provider){link.href=provider.url;link.textContent="Consultar "+provider.name;}
+        const tariffLink=$("courier-tariffs");tariffLink.hidden=!provider;
+        if(provider) tariffLink.href=dest==="DO"?"https://www.bmcargo.com/personal":"https://boxcorreos.com/tarifas.aspx";
+        $("rd-rule").hidden=dest!=="DO";
     }
     $("destination").addEventListener("change",()=>{
         $("destination-currency").value = commonLocal[$("destination").value] || "";
-        $("exchange").value = ""; guidance(); refresh();
+        $("exchange").value = ""; fxReset(); guidance(); refresh();
     });
-    for (const id of ["purchase-currency","destination-currency"]) $(id).addEventListener("change",()=>{$("exchange").value="";refresh()});
+    for (const id of ["purchase-currency","destination-currency"]) $(id).addEventListener("change",()=>{$("exchange").value="";fxReset();refresh()});
     function format(amount) {
         try { return new Intl.NumberFormat("es",{style:"currency",currency:$("destination-currency").value,maximumFractionDigits:2}).format(amount); }
         catch { return amount.toFixed(2); }
@@ -49,12 +105,19 @@
         const same = $("purchase-currency").value && $("purchase-currency").value === $("destination-currency").value;
         if (same) $("exchange").value = "1";
         $("exchange").readOnly = Boolean(same);
+        $("fx-lookup").disabled=fxBusy||Boolean(same)||!$("purchase-currency").value||!$("destination-currency").value;
+        if(fxCandidate&&(fxCandidate.from!==$("purchase-currency").value||fxCandidate.to!==$("destination-currency").value))fxReset();
         const rate = $("purchase-currency").value && $("destination-currency").value ? num("exchange") : null;
         const weights = core.weight(num("weight"),num("length"),num("width"),num("height"),num("divisor"));
         $("billable-weight").textContent = weights ? ("Peso a facturar estimado: "+weights.billable.toFixed(2)+" kg"+(weights.volumetric===null?" (sin dimensiones confirmadas)":" · volumétrico "+weights.volumetric.toFixed(2)+" kg")+". Consulta redondeo y divisor del courier.") : "Introduce peso y, si conoces las dimensiones, las tres medidas del empaque.";
         const quote = num("courier-quote"), perKg=num("courier-rate");
         const courierFreight = quote !== null ? quote : weights && perKg!==null ? weights.billable*perKg : null;
         const direct=core.calculate({price:num("price"),rate,freight:num("direct-freight"),fees:num("direct-fees"),duties:num("direct-tax")});
+        const rule=core.rdCategoryB({destination:$("destination").value,origin:$("origin").value,cif:num("rd-cif"),
+            personal:$("rd-personal").checked,licensed:$("rd-licensed").checked,exclusions:$("rd-exclusions").checked,fees:$("rd-fees").checked,
+            reviewDate:"2026-12-29",now:new Date().toISOString().slice(0,10)});
+        $("rd-state").textContent=rule.reason;
+        $("rd-use").disabled=!rule.eligible||!core.calculate({price:num("price"),rate,freight:courierFreight,fees:num("courier-fees"),duties:0});
         const courier=core.calculate({price:num("price"),rate,freight:courierFreight,fees:num("courier-fees"),duties:num("courier-tax")});
         function render(prefix,result){
             $(prefix+"-total").textContent=result ? format(result.total ?? result.subtotal)+(result.total===null?"*":"") : "—";
@@ -76,6 +139,7 @@
             $("purchase-currency").value=data.currency;
             count++;
         } else if(data.price!=null) {$("purchase-currency").value="";$("exchange").value="";}
+        if(count){invalidateRd();fxReset();}
         refresh();
         return count;
     }
@@ -122,7 +186,19 @@
         }catch{status("No se pudo leer esta imagen. Intenta una captura más clara o rellena los campos.");}
         finally{if(bitmap)bitmap.close();if(worker)await worker.terminate().catch(()=>{});$("photo").disabled=false;}
     });
-    root.addEventListener("input",refresh);root.addEventListener("change",refresh);
+    $("rd-use").addEventListener("click",()=>{
+        if($("rd-use").disabled)return;
+        $("courier-tax").value="0";rdApplied=true;refresh();
+    });
+    function onInput(event){
+        const id=event.target.id;
+        if(id==="courier-tax")rdApplied=false;
+        if(["price","purchase-currency","destination-currency","exchange","origin","destination","weight","length","width","height","divisor","courier-rate","courier-quote","courier-fees","product-category","product-name"].includes(id))invalidateRd();
+        if(id.startsWith("rd-")&&rdApplied){$("courier-tax").value="";rdApplied=false;}
+        if(id==="exchange"&&fxCandidate){fxCandidate=null;$("fx-use").hidden=true;$("fx-status").textContent="Tasa manual introducida por ti. Verifica con tu banco.";}
+        refresh();
+    }
+    root.addEventListener("input",onInput);root.addEventListener("change",onInput);
     // Restore preferences and a saved quote only from server-authorized, HTML-encoded state.
     try {
         const pref=JSON.parse(root.dataset.preferences||"null");
@@ -149,5 +225,5 @@
             finally{button.disabled=false}
         });
     }catch{}
-    guidance();refresh();
+    fxReset();guidance();refresh();
 })();

@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { weight, calculate, extractText, parseMoney } = require('../ImportCost-Pro.Web/wwwroot/js/personal-estimator-core');
+const { weight, calculate, extractText, parseMoney, rdCategoryB } = require('../ImportCost-Pro.Web/wwwroot/js/personal-estimator-core');
 test('courier uses heavier of actual and volumetric',()=>assert.deepEqual(weight(2,40,25,20,5000),{actual:2,volumetric:4,billable:4}));
 test('incomplete dimensions not silently treated as zero',()=>assert.equal(weight(2,40,null,20,5000),null));
 test('manual shipment can use real weight',()=>assert.deepEqual(weight(2,null,null,null,5000),{actual:2,volumetric:null,billable:2}));
@@ -13,3 +13,10 @@ test('ambiguous dollar symbol never assumes USD',()=>assert.equal(extractText('$
 test('locale-aware price parsing',()=>{assert.equal(parseMoney('1.234,56'),1234.56);assert.equal(parseMoney('1,234.56'),1234.56);assert.equal(parseMoney('1,000'),1000);assert.equal(parseMoney('1.2.3'),null);});
 
 test("OCR misreads pound unit only with an explicit weight label",()=>{assert.equal(extractText("Weight 2 Ib").weightKg,.9072);assert.equal(extractText("SKU 2 Ib").weightKg,undefined);});
+
+test("RD category B accepts only a confirmed eligible CIF through 200 USD", () => {
+    const scenario={destination:"DO",origin:"US",cif:200,personal:true,licensed:true,exclusions:true,fees:true,reviewDate:"2026-12-29",now:"2026-12-29"};
+    assert.equal(rdCategoryB(scenario).eligible,true);
+    for(const patch of [{cif:200.01},{cif:null},{cif:-1},{origin:""},{origin:"DO"},{destination:"CR"},{destination:"US"},{personal:false},{licensed:false},{exclusions:false},{fees:false},{now:"2027-04-01"},{now:"2026-12-28"}])
+        assert.equal(rdCategoryB({...scenario,...patch}).eligible,false,JSON.stringify(patch));
+});
