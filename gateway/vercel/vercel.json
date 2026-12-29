@@ -1,0 +1,61 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": null,
+  "outputDirectory": "public",
+  "routes": [
+    {
+      "src": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": {
+            "eq": "importcost.johanvasquez.dev"
+          }
+        }
+      ],
+      "dest": "${IMPORTCOST_RAILWAY_ORIGIN}/$1",
+      "env": [
+        "IMPORTCOST_RAILWAY_ORIGIN"
+      ],
+      "transforms": [
+        {
+          "type": "request.headers",
+          "op": "set",
+          "target": {
+            "key": "x-importcost-gateway-secret"
+          },
+          "args": "$IMPORTCOST_GATEWAY_SECRET",
+          "env": [
+            "IMPORTCOST_GATEWAY_SECRET"
+          ]
+        },
+        {
+          "type": "request.headers",
+          "op": "delete",
+          "target": {
+            "key": "x-importcost-gateway-client-ip"
+          }
+        },
+        {
+          "type": "response.headers",
+          "op": "delete",
+          "target": {
+            "key": "x-importcost-gateway-secret"
+          }
+        }
+      ],
+      "headers": {
+        "x-vercel-enable-rewrite-caching": "0",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "vercel-cdn-cache-control": "no-store"
+      },
+      "respectOriginCacheControl": false
+    },
+    {
+      "src": "/(.*)",
+      "status": 404
+    }
+  ]
+}

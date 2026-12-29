@@ -25,3 +25,4 @@ jobs:
     - run: dotnet run --project tests/MetadataChecks/MetadataChecks.csproj -c Release
     - run: dotnet run --project tests/PricingChecks/PricingChecks.csproj -c Release
     - run: dotnet run --project tests/MailChecks/MailChecks.csproj -c Release
+    - run: dotnet run --project tests/ProxyChecks/ProxyChecks.csproj -c Release
