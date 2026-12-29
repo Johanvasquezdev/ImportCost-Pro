@@ -2,7 +2,7 @@
     ViewData["Title"] = "Compras personales";
 }
 <link rel="stylesheet" href="~/css/personal-import.css" asp-append-version="true" />
-<div class="personal-import" data-saved-quote="@ViewBag.SavedInput" data-preferences="@ViewBag.Preferences">
+<div class="personal-import" data-saved-quote="@ViewBag.SavedInput" data-preferences="@ViewBag.Preferences" data-fx-url="@Url.Action("Exchange","Pricing")">
     <header class="pi-hero">
         <div><span class="pi-mark"><i class="bi bi-globe-americas"></i> IMPORTCOST PERSONAL</span>
         <h1>¿Cuánto cuesta traerlo?</h1>
@@ -50,6 +50,12 @@
                 <div><label for="destination-currency">Moneda del presupuesto</label><select id="destination-currency"></select></div>
                 <div><label for="exchange">Tasa: moneda destino por 1 de compra</label><input id="exchange" type="number" min="0.000000001" step="any" placeholder="Confirma el tipo de cambio"></div>
             </div>
+            <div class="pi-reference">
+                <button type="button" class="pi-button" id="fx-lookup">Consultar tasa de referencia</button>
+                <small id="fx-status" role="status">Puedes introducir siempre la tasa real de tu tarjeta o banco.</small>
+                <a id="fx-source" hidden target="_blank" rel="noopener noreferrer">Fuente oficial</a>
+                <button type="button" id="fx-use" class="account-secondary" hidden>Usar como estimación</button>
+            </div>
             <p class="pi-notice" id="country-guidance">Consulta tarifas vigentes de aduana y courier; este presupuesto no determina impuestos automáticamente.</p>
         </section>
         <section class="pi-panel" aria-labelledby="shipping-title">
@@ -76,12 +82,32 @@
                     <div><label for="height">Alto (cm)</label><input id="height" type="number" min="0.01" step="any"></div>
                 </div>
                 <small id="billable-weight">Confirma peso y divisor con el courier. Si no conoces dimensiones, solo estimamos con el peso real.</small>
+                <div class="pi-reference">
+                    <h3>Cotización oficial de courier</h3>
+                    <p id="courier-source-text" class="pi-muted"></p>
+                    <a id="courier-source" hidden target="_blank" rel="noopener noreferrer">Abrir cotizador del proveedor</a> <a id="courier-tariffs" hidden target="_blank" rel="noopener noreferrer">Tarifas y condiciones</a>
+                    <small>Confirma ruta, peso facturable, mínimo, redondeo, impuestos y comisiones incluidas antes de trasladar el importe. Traslada solo el flete a la cotización de envío, los tributos al campo de impuestos y los demás cargos a comisiones; no incluyas el precio del producto dos veces. El flete cotizado tiene prioridad sobre la tarifa por kg.</small>
+                </div>
                 <div class="pi-fields">
                     <div><label for="courier-rate">Tarifa courier por kg</label><input id="courier-rate" type="number" min="0" step="any" placeholder="Tarifa"></div>
                     <div><label for="courier-quote">O cotización de envío total</label><input id="courier-quote" type="number" min="0" step="any" placeholder="Tiene prioridad"></div>
                     <div><label for="courier-fees">Entrega local / seguros / comisiones</label><input id="courier-fees" type="number" min="0" step="any" placeholder="0 si no aplica"></div>
                     <div><label for="courier-tax">Aranceles e impuestos</label><input id="courier-tax" type="number" min="0" step="any" placeholder="Pendiente de verificar"></div>
                 </div>
+                <section id="rd-rule" class="pi-reference" hidden aria-labelledby="rd-rule-title">
+                    <h3 id="rd-rule-title">República Dominicana · categoría B</h3>
+                    <small>Solo despacho expreso por courier con licencia. Decreto 755-22, art. 177; consultado 29/12/2026. No determina el valor oficial ni la elegibilidad de tu paquete.</small>
+                    <label for="rd-cif">Valor en aduana CIF en USD (confirmado)</label>
+                    <input id="rd-cif" type="number" min="0.01" step="any" placeholder="Factura + flete + seguro y ajustes aplicables">
+                    <small>Debe ser el valor total confirmado con el courier o Aduanas, no solo el precio de tienda; comprueba el tipo de cambio aduanero si compras en otra moneda.</small>
+                    <label class="pi-check"><input type="checkbox" id="rd-personal"> Uso personal, cantidad no comercial y no hay fraccionamiento ni paquetes relacionados que cambien el valor.</label>
+                    <label class="pi-check"><input type="checkbox" id="rd-licensed"> Estoy registrado en RÚA, el courier tiene licencia y el contenido está correctamente declarado, con factura y pago legítimos.</label>
+                    <label class="pi-check"><input type="checkbox" id="rd-exclusions"> Verifiqué todas las exclusiones del art. 177 II, incluida mercancía restringida/prohibida, propiedad intelectual, salvaguardias y regímenes especiales.</label>
+                    <label class="pi-check"><input type="checkbox" id="rd-fees"> Confirmé el cargo DGA de US$0.25/kg y otras comisiones; ya están incluidos en los costos de envío/otros cargos según la cotización, sin duplicarlos.</label>
+                    <small><a href="https://www.aduanas.gob.do/media/sdyf5xcz/decreto-755-22-reglamento-de-aplicacion-de-la-ley-num-168-21-de-aduanas.pdf#page=86" target="_blank" rel="noopener noreferrer">Decreto 755-22 (pp. 86–87)</a> · <a href="https://www.aduanas.gob.do/preguntas-frecuentes/" target="_blank" rel="noopener noreferrer">DGA: registro, tasas y condiciones</a> · <a href="https://rua.aduanas.gob.do/" target="_blank" rel="noopener noreferrer">Registro RÚA</a></small>
+                    <small id="rd-state" role="status"></small>
+                    <button type="button" class="account-secondary" id="rd-use" disabled>Aplicar escenario de derechos e impuestos 0</button>
+                </section>
             </div>
         </section>
     </div>

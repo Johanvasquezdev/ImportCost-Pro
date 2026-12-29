@@ -37,7 +37,7 @@ public sealed class AccountController(UserManager<AppUser> users, SignInManager<
         var path=confirmation?"/Account/ConfirmEmail":"/Account/ResetPassword";
         var link=new Uri(mailSettings.PublicOrigin!,path).AbsoluteUri+"#id="+user.Id+"&token="+EncodeToken(token);
         try{await mailer.SendLinkAsync(user.Email,confirmation?"Confirma tu correo":"Restablece tu contraseña",link,cancellationToken);}
-        catch(Exception ex) when(ex is System.Net.Mail.SmtpException or IOException or OperationCanceledException or InvalidOperationException)
+        catch(Exception ex) when(ex is System.Net.Mail.SmtpException or HttpRequestException or IOException or OperationCanceledException or InvalidOperationException)
         {logger.LogWarning("Account email delivery failed.");}
     }
 

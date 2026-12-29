@@ -13,6 +13,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting.Diagnostics",LogLevel.Warning);
 var mailSettings=AccountEmailSettings.Load(builder.Configuration,builder.Environment);
 ProductionSecurity.Configure(builder,mailSettings);
+builder.Services.AddHttpClient("account-brevo",c=>c.Timeout=TimeSpan.FromSeconds(15))
+    .ConfigurePrimaryHttpMessageHandler(()=>new SocketsHttpHandler{AllowAutoRedirect=false,UseCookies=false});
+builder.Logging.AddFilter("System.Net.Http.HttpClient.account-brevo",LogLevel.Warning);
 builder.Services.AddSingleton<IAccountMailSender,AccountMailSender>();
 builder.Services.AddSingleton<AccountEmailThrottle>();
 var localSignup=builder.Environment.IsDevelopment()&&builder.Configuration.GetValue<bool>("Accounts:AllowLocalSignup");
@@ -47,12 +50,15 @@ builder.Services.AddScoped<IAuthorizationHandler,WorkspaceAuthorizationHandler>(
 builder.Services.AddAuthorization(o=>o.AddPolicy("Enterprise",policy=>policy.RequireAuthenticatedUser().AddRequirements(new WorkspaceRequirement())));
 
 builder.Services.AddSingleton<ProductLookup>();
+builder.Services.AddSingleton<ExchangeReferences>();
 builder.Services.AddRateLimiter(options => {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     options.AddPolicy("account",http=>RateLimitPartition.GetFixedWindowLimiter(http.Connection.RemoteIpAddress?.ToString()??"unknown",
         _=>new FixedWindowRateLimiterOptions { PermitLimit=20,Window=TimeSpan.FromMinutes(1),QueueLimit=0 }));
     options.AddPolicy("account-email",http=>RateLimitPartition.GetFixedWindowLimiter(http.Connection.RemoteIpAddress?.ToString()??"unknown",
         _=>new FixedWindowRateLimiterOptions { PermitLimit=6,Window=TimeSpan.FromMinutes(1),QueueLimit=0 }));
+    options.AddPolicy("reference-rates",http=>RateLimitPartition.GetFixedWindowLimiter(http.Connection.RemoteIpAddress?.ToString()??"unknown",
+        _=>new FixedWindowRateLimiterOptions { PermitLimit=20,Window=TimeSpan.FromMinutes(1),QueueLimit=0 }));
     options.AddFixedWindowLimiter("product-lookup", limiter => {
         limiter.PermitLimit = 12;
         limiter.Window = TimeSpan.FromMinutes(1);

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Security.Cryptography.X509Certificates;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.HttpOverrides;
 
 namespace ImportCost_Pro.Features.Accounts;
@@ -12,13 +13,21 @@ public static class ProductionSecurity
         var config=builder.Configuration;
         var production=!builder.Environment.IsDevelopment();
         var keyDir=config["Accounts:DataProtection:KeyDirectory"];
-        if(production||!string.IsNullOrWhiteSpace(keyDir))
+        var storage=(config["Accounts:DataProtection:Storage"]??(string.IsNullOrWhiteSpace(keyDir)?(production?"database":"development"):"file")).ToLowerInvariant();
+        if(storage is not ("database" or "file" or "development") || (production&&storage=="development"))
+            throw new InvalidOperationException("Configure persistent Data Protection storage.");
+        if(storage!="development")
         {
-            if(string.IsNullOrWhiteSpace(keyDir)||!Path.IsPathFullyQualified(keyDir)||!Directory.Exists(keyDir))
-                throw new InvalidOperationException("Configure an existing absolute persistent Data Protection key directory.");
-            if(Path.GetFullPath(keyDir).StartsWith(Path.GetFullPath(builder.Environment.WebRootPath),StringComparison.Ordinal))
-                throw new InvalidOperationException("Data Protection keys must not be in public web files.");
-            var keys=builder.Services.AddDataProtection().SetApplicationName("ImportCostPro-v2").PersistKeysToFileSystem(new DirectoryInfo(keyDir));
+            var keys=builder.Services.AddDataProtection().SetApplicationName("ImportCostPro-v2");
+            if(storage=="database")keys.PersistKeysToDbContext<AccountsDbContext>();
+            else
+            {
+                if(string.IsNullOrWhiteSpace(keyDir)||!Path.IsPathFullyQualified(keyDir)||!Directory.Exists(keyDir))
+                    throw new InvalidOperationException("Configure an existing absolute persistent Data Protection key directory.");
+                if(Path.GetFullPath(keyDir).StartsWith(Path.GetFullPath(builder.Environment.WebRootPath),StringComparison.Ordinal))
+                    throw new InvalidOperationException("Data Protection keys must not be in public web files.");
+                keys.PersistKeysToFileSystem(new DirectoryInfo(keyDir));
+            }
             if(production)
             {
                 var certificatePath=config["Accounts:DataProtection:CertificatePath"];

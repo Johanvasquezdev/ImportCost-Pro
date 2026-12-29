@@ -22,3 +22,6 @@ jobs:
     - run: npm run build:css
     - run: dotnet restore "ImportCost-Pro.Web/ImportCost Pro.csproj" -p:NuGetAuditMode=all -p:WarningsAsErrors="NU1903%3BNU1904"
     - run: dotnet build "ImportCost-Pro.Web/ImportCost Pro.csproj" --no-restore -c Release
+    - run: dotnet run --project tests/MetadataChecks/MetadataChecks.csproj -c Release
+    - run: dotnet run --project tests/PricingChecks/PricingChecks.csproj -c Release
+    - run: dotnet run --project tests/MailChecks/MailChecks.csproj -c Release
