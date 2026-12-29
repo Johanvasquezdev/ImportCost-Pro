@@ -1,53 +1,26 @@
-# =======================================================
-# Dockerfile para ImportCost Pro (.NET 9 + TailwindCSS v4)
-# =======================================================
-
-# Stage 1: Build Stage
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+FROM node:24-bookworm-slim AS assets
 WORKDIR /src
-
-# Install Node.js for TailwindCSS compilation
-RUN apt-get update && apt-get install -y curl && \
-    curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && \
-    apt-get install -y nodejs && \
-    rm -rf /var/lib/apt/lists/*
-
-# Copy package files for npm caching
 COPY package*.json ./
+RUN npm ci --no-audit --no-fund
+COPY . .
+RUN npm test && npm run build:css
 
-# Copy project files for dotnet restore caching
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
 COPY ["ImportCost-Pro.Web/ImportCost Pro.csproj", "ImportCost-Pro.Web/"]
 COPY ["Application/Application.csproj", "Application/"]
 COPY ["Persistence/Persistence.csproj", "Persistence/"]
-
-# Restore dotnet packages & npm packages
 RUN dotnet restore "ImportCost-Pro.Web/ImportCost Pro.csproj"
-RUN npm ci || npm install
-
-# Copy full source code
 COPY . .
+COPY --from=assets /src/ImportCost-Pro.Web/wwwroot/css/tailwind.css ImportCost-Pro.Web/wwwroot/css/tailwind.css
+COPY --from=assets /src/ImportCost-Pro.Web/wwwroot/ocr ImportCost-Pro.Web/wwwroot/ocr
+RUN dotnet publish "ImportCost-Pro.Web/ImportCost Pro.csproj" --no-restore -c Release -o /app/publish /p:UseAppHost=false
 
-# Build TailwindCSS v4 styles
-RUN npm run build:css
-
-# Publish .NET app in Release mode
-RUN dotnet publish "ImportCost-Pro.Web/ImportCost Pro.csproj" -c Release -o /app/publish /p:UseAppHost=false
-
-# Stage 2: Runtime Stage
-FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
-
-# Runtime variables
-
-# Environment variables
-ENV ASPNETCORE_URLS=http://+:8080
-ENV ASPNETCORE_ENVIRONMENT=Production
-
-# Expose port
+ENV ASPNETCORE_URLS=http://+:8080 ASPNETCORE_ENVIRONMENT=Production
 EXPOSE 8080
-
-# Copy published binaries from build stage
 COPY --from=build /app/publish .
-
-# Set container entrypoint
+RUN mkdir -p /app/data/keys && chown -R $APP_UID /app/data
+USER $APP_UID
 ENTRYPOINT ["dotnet", "ImportCost Pro.dll"]

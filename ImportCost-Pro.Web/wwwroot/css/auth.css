@@ -24,3 +24,5 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
 
 @media(max-width:760px){.route-blueprint text{font-size:19px}.route-blueprint g[transform] text{font-size:17px}.auth-guest a{min-height:44px}}
+
+.auth-recovery{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:16px;font-size:.85rem}.auth-recovery a{color:var(--blue);font-weight:600;text-decoration:underline;text-underline-offset:3px}[data-theme=dark] .auth-recovery a{color:#9dc4ff}.auth-primary:disabled{opacity:.55;cursor:not-allowed}

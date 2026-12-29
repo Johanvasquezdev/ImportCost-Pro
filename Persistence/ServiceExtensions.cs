@@ -14,36 +14,16 @@ public static class ServiceExtensions
     {
         services.AddScoped<WorkspaceScope>();
         var provider = configuration["DatabaseProvider"] ?? "PostgreSQL";
-        services.AddDbContext<AppDbContext>(options =>
+        if (!provider.Equals("PostgreSQL", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Account-enabled ImportCost requires PostgreSQL.");
+        var connectionString = configuration.GetConnectionString("DefaultConnection");
+        if (string.IsNullOrWhiteSpace(connectionString))
+            throw new InvalidOperationException("Configure the PostgreSQL connection explicitly.");
+        services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString, m =>
         {
-            if (provider.Equals("MySql", StringComparison.OrdinalIgnoreCase))
-            {
-                var connectionString = configuration.GetConnectionString("MySqlConnection") ?? string.Empty;
-                var serverVersion = new MySqlServerVersion(new Version(9, 0, 0));
-
-                options.UseMySql(connectionString, serverVersion, m =>
-                {
-                    m.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName);
-                    m.MigrationsHistoryTable("__EFMigrationsHistory_MySql");
-                });
-            }
-            else if (provider.Equals("PostgreSQL", StringComparison.OrdinalIgnoreCase))
-            {
-                var connectionString = configuration.GetConnectionString("DefaultConnection");
-                options.UseNpgsql(connectionString, m => {
-                    m.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName);
-                    m.MigrationsHistoryTable("__EFMigrationsHistory_Postgres");
-                });
-            }
-            else
-            {
-                var connectionString = configuration.GetConnectionString("DefaultConnection");
-                options.UseSqlServer(connectionString, m => {
-                    m.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName);
-                    m.MigrationsHistoryTable("__EFMigrationsHistory_SqlServer");
-                });
-            }
-        });
+            m.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName);
+            m.MigrationsHistoryTable("__EFMigrationsHistory_Postgres");
+        }));
 
         services.AddScoped<IPaisRepository, PaisRepository>();
         services.AddScoped<IMonedaRepository, MonedaRepository>();

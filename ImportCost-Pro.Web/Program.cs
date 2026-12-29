@@ -10,6 +10,12 @@ using Application;
 using Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting.Diagnostics",LogLevel.Warning);
+var mailSettings=AccountEmailSettings.Load(builder.Configuration,builder.Environment);
+ProductionSecurity.Configure(builder,mailSettings);
+builder.Services.AddSingleton<IAccountMailSender,AccountMailSender>();
+builder.Services.AddSingleton<AccountEmailThrottle>();
+var localSignup=builder.Environment.IsDevelopment()&&builder.Configuration.GetValue<bool>("Accounts:AllowLocalSignup");
 
 builder.Services.AddControllersWithViews(o=>o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 if(!string.Equals(builder.Configuration["DatabaseProvider"]??"PostgreSQL","PostgreSQL",StringComparison.OrdinalIgnoreCase))
@@ -22,13 +28,19 @@ builder.Services.AddIdentity<AppUser,IdentityRole<Guid>>(o=>{
     o.Password.RequireUppercase=true; o.Password.RequireLowercase=true;
     o.Password.RequireDigit=true; o.Password.RequireNonAlphanumeric=true;
     o.Lockout.AllowedForNewUsers=true; o.Lockout.MaxFailedAccessAttempts=5; o.Lockout.DefaultLockoutTimeSpan=TimeSpan.FromMinutes(15);
-    o.SignIn.RequireConfirmedEmail=!builder.Environment.IsDevelopment();
+    o.SignIn.RequireConfirmedEmail=!localSignup;
 }).AddEntityFrameworkStores<AccountsDbContext>().AddDefaultTokenProviders();
 builder.Services.ConfigureApplicationCookie(o=>{
     o.LoginPath="/Account/Login"; o.AccessDeniedPath="/Account/AccessDenied";
     o.Cookie.Name="ImportCost.Auth"; o.Cookie.HttpOnly=true; o.Cookie.SameSite=SameSiteMode.Lax;
     o.Cookie.SecurePolicy=builder.Environment.IsDevelopment()?CookieSecurePolicy.SameAsRequest:CookieSecurePolicy.Always;
+    o.Cookie.IsEssential=true;
     o.ExpireTimeSpan=TimeSpan.FromHours(8); o.SlidingExpiration=true;
+});
+builder.Services.Configure<DataProtectionTokenProviderOptions>(o=>o.TokenLifespan=TimeSpan.FromHours(1));
+builder.Services.AddAntiforgery(o=>{
+    o.Cookie.HttpOnly=true;o.Cookie.SameSite=SameSiteMode.Strict;
+    o.Cookie.SecurePolicy=builder.Environment.IsDevelopment()?CookieSecurePolicy.SameAsRequest:CookieSecurePolicy.Always;
 });
 builder.Services.Configure<SecurityStampValidatorOptions>(o=>o.ValidationInterval=TimeSpan.Zero);
 builder.Services.AddScoped<IAuthorizationHandler,WorkspaceAuthorizationHandler>();
@@ -39,6 +51,8 @@ builder.Services.AddRateLimiter(options => {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     options.AddPolicy("account",http=>RateLimitPartition.GetFixedWindowLimiter(http.Connection.RemoteIpAddress?.ToString()??"unknown",
         _=>new FixedWindowRateLimiterOptions { PermitLimit=20,Window=TimeSpan.FromMinutes(1),QueueLimit=0 }));
+    options.AddPolicy("account-email",http=>RateLimitPartition.GetFixedWindowLimiter(http.Connection.RemoteIpAddress?.ToString()??"unknown",
+        _=>new FixedWindowRateLimiterOptions { PermitLimit=6,Window=TimeSpan.FromMinutes(1),QueueLimit=0 }));
     options.AddFixedWindowLimiter("product-lookup", limiter => {
         limiter.PermitLimit = 12;
         limiter.Window = TimeSpan.FromMinutes(1);
@@ -50,14 +64,39 @@ builder.Services.AddApplicationServices();
 builder.Services.AddPersistenceServices(builder.Configuration);
 
 var app = builder.Build();
+if(!app.Environment.IsDevelopment())
+{
+    // Force protected key-ring initialization at startup, rather than fail during login.
+    _=app.Services.GetRequiredService<Microsoft.AspNetCore.DataProtection.IDataProtectionProvider>()
+        .CreateProtector("ImportCostPro.StartupCheck").Protect(new byte[]{1});
+}
 
+if((builder.Configuration.GetSection("Accounts:TrustedProxies").Get<string[]>()??[]).Length+
+   (builder.Configuration.GetSection("Accounts:TrustedProxyNetworks").Get<string[]>()??[]).Length>0)app.UseForwardedHeaders();
+app.Use(async (context,next)=>{
+    context.Response.Headers["X-Content-Type-Options"]="nosniff";
+    context.Response.Headers["Referrer-Policy"]="no-referrer";
+    context.Response.Headers["X-Frame-Options"]="DENY";
+    if(context.Request.Path.Equals("/healthz")&&HttpMethods.IsGet(context.Request.Method))
+    {
+        context.Response.ContentType="text/plain";await context.Response.WriteAsync("ok");return;
+    }
+    if(!app.Environment.IsDevelopment())
+    {
+        var origin=mailSettings.PublicOrigin!;
+        if(!string.Equals(context.Request.Host.Host,origin.Host,StringComparison.OrdinalIgnoreCase))
+        {context.Response.StatusCode=400;return;}
+        if(!context.Request.IsHttps){context.Response.StatusCode=400;await context.Response.WriteAsync("HTTPS requerido.");return;}
+    }
+    await next();
+});
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler(error=>error.Run(async context=>{context.Response.StatusCode=500;await context.Response.WriteAsync("No se pudo completar la solicitud.");}));
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+if(app.Environment.IsDevelopment())app.UseHttpsRedirection();
 app.UseRouting();
 app.UseRateLimiter();
 

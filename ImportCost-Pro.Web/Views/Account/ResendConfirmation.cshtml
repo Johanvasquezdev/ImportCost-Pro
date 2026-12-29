@@ -1,0 +1,11 @@
+@model ImportCost_Pro.Features.Accounts.EmailInput
+@{ ViewData["Title"]="Reenviar confirmación";Layout="_AuthLayout"; }
+<section class="auth-form-panel" aria-labelledby="auth-title">
+    <h1 id="auth-title">Confirma tu correo</h1><p class="auth-intro">Solicita un nuevo enlace de confirmación.</p>
+    <form asp-action="ResendConfirmation" method="post" class="auth-form">
+        <div asp-validation-summary="All" class="auth-errors" role="alert"></div>
+        <div class="auth-field"><label asp-for="Email">Correo electrónico</label><input asp-for="Email" autocomplete="email" type="email" required /></div>
+        <button type="submit" class="auth-primary">Enviar enlace</button>
+    </form>
+    <p class="auth-switch"><a asp-action="Login">Volver a iniciar sesión</a></p>
+</section>

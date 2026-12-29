@@ -1,0 +1,13 @@
+@model ImportCost_Pro.Features.Accounts.LinkInput
+@{ ViewData["Title"]="Confirmar correo";Layout="_AuthLayout"; }
+<section class="auth-form-panel" aria-labelledby="auth-title">
+    <h1 id="auth-title">Confirmar correo</h1><p class="auth-intro">Confirma que eres titular de esta dirección de correo.</p>
+    <form asp-action="ConfirmEmail" method="post" class="auth-form" data-account-link>
+        <div asp-validation-summary="All" class="auth-errors" role="alert"></div>
+        <input asp-for="Id" type="hidden" /><input asp-for="Token" type="hidden" />
+        <p data-link-status role="status">Abre el enlace enviado a tu correo.</p>
+        <button type="submit" class="auth-primary" disabled>Confirmar correo</button>
+    </form>
+    <p class="auth-switch"><a asp-action="ResendConfirmation">Solicitar otro enlace</a></p>
+</section>
+@section Scripts {<script src="~/js/account-link.js" asp-append-version="true"></script>}

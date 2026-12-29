@@ -1,0 +1,7 @@
+@{ Layout="_AuthLayout"; }
+<section class="auth-form-panel" aria-labelledby="auth-title">
+    <h1 id="auth-title">@ViewData["Title"]</h1>
+    <p class="auth-intro">@ViewData["Message"]</p>
+    <a class="auth-primary" asp-action="Login">Volver a iniciar sesión</a>
+    <div class="auth-guest"><a asp-controller="PersonalImport" asp-action="Index">Cotizar sin cuenta</a></div>
+</section>

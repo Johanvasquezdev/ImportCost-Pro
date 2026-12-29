@@ -28,3 +28,18 @@ public sealed record MembershipView(Guid Id, string Name, string Role);
 public sealed record WorkspacePage(IReadOnlyList<MembershipView> Memberships,Guid? ActiveId);
 public sealed record MemberView(Guid UserId,string Email,string Role);
 public sealed record TeamPage(Guid WorkspaceId,string Name,IReadOnlyList<MemberView> Members,string? InviteCode);
+
+public sealed class EmailInput
+{
+    [Required,EmailAddress,StringLength(254)] public string Email {get;set;}="";
+}
+public class LinkInput
+{
+    public Guid Id {get;set;}
+    [Required,StringLength(2048)] public string Token {get;set;}="";
+}
+public sealed class ResetPasswordInput:LinkInput
+{
+    [Required,StringLength(128,MinimumLength=12),DataType(DataType.Password)] public string Password {get;set;}="";
+    [Required,Compare(nameof(Password)),DataType(DataType.Password),StringLength(128)] public string ConfirmPassword {get;set;}="";
+}
