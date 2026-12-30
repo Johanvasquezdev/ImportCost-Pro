@@ -143,18 +143,35 @@
         refresh();
         return count;
     }
+    let catalogCandidate=null;
+    $("catalog-confirm").addEventListener("click",()=>{
+        if(!catalogCandidate)return;applyResult(catalogCandidate);catalogCandidate=null;$("catalog-confirm").hidden=true;
+        status("Datos del catálogo confirmados. Comprueba la variante y el precio en la ficha original.");
+    });
     $("lookup-form").addEventListener("submit",async event=>{
         event.preventDefault();
         const button=event.currentTarget.querySelector("button");
         const url=$("product-url").value.trim();
         if(!url){status("Introduce el enlace de un producto.");return;}
-        button.disabled=true;status("Leyendo metadatos públicos…");
+        button.disabled=true;catalogCandidate=null;$("catalog-provenance").hidden=true;$("catalog-confirm").hidden=true;status("Consultando catálogo autorizado o metadatos públicos…");
         try{
             const response=await fetch(event.currentTarget.action,{method:"POST",body:new URLSearchParams(new FormData(event.currentTarget)),credentials:"same-origin"});
             if(response.status===429){status("Demasiadas consultas. Intenta más tarde o usa una captura.");return;}
             const data=await response.json();
             if(!response.ok){status(data.message||"No se pudo leer el enlace.");return;}
             $("candidate-wrap").hidden=true;
+            if(data.metadata){
+                const url=new URL(data.sourceUrl);
+                if(url.protocol!=="https:"||!["www.amazon.com","www.ebay.com","www.aliexpress.com"].includes(url.hostname))throw Error("invalid catalog source");
+                $("catalog-source").textContent=data.source+" · "+new Date(data.observedAtUtc).toLocaleString()+" · "+(data.currencyProvenance||"moneda no confirmada");
+                $("catalog-link").href=url.href;
+                const product=data.metadata;
+                $("catalog-values").textContent=[product.name,product.price!=null?product.price+" "+(product.currency||""):"Precio no disponible",product.weightKg!=null?"Peso: "+product.weightKg+" kg":""].filter(Boolean).join(" · ");
+                $("catalog-provenance").hidden=false;
+                if(!data.displayOnly){catalogCandidate=product;$("catalog-confirm").hidden=false;}
+                status(data.displayOnly?"Datos del catálogo para consulta; no se guardan ni se envían a IA.":"Confirma la ficha y sus datos antes de aplicarlos.");
+                return;
+            }
             const n=applyResult(data);
             status(n ? "Se sugirieron "+n+" campos. Confirma la variante, precio, moneda y peso del empaque." : "No se encontraron datos fiables.");
         }catch {status("No se pudo consultar la tienda. Usa una captura o introduce la información manualmente.");}

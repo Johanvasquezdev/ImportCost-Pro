@@ -53,6 +53,10 @@
                     <small id="thumbnail-status" role="status">JPG, PNG o WebP, hasta 8 MB. @(User.Identity?.IsAuthenticated==true?"Solo se guarda una miniatura privada si eliges una foto y guardas la cotización.":"Vista previa local. Inicia sesión para guardar tu cotización con foto.")</small>
                 </div>
             </section>
+            <div id="catalog-provenance" class="pi-reference" hidden>
+                <p id="catalog-source"></p><a id="catalog-link" target="_blank" rel="noopener noreferrer">Ver ficha original</a>
+                <p id="catalog-values"></p><button id="catalog-confirm" type="button" class="account-secondary" hidden>Confirmar datos para esta cotización</button>
+            </div>
             <p id="source-status" class="pi-notice" role="status">Confirma los datos detectados. No se inventan valores faltantes.</p>
             <div id="candidate-wrap" hidden><label for="price-candidate">Precios detectados (elige el correcto)</label><select id="price-candidate"></select></div>
             <label for="product-name">Nombre</label><input id="product-name" maxlength="250" placeholder="Ej. Teclado mecánico">

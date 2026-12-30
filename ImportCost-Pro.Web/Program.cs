@@ -51,9 +51,10 @@ builder.Services.AddScoped<IAuthorizationHandler,WorkspaceAuthorizationHandler>(
 builder.Services.AddAuthorization(o=>o.AddPolicy("Enterprise",policy=>policy.RequireAuthenticatedUser().AddRequirements(new WorkspaceRequirement())));
 
 builder.Services.AddSingleton<ProductLookup>();
+builder.Services.AddSingleton<CatalogAdapters>();
 builder.Services.AddSingleton<AiProductExtraction>();
 builder.Services.AddHttpClient("product-ai",c=>c.Timeout=TimeSpan.FromSeconds(20))
-    .ConfigurePrimaryHttpMessageHandler(()=>new SocketsHttpHandler{AllowAutoRedirect=false,UseCookies=false});
+    .ConfigurePrimaryHttpMessageHandler(()=>new SocketsHttpHandler{AllowAutoRedirect=false,UseCookies=false,UseProxy=false});
 builder.Logging.AddFilter("System.Net.Http.HttpClient.product-ai",LogLevel.None);
 builder.Services.AddSingleton<ExchangeReferences>();
 builder.Services.AddRateLimiter(options => {

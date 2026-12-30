@@ -14,10 +14,11 @@ public sealed class AiProductExtraction
     public const int ImageLimit=2*1024*1024, ImageDimension=1536, TextLimit=6000;
     readonly IConfiguration config;
     readonly IHttpClientFactory factory;
-    public AiProductExtraction(IConfiguration config,IHttpClientFactory factory){this.config=config;this.factory=factory;}
+    readonly IWebHostEnvironment? environment;
+    public AiProductExtraction(IConfiguration config,IHttpClientFactory factory,IWebHostEnvironment? environment=null){this.config=config;this.factory=factory;this.environment=environment;}
     public bool Enabled => config.GetValue<bool>("ProductAI:Enabled");
     public bool Ready => Enabled && Uri.TryCreate(config["ProductAI:Endpoint"],UriKind.Absolute,out var u)
-        && u.Scheme=="https" && u.IsDefaultPort && u.UserInfo=="" && u.Query=="" && u.Fragment==""
+        && u.Scheme=="https" && (u.IsDefaultPort||(u.IsLoopback&&environment?.IsDevelopment()==true&&config.GetValue<bool>("ProductAI:AllowLoopbackFixture"))) && u.UserInfo=="" && u.Query=="" && u.Fragment==""
         && !string.IsNullOrWhiteSpace(config["ProductAI:ApiKey"]) && !string.IsNullOrWhiteSpace(config["ProductAI:Model"])
         && config.GetValue<int>("ProductAI:DailyLimit") is >0 and <=100
         && config.GetValue<int>("ProductAI:UserDailyLimit") is >0 and <=10;

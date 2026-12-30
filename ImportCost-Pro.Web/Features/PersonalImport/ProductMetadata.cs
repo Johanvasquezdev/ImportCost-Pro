@@ -142,8 +142,11 @@ public sealed class ProductLookup : IDisposable
     }
 
     public async Task<ProductMetadata?> Lookup(string link, CancellationToken cancellationToken)
+        => (await LookupDetailed(link,cancellationToken)).Metadata;
+
+    public async Task<(ProductMetadata? Metadata,string Code)> LookupDetailed(string link, CancellationToken cancellationToken)
     {
-        if (!Uri.TryCreate(link, UriKind.Absolute, out var uri) || !Valid(uri)) return null;
+        if (!Uri.TryCreate(link, UriKind.Absolute, out var uri) || !Valid(uri)) return (null,"unsupported-url");
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(TimeSpan.FromSeconds(8));
         for (var i = 0; i < 3; i++)
@@ -152,25 +155,28 @@ public sealed class ProductLookup : IDisposable
             if ((int)response.StatusCode is >= 300 and < 400 && response.Headers.Location is { } target)
             {
                 var redirected = target.IsAbsoluteUri ? target : new Uri(uri, target);
-                if (!Valid(redirected)) return null;
+                if (!Valid(redirected)) return (null,"unsupported-redirect");
                 uri = redirected;
                 continue;
             }
-            if (!response.IsSuccessStatusCode || response.Content.Headers.ContentType?.MediaType != "text/html") return null;
+            if ((int)response.StatusCode is 401 or 403 or 429) return (null,"retailer-restricted");
+            if ((int)response.StatusCode is >=500) return (null,"retailer-unavailable");
+            if (!response.IsSuccessStatusCode || response.Content.Headers.ContentType?.MediaType != "text/html") return (null,"unreadable-response");
             const int max = 2 * 1024 * 1024;
-            if (response.Content.Headers.ContentLength > max) return null;
+            if (response.Content.Headers.ContentLength > max) return (null,"response-too-large");
             await using var body = await response.Content.ReadAsStreamAsync(timeout.Token);
             using var buffer = new MemoryStream();
             var bytes = new byte[8192];
             int n;
             while ((n = await body.ReadAsync(bytes, timeout.Token)) > 0)
             {
-                if (buffer.Length + n > max) return null;
+                if (buffer.Length + n > max) return (null,"response-too-large");
                 buffer.Write(bytes, 0, n);
             }
-            return ProductMetadataParser.Parse(System.Text.Encoding.UTF8.GetString(buffer.ToArray()));
+            var metadata=ProductMetadataParser.Parse(System.Text.Encoding.UTF8.GetString(buffer.ToArray()));
+            return (metadata,metadata is null?"no-metadata":"ok");
         }
-        return null;
+        return (null,"redirect-limit");
     }
 
     public void Dispose() => _client.Dispose();

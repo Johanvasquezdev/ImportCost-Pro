@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.RateLimiting;
 
 namespace ImportCost_Pro.Controllers;
 
-public sealed class PersonalImportController(ProductLookup lookup, AccountsDbContext db, AiProductExtraction ai) : Controller
+public sealed class PersonalImportController(ProductLookup lookup, AccountsDbContext db, AiProductExtraction ai, CatalogAdapters catalog) : Controller
 {
     [ResponseCache(NoStore=true, Location=ResponseCacheLocation.None)]
     public async Task<IActionResult> Index(Guid? quoteId=null)
@@ -70,10 +70,19 @@ public sealed class PersonalImportController(ProductLookup lookup, AccountsDbCon
             return BadRequest(new { message = "Introduce un enlace HTTPS de producto válido." });
         try
         {
-            var product = await lookup.Lookup(url, cancellationToken);
-            return product is null
-                ? UnprocessableEntity(new { message = "La tienda no devuelve metadatos de producto accesibles. Puedes usar una captura o rellenar los datos manualmente." })
-                : Ok(product);
+            var authorized=await catalog.LookupAsync(url,cancellationToken);
+            if(authorized is not null)
+                return Ok(new {metadata=authorized.Metadata,source=authorized.Source,sourceUrl=authorized.SourceUrl,observedAtUtc=authorized.ObservedAtUtc,currencyProvenance=authorized.CurrencyProvenance,displayOnly=authorized.Source.Contains("Amazon",StringComparison.OrdinalIgnoreCase)});
+            var (product,code) = await lookup.LookupDetailed(url, cancellationToken);
+            if(product is not null)return Ok(product);
+            var category=code switch {
+                "unsupported-url" or "unsupported-redirect"=>"El enlace o su redirección no pertenece a una tienda HTTPS compatible.",
+                "retailer-restricted"=>"La tienda restringió explícitamente la consulta automática.",
+                "retailer-unavailable"=>"La tienda devolvió un error temporal de servidor.",
+                "response-too-large"=>"La respuesta excede el tamaño permitido.",
+                _=>"La tienda no devolvió metadatos de producto legibles."
+            };
+            return UnprocessableEntity(new {code,message=category+" Pega los datos visibles de la ficha o usa OCR local; no intentaremos eludir bloqueos."});
         }
         catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or System.Text.RegularExpressions.RegexMatchTimeoutException)
         {

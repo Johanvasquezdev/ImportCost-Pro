@@ -28,3 +28,4 @@ jobs:
     - run: dotnet run --project tests/ProxyChecks/ProxyChecks.csproj -c Release
 
     - run: dotnet run --project tests/AiExtractionChecks/AiExtractionChecks.csproj -c Release
+    - run: dotnet run --project tests/CatalogChecks/CatalogChecks.csproj -c Release
