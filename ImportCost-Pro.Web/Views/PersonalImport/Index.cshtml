@@ -19,6 +19,25 @@
             </form>
             <label for="photo">O sube una captura del producto</label>
             <div class="pi-upload"><i class="bi bi-camera"></i><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG o WebP hasta 8 MB. OCR local: la imagen no se envía al servidor.</small></div>
+            <section class="pi-reference" aria-labelledby="paste-title">
+                <h3 id="paste-title">Texto de la ficha de producto</h3>
+                <label for="product-text">Pega el título, precio y detalles del empaque</label>
+                <textarea id="product-text" rows="4" maxlength="6000" placeholder="Copia aquí los datos visibles de Amazon, eBay u otra tienda"></textarea>
+                <button type="button" class="pi-button" id="parse-text">Leer texto localmente</button>
+                <small>El texto se procesa en tu navegador. Si hay varios precios, selecciona el correcto.</small>
+                @if(User.Identity?.IsAuthenticated==true && ViewBag.AiEnabled==true){
+                    <form id="ai-form" asp-action="Extract" asp-controller="PersonalImport" method="post">
+                        <label class="pi-check"><input type="checkbox" id="ai-consent"> Autorizo enviar el texto o una copia reducida de la captura seleccionada al proveedor de IA. Recorta y elimina datos personales antes de continuar.</label>
+                        <button type="button" class="account-secondary" id="ai-text">Analizar texto con IA</button>
+                        <button type="button" class="account-secondary" id="ai-image">Analizar captura con IA</button>
+                        <small>Las sugerencias no son verificaciones; confirma cada dato antes de usarlo. No se guarda la captura en ImportCost.</small>
+                    </form>
+                    <div id="ai-result" role="status" hidden></div>
+                    <button type="button" id="ai-apply" class="account-secondary" hidden>Confirmar sugerencias seleccionadas</button>
+                } else {
+                    <small>@(User.Identity?.IsAuthenticated==true?"La extracción asistida no está disponible.":"Inicia sesión para usar extracción asistida cuando esté disponible.") Puedes seguir cotizando sin cuenta.</small>
+                }
+            </section>
             <section class="pi-product-photo" aria-labelledby="thumb-title">
                 <div class="pi-photo-frame"><img id="thumbnail-preview" alt="Vista previa de la foto del producto" hidden /><svg id="thumbnail-placeholder" width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 18 6-6 4 4 3-3 5 5"/></svg></div>
                 <div class="pi-photo-controls">

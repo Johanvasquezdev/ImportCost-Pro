@@ -160,6 +160,70 @@
         }catch {status("No se pudo consultar la tienda. Usa una captura o introduce la información manualmente.");}
         finally{button.disabled=false;}
     });
+    function parseLocal(text){
+        const result=core.extractText(text), n=applyResult(result);
+        $("candidate-wrap").hidden=true;
+        if(result.candidates.length>1){
+            const select=$("price-candidate");select.replaceChildren(new Option("Selecciona precio y moneda",""));
+            result.candidates.forEach((p,i)=>select.append(new Option(p.price+" "+(p.currency||"(moneda sin confirmar)"),String(i))));
+            select.onchange=()=>{if(select.value!=="")applyResult(result.candidates[Number(select.value)]);};
+            $("candidate-wrap").hidden=false;
+        }
+        status(n||result.candidates.length?"Datos sugeridos por texto local. Verifica el precio, moneda y medidas.":"No encontré datos suficientes; completa los campos manualmente.");
+    }
+    $("parse-text").addEventListener("click",()=>parseLocal($("product-text").value));
+    if($("ai-form")){
+        let suggestions=[],busy=false;
+        const labels={name:"Nombre",price:"Precio",currency:"Moneda",weightKg:"Peso del empaque (kg)",lengthCm:"Largo del empaque (cm)",widthCm:"Ancho del empaque (cm)",heightCm:"Alto del empaque (cm)"};
+        async function analyze(image){
+            if(busy)return;
+            if(!$("ai-consent").checked){status("Confirma explícitamente el envío al proveedor de IA.");return;}
+            const text=$("product-text").value.trim();
+            if(image&&!$("photo").files[0]||!image&&!text){status("Selecciona una captura o pega un texto primero.");return;}
+            busy=true;$("ai-text").disabled=$("ai-image").disabled=true;
+            $("ai-result").hidden=$("ai-apply").hidden=true;suggestions=[];
+            const data=new FormData($("ai-form"));data.set("consent","true");
+            let bitmap;
+            try{
+                if(image){
+                    const file=$("photo").files[0];
+                    if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8*1024*1024)throw Error("bad image");
+                    bitmap=await createImageBitmap(file);
+                    if(bitmap.width*bitmap.height>25e6)throw Error("bad image");
+                    const canvas=document.createElement("canvas");const scale=Math.min(1,1536/Math.max(bitmap.width,bitmap.height));
+                    canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+                    const ctx=canvas.getContext("2d",{alpha:false});ctx.fillStyle="white";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+                    const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+                    if(!blob||blob.size>2*1024*1024)throw Error("image too large");
+                    data.set("image",blob,"product.png");
+                }else data.set("text",text);
+                status("Analizando datos visibles...");
+                const response=await fetch($("ai-form").action,{method:"POST",body:data,credentials:"same-origin",cache:"no-store"});
+                const result=await response.json().catch(()=>({}));
+                if(!response.ok){status(result.message||"Extracción asistida no disponible. Usa OCR local.");return;}
+                const panel=$("ai-result");panel.replaceChildren();panel.hidden=false;
+                suggestions=Array.isArray(result.fields)?result.fields.filter(f=>Object.hasOwn(labels,f.field)):[];
+                for(const f of suggestions){
+                    const label=document.createElement("label");label.className="pi-check";
+                    const input=document.createElement("input");input.type="checkbox";input.dataset.field=f.field;
+                    label.append(input,document.createTextNode(labels[f.field]+": "+f.value+" · confianza "+(f.confidence==="high"?"alta":"baja")+" · evidencia: "+f.evidence));
+                    panel.append(label);
+                }
+                $("ai-apply").hidden=!suggestions.length;
+                status(suggestions.length?"Confirma las sugerencias que coincidan con la ficha. No se aplican automáticamente.":"La IA no encontró datos explícitos fiables.");
+            }catch{status("No se pudo analizar. Prueba una captura más pequeña, OCR local o texto.");}
+            finally{if(bitmap)bitmap.close();$("ai-consent").checked=false;busy=false;$("ai-text").disabled=$("ai-image").disabled=false;}
+        }
+        $("ai-image").addEventListener("click",()=>analyze(true));
+        $("ai-text").addEventListener("click",()=>analyze(false));
+        $("ai-apply").addEventListener("click",()=>{
+            const selected={};
+            for(const box of $("ai-result").querySelectorAll("input:checked")){
+                const f=suggestions.find(s=>s.field===box.dataset.field);if(f)selected[f.field]=f.value;
+            }
+            applyResult(selected);$("ai-apply").hidden=true;status("Sugerencias confirmadas. Revisa los datos antes de guardar o cotizar.");
+        });
+    }
     $("photo").addEventListener("change",async () => {
         const file=$("photo").files[0]; if(!file)return;
         if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8*1024*1024){status("Usa una imagen JPG, PNG o WebP de hasta 8 MB.");return;}

@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.RateLimiting;
 
 namespace ImportCost_Pro.Controllers;
 
-public sealed class PersonalImportController(ProductLookup lookup, AccountsDbContext db) : Controller
+public sealed class PersonalImportController(ProductLookup lookup, AccountsDbContext db, AiProductExtraction ai) : Controller
 {
     [ResponseCache(NoStore=true, Location=ResponseCacheLocation.None)]
     public async Task<IActionResult> Index(Guid? quoteId=null)
@@ -27,7 +27,37 @@ public sealed class PersonalImportController(ProductLookup lookup, AccountsDbCon
             ViewBag.Preferences=System.Text.Json.JsonSerializer.Serialize(preferences,new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
         }
         else if(quoteId.HasValue) return Challenge();
+        ViewBag.AiEnabled=ai.Ready;
         return View();
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting("product-lookup")]
+    [RequestSizeLimit(2200000)]
+    [RequestFormLimits(MultipartBodyLengthLimit=2200000,ValueLengthLimit=6000)]
+    [ResponseCache(NoStore=true, Location=ResponseCacheLocation.None)]
+    public async Task<IActionResult> Extract(string? text, IFormFile? image, bool consent, CancellationToken ct)
+    {
+        if(User.Identity?.IsAuthenticated!=true||!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier),out var id))return Unauthorized();
+        if(!ai.Ready)return StatusCode(503,new {message="La extracción asistida aún no está disponible. Usa OCR local o texto."});
+        if(!consent)return BadRequest(new {message="Confirma el envío al proveedor de IA."});
+        text=(text??"").Trim();
+        if(text.Length>AiProductExtraction.TextLimit||(text.Length==0&&image is null))return BadRequest(new {message="Introduce texto o una captura válida."});
+        byte[]? png=null;
+        if(image is not null){
+            if(image.ContentType!="image/png"||image.Length<=0||image.Length>AiProductExtraction.ImageLimit)return BadRequest(new {message="Captura PNG demasiado grande o no válida."});
+            using var stream=image.OpenReadStream();var bytes=new byte[(int)image.Length];await stream.ReadExactlyAsync(bytes,ct);
+            png=ThumbnailPng.Sanitize(bytes,AiProductExtraction.ImageLimit,AiProductExtraction.ImageDimension);
+            if(png is null)return BadRequest(new {message="Captura PNG no válida."});
+        }
+        try {
+            if(!await ai.Reserve(db,id,ct))return StatusCode(429,new {message="Límite diario de IA alcanzado. Usa OCR local o texto."});
+            var result=await ai.Extract(text,png,ct);
+            return result is null?UnprocessableEntity(new {message="La IA no devolvió datos verificables. Usa OCR local o texto."}):Ok(result);
+        }catch(Exception ex) when(ex is HttpRequestException or OperationCanceledException or Npgsql.NpgsqlException or Microsoft.EntityFrameworkCore.DbUpdateException){
+            return StatusCode(503,new {message="La extracción asistida no está disponible; prueba OCR local o texto."});
+        }
     }
 
     [HttpPost]
