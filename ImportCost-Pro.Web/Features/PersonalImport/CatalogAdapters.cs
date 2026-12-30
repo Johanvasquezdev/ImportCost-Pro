@@ -78,7 +78,14 @@ public sealed class CatalogAdapters : IDisposable
     public async Task<CatalogSuggestion?> LookupAsync(string? url,CancellationToken ct=default)
     {
         var id=CatalogIds.Parse(url);
-        if(id is null || id.Retailer=="AliExpress" || !Enabled(id.Retailer))return null;
+        if(id is null || !Enabled(id.Retailer))return null;
+        if(id.Retailer=="AliExpress")
+        {
+            using var limit=CancellationTokenSource.CreateLinkedTokenSource(ct);
+            limit.CancelAfter(TimeSpan.FromSeconds(12));
+            try{return await AliExpressAffiliate.Lookup(client,config,id,limit.Token);}
+            catch(Exception e) when(e is HttpRequestException or OperationCanceledException or InvalidOperationException or FormatException){return null;}
+        }
         if(!Configured(Setting(id.Retailer,"ClientId"))||!Configured(Setting(id.Retailer,"ClientSecret")))return null;
         if(id.Retailer=="Amazon" && (Setting("Amazon","CredentialVersion")!="3.1" || !Configured(Setting("Amazon","PartnerTag"))))return null;
         using var deadline=CancellationTokenSource.CreateLinkedTokenSource(ct);
