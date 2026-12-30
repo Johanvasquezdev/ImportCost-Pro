@@ -22,17 +22,24 @@ Check(service.Ready,"valid configuration required");
 Check(await service.Extract(listing,null,default) is {Fields.Count:4},"mock text provider");
 Check(await service.Extract("",[1,2,3],default) is {Fields.Count:4},"mock image provider");
 Check(handler.Calls==2,"bounded requests only");
+var paymentHandler=new FakeHandler(content,HttpStatusCode.PaymentRequired);
+var paymentService=new AiProductExtraction(config,new FakeFactory(paymentHandler));
+bool upstreamFailure=false;
+try { await paymentService.Extract(listing,null,default); }
+catch(HttpRequestException ex) when(ex.StatusCode==HttpStatusCode.PaymentRequired) { upstreamFailure=!ex.Message.Contains("synthetic-test-only")&&!ex.Message.Contains(listing); }
+Check(upstreamFailure,"provider payment/configuration failure is distinguishable without exposing input or keys");
 config["ProductAI:Enabled"]="false";Check(!service.Ready&&await service.Extract(listing,null,default) is null&&handler.Calls==2,"disabled by default prevents request");
 Console.WriteLine("ALL AI extraction checks passed");
 sealed class FakeFactory(FakeHandler handler):IHttpClientFactory {public HttpClient CreateClient(string name)=>new(handler,false);}
-sealed class FakeHandler(string content):HttpMessageHandler
+sealed class FakeHandler(string content,HttpStatusCode status=HttpStatusCode.OK):HttpMessageHandler
 {
     public int Calls;
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken ct){
         Calls++;
         if(request.RequestUri?.AbsoluteUri!="https://provider.example.invalid/v1/chat/completions"||request.Headers.Authorization?.Parameter!="synthetic-test-only")throw new Exception("Unexpected provider");
         using var body=JsonDocument.Parse(await request.Content!.ReadAsStringAsync(ct));
+        if(!body.RootElement.TryGetProperty("response_format",out var format)||format.GetProperty("type").GetString()!="json_schema"||!format.GetProperty("json_schema").GetProperty("schema").GetProperty("properties").TryGetProperty("fields",out _))throw new Exception("Gateway requires documented JSON schema format");
         if(body.RootElement.GetProperty("max_tokens").GetInt32()!=700||body.RootElement.TryGetProperty("tools",out _))throw new Exception("Model constraints");
-        return new(HttpStatusCode.OK){Content=new StringContent(JsonSerializer.Serialize(new {choices=new[]{new {message=new {content}}}}),Encoding.UTF8,"application/json")};
+        return new(status){Content=new StringContent(JsonSerializer.Serialize(new {choices=new[]{new {message=new {content}}}}),Encoding.UTF8,"application/json")};
     }
 }

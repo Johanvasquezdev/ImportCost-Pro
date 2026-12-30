@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.RateLimiting;
 
 namespace ImportCost_Pro.Controllers;
 
-public sealed class PersonalImportController(ProductLookup lookup, AccountsDbContext db, AiProductExtraction ai, CatalogAdapters catalog) : Controller
+public sealed class PersonalImportController(ProductLookup lookup, AccountsDbContext db, AiProductExtraction ai, CatalogAdapters catalog, ILogger<PersonalImportController> logger) : Controller
 {
     [ResponseCache(NoStore=true, Location=ResponseCacheLocation.None)]
     public async Task<IActionResult> Index(Guid? quoteId=null)
@@ -55,6 +55,9 @@ public sealed class PersonalImportController(ProductLookup lookup, AccountsDbCon
             if(!await ai.Reserve(db,id,ct))return StatusCode(429,new {message="Límite diario de IA alcanzado. Usa OCR local o texto."});
             var result=await ai.Extract(text,png,ct);
             return result is null?UnprocessableEntity(new {message="La IA no devolvió datos verificables. Usa OCR local o texto."}):Ok(result);
+        }catch(HttpRequestException ex) when(ex.StatusCode.HasValue){
+            logger.LogWarning("Product AI provider HTTP {ProviderStatus}",(int)ex.StatusCode.Value);
+            return StatusCode(503,new {message="El proveedor de IA no está disponible. Usa OCR local o texto mientras se restablece el servicio."});
         }catch(Exception ex) when(ex is HttpRequestException or OperationCanceledException or Npgsql.NpgsqlException or Microsoft.EntityFrameworkCore.DbUpdateException){
             return StatusCode(503,new {message="La extracción asistida no está disponible; prueba OCR local o texto."});
         }

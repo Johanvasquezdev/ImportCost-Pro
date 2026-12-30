@@ -55,10 +55,16 @@ public sealed class AiProductExtraction
         if(png is not null)parts.Add(new {type="image_url",image_url=new {url="data:image/png;base64,"+Convert.ToBase64String(png),detail="high"}});
         using var request=new HttpRequestMessage(HttpMethod.Post,config["ProductAI:Endpoint"]);
         request.Headers.Authorization=new AuthenticationHeaderValue("Bearer",config["ProductAI:ApiKey"]);
-        request.Content=new StringContent(JsonSerializer.Serialize(new {model=config["ProductAI:Model"],messages=new object[]{new {role="system",content=Prompt},new {role="user",content=parts}},max_tokens=700,response_format=new {type="json_object"}}),Encoding.UTF8,"application/json");
+        request.Content=new StringContent(JsonSerializer.Serialize(new {model=config["ProductAI:Model"],messages=new object[]{new {role="system",content=Prompt},new {role="user",content=parts}},max_tokens=700,response_format=new {type="json_schema",json_schema=new {name="product_facts",schema=new {
+            type="object",properties=new {fields=new {type="array",maxItems=7,items=new {
+                type="object",properties=new {field=new {type="string",@enum=new[]{"name","price","currency","weightKg","lengthCm","widthCm","heightCm"}},
+                    value=new {type="string"},evidence=new {type="string"},confidence=new {type="string",@enum=new[]{"high","low"}}},
+                required=new[]{"field","value","evidence","confidence"},additionalProperties=false}}},
+            required=new[]{"fields"},additionalProperties=false}}}}),Encoding.UTF8,"application/json");
         using var deadline=CancellationTokenSource.CreateLinkedTokenSource(ct);deadline.CancelAfter(TimeSpan.FromSeconds(20));
         using var response=await factory.CreateClient("product-ai").SendAsync(request,HttpCompletionOption.ResponseHeadersRead,deadline.Token);
-        if(!response.IsSuccessStatusCode || response.Content.Headers.ContentLength>32768)return null;
+        if(!response.IsSuccessStatusCode)throw new HttpRequestException("Product AI provider rejected request",null,response.StatusCode);
+        if(response.Content.Headers.ContentLength>32768)return null;
         using var stream=await response.Content.ReadAsStreamAsync(deadline.Token);
         using var buffer=new MemoryStream();byte[] chunk=new byte[4096];int n;
         while((n=await stream.ReadAsync(chunk,deadline.Token))>0){if(buffer.Length+n>32768)return null;buffer.Write(chunk,0,n);}
