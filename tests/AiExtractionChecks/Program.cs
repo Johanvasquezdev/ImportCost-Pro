@@ -28,6 +28,12 @@ bool upstreamFailure=false;
 try { await paymentService.Extract(listing,null,default); }
 catch(HttpRequestException ex) when(ex.StatusCode==HttpStatusCode.PaymentRequired) { upstreamFailure=!ex.Message.Contains("synthetic-test-only")&&!ex.Message.Contains(listing); }
 Check(upstreamFailure,"provider payment/configuration failure is distinguishable without exposing input or keys");
+Check(AiProductExtraction.ClassifyGatewayError("""{"error":{"type":"access_denied","message":"Forbidden. private synthetic text"}}""")=="access-denied","safe access denial category");
+Check(AiProductExtraction.ClassifyGatewayError("""{"error":{"type":"no_providers_available","param":{"error":"Free credits temporarily have restricted access"}}}""")=="free-tier","safe free tier restriction category");
+Check(AiProductExtraction.ClassifyGatewayError("""{"error":{"message":"Payment method required"}}""")=="billing","safe billing category");
+Check(AiProductExtraction.ClassifyGatewayError("""{"error":{"message":"Provider allowlist restricts this model"}}""")=="provider-policy","safe policy category");
+Check(AiProductExtraction.ClassifyGatewayError("""{"error":{"type":"arbitrary secret","message":"arbitrary user data"}}""")=="unknown","unrecognized error never returned verbatim");
+Check(AiProductExtraction.ClassifyGatewayError("<html>Forbidden</html>")=="non-json","non-JSON edge response distinguished");
 config["ProductAI:Enabled"]="false";Check(!service.Ready&&await service.Extract(listing,null,default) is null&&handler.Calls==2,"disabled by default prevents request");
 Console.WriteLine("ALL AI extraction checks passed");
 sealed class FakeFactory(FakeHandler handler):IHttpClientFactory {public HttpClient CreateClient(string name)=>new(handler,false);}

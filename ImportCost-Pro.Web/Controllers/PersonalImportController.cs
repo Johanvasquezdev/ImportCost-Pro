@@ -56,7 +56,7 @@ public sealed class PersonalImportController(ProductLookup lookup, AccountsDbCon
             var result=await ai.Extract(text,png,ct);
             return result is null?UnprocessableEntity(new {message="La IA no devolvió datos verificables. Usa OCR local o texto."}):Ok(result);
         }catch(HttpRequestException ex) when(ex.StatusCode.HasValue){
-            logger.LogWarning("Product AI provider HTTP {ProviderStatus}",(int)ex.StatusCode.Value);
+            logger.LogWarning("Product AI provider HTTP {ProviderStatus}; category {Category}",(int)ex.StatusCode.Value,ex is AiGatewayRejectedException denied?denied.Category:"unknown");
             return StatusCode(503,new {message="El proveedor de IA no está disponible. Usa OCR local o texto mientras se restablece el servicio."});
         }catch(Exception ex) when(ex is HttpRequestException or OperationCanceledException or Npgsql.NpgsqlException or Microsoft.EntityFrameworkCore.DbUpdateException){
             return StatusCode(503,new {message="La extracción asistida no está disponible; prueba OCR local o texto."});

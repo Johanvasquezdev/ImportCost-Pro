@@ -63,7 +63,18 @@ public sealed class AiProductExtraction
             required=new[]{"fields"},additionalProperties=false}}}}),Encoding.UTF8,"application/json");
         using var deadline=CancellationTokenSource.CreateLinkedTokenSource(ct);deadline.CancelAfter(TimeSpan.FromSeconds(20));
         using var response=await factory.CreateClient("product-ai").SendAsync(request,HttpCompletionOption.ResponseHeadersRead,deadline.Token);
-        if(!response.IsSuccessStatusCode)throw new HttpRequestException("Product AI provider rejected request",null,response.StatusCode);
+        if(!response.IsSuccessStatusCode){
+            string category="unknown";
+            if(response.Content.Headers.ContentLength is null or <=8192){
+                try{
+                    using var errorStream=await response.Content.ReadAsStreamAsync(deadline.Token);
+                    byte[] errorBytes=new byte[8193];int read=0,got;
+                    while(read<errorBytes.Length&&(got=await errorStream.ReadAsync(errorBytes.AsMemory(read),deadline.Token))>0)read+=got;
+                    category=read>8192?"oversized":ClassifyGatewayError(Encoding.UTF8.GetString(errorBytes,0,read));
+                }catch(Exception e) when(e is IOException or HttpRequestException or OperationCanceledException){category="unreadable";}
+            }else category="oversized";
+            throw new AiGatewayRejectedException(response.StatusCode,category);
+        }
         if(response.Content.Headers.ContentLength>32768)return null;
         using var stream=await response.Content.ReadAsStreamAsync(deadline.Token);
         using var buffer=new MemoryStream();byte[] chunk=new byte[4096];int n;
@@ -73,6 +84,26 @@ public sealed class AiProductExtraction
             var content=doc.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString();
             return Parse(content,source,text);
         } catch(Exception ex) when(ex is JsonException or InvalidOperationException or KeyNotFoundException or IndexOutOfRangeException){return null;}
+    }
+    public static string ClassifyGatewayError(string body)
+    {
+        if(body.Length>8192)return "oversized";
+        try{
+            using var doc=JsonDocument.Parse(body,new JsonDocumentOptions{MaxDepth=12});
+            if(doc.RootElement.ValueKind!=JsonValueKind.Object||!doc.RootElement.TryGetProperty("error",out var error)||error.ValueKind!=JsonValueKind.Object)return "unknown";
+            var type=error.TryGetProperty("type",out var kind)&&kind.ValueKind==JsonValueKind.String?kind.GetString():"";
+            var detail=error.GetRawText().ToLowerInvariant();
+            if(type=="quota_for_entity_exceeded")return "quota";
+            if(detail.Contains("payment method")||detail.Contains("credit balance")||detail.Contains("billing"))return "billing";
+            if(detail.Contains("free tier")||detail.Contains("free-tier")||detail.Contains("free credit"))return "free-tier";
+            if(detail.Contains("token pass"))return "token-pass";
+            if(detail.Contains("allowlist")||detail.Contains("access policy")||detail.Contains("team restriction")||detail.Contains("provider restriction")||detail.Contains("fallback to vercel"))return "provider-policy";
+            if(detail.Contains("api key")||detail.Contains("api_key")||detail.Contains("invalid token"))return "credential";
+            if(type=="access_denied")return "access-denied";
+            if(type=="no_providers_available")return "no-providers";
+            if(type=="rate_limit_exceeded")return "rate-limit";
+            return "unknown";
+        }catch(JsonException){return "non-json";}
     }
     static bool VerifiedMeasure(string field,decimal number,string evidence)
     {
@@ -112,3 +143,5 @@ public sealed class AiProductExtraction
         }catch(JsonException){return null;}
     }
 }
+
+public sealed class AiGatewayRejectedException(System.Net.HttpStatusCode status,string category):HttpRequestException("Product AI provider rejected request",null,status){public string Category {get;}=category;}
